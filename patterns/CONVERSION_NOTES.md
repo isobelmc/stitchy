@@ -38,3 +38,11 @@ Recorded while converting the Dagmar Jacket (PetiteKnit, 15 pages) on 2026-12-14
 - Back yoke: the chart shows the first 34 increase rows; larger sizes continue "as established" beyond the chart (not generated).
 - Charts that are photos or scans (skewed, uneven lighting) would need deskewing before the grid step.
 - Charts drawn without grid lines, or with colored cells (colorwork), need the color-cluster path instead of templates (xlsx2stitchy.py does that for spreadsheets).
+
+## Second pattern: Anthe (Moonstruck Knits), 2026-12-14
+- Mosaic (slip stitch) colorwork shawl, one size, 8 pages. Text extractable; two charts as clean raster images (36 px cells), legend as vector drawings, repeat boxes as red vector rectangles on the page (not in the images). Mapped the red rects onto image columns through the image transform matrix.
+- Chart rows carry two knitted rows each (RS + WS with one yarn, given by the side bars). `anthe/mosaic_chart.py` reads cell color, glyph presence and the bar; `build_anthe.py` expands each chart row into RS and WS app rows (worked color = knit, V = purl on WS, other color = sl / sl wyif), pads the triangle with no-stitch cells and expands the repeat box to the real stitch count. App gained `rowYarn` so the strip and row dots say which yarn to pick up.
+- Gotcha: phantom white cells at row edges (the neighbor's grey border line). Fixed by requiring border lines on both sides, and by deriving each row's span from the exact top row (triangle loses one cell per side per row).
+- Check that caught errors: drawn width of row 1 + repeats must equal the stitch count in the text (17 + 17 x 8 = 153, 37 + 12 x 30 = 397). Worth automating: solve for the repeat count from the text's stitch count and flag non-integers.
+- Written-row sections (hurdle stitch, slip stitch ribbon) stay as text steps with a row counter; their widths change every row so a static chart is not useful.
+- About 50 minutes.

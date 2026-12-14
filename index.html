@@ -201,7 +201,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1315';
+const BUILD='2026-12-14.1409';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -508,11 +508,13 @@ function chartBox(c){const S=db.settings;
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
   return c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
 function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
-  return [...m.entries()].map(([k,n])=>({k,n,p:c.palette[k]||{hex:'#ccc',name:'?'}}))}
+  let out=[...m.entries()].map(([k,n])=>({k,n,p:c.palette[k]||{hex:'#ccc',name:'?'}}));
+  if(c.rowYarn){const y=c.rowYarn[row-1];if(y!==undefined){const w=out.find(o=>o.k===y)||{k:y,n:0,p:c.palette[y]};out=[{...w,work:true},...out.filter(o=>o.k!==y).map(o=>({...o,slip:true}))]}}
+  return out}
 /* yarns needed on this row (so they are carried from the start of the round), what is new vs the last row, what can be dropped, and a peek at the next row */
 function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);
   const prevK=new Set(prev.map(y=>y.k)),curK=new Set(cur.map(y=>y.k));
-  const chip=(y,cls,tag)=>`<span class="y ${cls}"><i style="background:${y.p.hex}"></i>${esc(y.p.name)}<em>${tag||y.n}</em></span>`;
+  const chip=(y,cls,tag)=>`<span class="y ${cls}${y.work?' new':''}"><i style="background:${y.p.hex}"></i>${esc(y.p.name)}<em>${y.work?'work with · '+y.n:y.slip?'slipped · '+y.n:(tag||y.n)}</em></span>`;
   let h=`<span class="lbl">Row ${row}</span>`+cur.map(y=>chip(y,prevK.has(y.k)||row===1?'':'new',prevK.has(y.k)||row===1?'':'+ new · '+y.n)).join('');
   const drop=prev.filter(y=>!curK.has(y.k));if(drop.length)h+=drop.map(y=>chip(y,'drop','drop')).join('');
   if(next.length){const nn=next.filter(y=>!curK.has(y.k));h+=`<span class="sep">|</span><span class="lbl">Next</span>`+next.map(y=>chip(y,curK.has(y.k)?'':'new',curK.has(y.k)?y.n:'+ '+y.n)).join('')}
@@ -597,7 +599,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
   g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
   const rstep=cs<10?(cs<6?10:5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#2F5BE6':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
     const numW=L.labW-L.dotW;if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+numW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`;
-    if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
+    if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle=yv.work?'#2F5BE6':'rgba(0,0,0,.35)';g.lineWidth=yv.work?2:1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
   const step=cs<16?(cs<8?10:5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
 }
@@ -647,7 +649,7 @@ const act={
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
-    <div class="row" style="margin:10px 0"><span class="hint">Patterns on this site:</span>${['ski-sweater.enc','dagmar.enc'].map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','')}</button>`).join('')}</div>
+    <div class="row" style="margin:10px 0"><span class="hint">Patterns on this site:</span>${['ski-sweater.enc','dagmar.enc','anthe.enc'].map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','')}</button>`).join('')}</div>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Import<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
     <p class="hint">Build ${BUILD}. The app updates itself when a newer build is published.</p>
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
@@ -714,7 +716,9 @@ const act={
   'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
   'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
   'chart-settings'(){chartSettings()},
-  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.key=parseKey(v('ckey'));c.showPct=v('cpct');
+  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.key=parseKey(v('ckey'));
+    const oldNames=c.palette.map(p=>p.name);const newPal=$$('#yarns .pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
+    c.palette=newPal;if(v('yall')){P().charts.forEach(o=>{if(o===c)return;o.palette=o.palette.map(p=>{const i=oldNames.indexOf(p.name);return i>=0&&newPal[i]?{...p,...newPal[i]}:p})})}c.showPct=v('cpct');
     c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
     const jr=clamp(+v('cjump')||c.prog.row,1,c.rows+1),js=clamp(+v('cjst')||0,0,c.cols-1);if(jr!==c.prog.row||js!==c.prog.st){c.lastProg={...c.prog};c.prog=normalizeProg(c,jr,js)}save();closeSheet();render()},
   'detect-repeat'(){const c=C();const d=detectRepeat(c);if(!d.h&&!d.v){toast('No repeat found');return}
@@ -768,6 +772,9 @@ function chartSettings(){const c=C();
   <div class="two"><div class="f"><label>Stitch repeat (0 = off) · offset from right</label><div class="row" style="flex-wrap:nowrap"><input id="crep" type="number" value="${c.repeatEvery}"><input id="croff" type="number" value="${c.repeatOffset||0}"></div></div><div class="f"><label>Row repeat (0 = off)</label><input id="crrep" type="number" value="${c.rowRepeat||0}"></div></div>
   <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
   <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
+  <div class="eyebrow" style="margin:6px 0 8px">Yarns</div><p class="hint">Rename each yarn to the one you are actually using and pick its real color, so the chart and the yarn strip match your project.</p>
+  <div id="yarns">${c.palette.map((p,i)=>`<div class="pal-row"><input type="color" value="${p.hex}"><input type="text" value="${esc(p.name)}" placeholder="yarn name"></div>`).join('')}</div>
+  <label class="switch"><span>Apply these yarns to every chart in this project that uses the same names</span><input type="checkbox" id="yall" checked></label>
   <div class="f"><label>Pattern key: term = symbol | how to work it (one per line)</label><textarea id="ckey" style="min-height:70px;font-size:13px" placeholder="2/2 LC = C4F | sl 2 to cn, hold in front, k2, k2 from cn">${esc((c.key||[]).map(k=>`${k.term} = ${k.sym.toUpperCase()}${k.desc?' | '+k.desc:''}`).join('\n'))}</textarea></div>
   <div class="eyebrow" style="margin:6px 0 8px">Section markers</div><div id="mks">${c.markers.map(m=>`<div class="mkrow"><input class="n" type="number" value="${m.row}"><input class="t" value="${esc(m.label)}"></div>`).join('')}</div>
   <button class="btn" data-act="add-marker">Add marker</button><div style="height:16px"></div>
