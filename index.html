@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stitchy">
+<meta name="theme-color" content="#F4F5F8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Stitchy</title>
+<style>
+:root{
+  --bg:#F4F5F8;--sf:#FFFFFF;--sf2:#F0F2F6;--sf3:#E4E7EE;--line:#DEE2EA;--line2:#C9CFDA;
+  --ink:#0B0D12;--mu:#5B6372;--mu2:#8A91A0;
+  --acc:#2F5BE6;--acc2:#2449C2;--accink:#fff;--ok:#16A37A;--warn:#D98E00;--bad:#E0334F;--hi:#FFD60A;--vio:#7C5CE6;
+  --r:10px;--nav:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;font-size:15px;line-height:1.4;
+  -webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer;border:0;background:none;padding:0;margin:0}
+button:active{opacity:.75}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{height:100dvh;display:flex}
+/* ---------- nav ---------- */
+.nav{width:var(--nav);flex:none;background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 10px)}
+.nav .brand{display:flex;align-items:center;justify-content:center;height:40px;margin-bottom:10px;font-weight:800;letter-spacing:-.02em;font-size:15px;color:var(--ink)}
+.nav .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--acc);margin-right:8px;display:none}
+.nav .proj{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);background:var(--sf2);border:1px solid var(--line);margin-bottom:12px;width:100%;text-align:left;color:var(--ink)}
+.nav .proj .sw{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.nav .proj .pn{display:none;min-width:0}
+.nav .proj .pn b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .proj .pn small{color:var(--mu);font-size:11px}
+.nav a.it{display:flex;align-items:center;gap:12px;padding:11px 0;border-radius:var(--r);color:var(--mu);font-weight:600;font-size:13px;text-decoration:none;justify-content:center;cursor:pointer}
+.nav a.it span{display:none}
+.nav a.it.on{background:var(--sf3);color:var(--ink)}
+.nav a.it.on svg{color:var(--acc)}
+.nav .grow{flex:1}
+@media (min-width:1000px){:root{--nav:220px}.nav{padding-left:12px;padding-right:12px}.nav .brand{justify-content:flex-start;padding:0 6px}.nav .brand .dot{display:block}.nav .proj .pn{display:block}.nav a.it{justify-content:flex-start;padding:10px 12px}.nav a.it span{display:inline}}
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 20px 12px;border-bottom:1px solid var(--line);flex:none;min-height:60px}
+.top h1{font-size:17px;font-weight:700;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.top h1 small{color:var(--mu);font-weight:500;margin-left:10px;font-size:13px}
+.content{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px}
+.content.flush{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--sf2);color:var(--ink);padding:9px 14px;border-radius:var(--r);font-weight:600;font-size:14px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mu)}
+.btn.bad{color:var(--bad);border-color:transparent;background:transparent}
+.btn.big{padding:14px 20px;font-size:16px}
+.btn.sq{padding:9px;width:38px;justify-content:center}
+.btn.on{border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.35}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pc{display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);cursor:pointer;min-height:150px}
+.pc .sw{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.pc h2{margin:0;font-size:17px;font-weight:700}
+.pc.add{border-style:dashed;justify-content:center;align-items:center;color:var(--mu);font-weight:600}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--sf3);color:var(--mu)}
+.tag.knitting{color:var(--ok)}.tag.finished{color:var(--vio)}.tag.frogged{color:var(--bad)}
+.bar{height:4px;border-radius:2px;background:var(--sf3);overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--acc)}
+.mu{color:var(--mu);font-size:13px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:14px}
+.kv b{color:var(--mu);font-weight:600}
+/* steps list */
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.step.active{border-color:var(--acc)}
+.step.done{opacity:.5}
+.step .chk{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent;margin-top:1px}
+.step .chk svg{width:16px;height:16px}
+.step.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.step .t{font-weight:700;font-size:15px}
+.step .p{color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .b{flex:1;min-width:0}
+.step .m{display:flex;gap:6px}
+/* pattern text */
+.ptext{font-size:17px;line-height:1.6;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.ptext b.mine{background:var(--hi);color:#0B0D12;padding:0 6px;border-radius:5px;font-weight:800}
+.ptext .szg .other{color:var(--mu2);font-weight:400}
+.ptext .szg.warn{outline:1px dashed var(--warn);border-radius:5px;padding:0 3px}
+.ptext b.meas{color:var(--hi);font-weight:800}
+.ptext .until{text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:2px;text-underline-offset:3px}
+.ptext mark{background:var(--acc);color:#fff;border-radius:4px;padding:0 4px}
+.ptext mark.warn{background:var(--warn);color:#fff;font-weight:800;text-transform:uppercase;font-size:.8em;letter-spacing:.05em}
+.ptext b.rep{color:var(--vio)}.ptext b.dec{color:var(--bad)}.ptext b.inc{color:var(--ok)}.ptext b.key{color:var(--acc)}
+.legend-txt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin-top:12px}
+/* forms */
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.f label{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.f input,.f textarea,.f select{border:1px solid var(--line2);background:var(--sf2);border-radius:var(--r);padding:10px 12px;font-size:15px;width:100%;appearance:none;-webkit-appearance:none}
+.f textarea{min-height:120px;resize:vertical;-webkit-user-select:text}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;background:var(--sf2);border-radius:var(--r);padding:10px 12px;border:1px solid var(--line);margin-bottom:10px;font-weight:600;gap:10px;font-size:14px}
+.switch input{width:42px;height:24px;appearance:none;-webkit-appearance:none;background:var(--line2);border-radius:999px;position:relative;margin:0;flex:none}
+.switch input:checked{background:var(--acc)}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked::after{left:21px}
+.cols{display:flex;gap:6px;flex-wrap:wrap}
+.cols button{width:30px;height:30px;border-radius:8px;border:2px solid transparent}
+.cols button.on{border-color:var(--ink)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .12s}
+.modal{background:var(--sf);border:1px solid var(--line2);width:min(100%,640px);max-height:90dvh;overflow:auto;border-radius:16px;padding:22px 24px;animation:up .15s}
+.modal h2{margin:0 0 16px;font-size:18px;font-weight:700}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:50;animation:fade .15s;pointer-events:none}
+/* counters */
+.counter{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.counter .name{font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.counter .num{font-size:56px;font-weight:800;text-align:center;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.counter .num small{font-size:16px;color:var(--mu);font-weight:600;letter-spacing:0}
+.counter .cb{display:flex;gap:8px}
+.counter .cb .btn{flex:1;justify-content:center}
+.counter .cb .btn.plus{flex:3}
+.counter .lk{font-size:12px;color:var(--mu);text-align:center;min-height:16px}
+.counter.mini{padding:12px}.counter.mini .num{font-size:40px}
+/* work view */
+.work{flex:1;min-height:0;min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.work .sp{min-width:0;background:var(--sf);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-direction:column;gap:8px;max-height:38dvh;overflow:auto}
+.work .sp h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.work .sp .ptext{font-size:16px}
+.work .sp .acts{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.work .wm{min-height:0;min-width:0;display:flex;flex-direction:column}
+@media (min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
+/* chart box */
+.cb-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+.chartbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none;overflow:auto}
+.chartbar .st{flex:1;min-width:0;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chartbar .st b{color:var(--ink);font-weight:700}
+.chartbar .btn{padding:7px 10px;font-size:13px}
+.chart-wrap{flex:1;position:relative;min-height:0;background:var(--bg)}
+.chart-scroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.chart-scroll.paint{touch-action:none}
+.spacer{position:relative}
+canvas.chart{position:sticky;top:0;left:0;display:block}
+.knitfoot{flex:none;border-top:1px solid var(--line);background:var(--sf);padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px}
+.rowcolors{display:flex;gap:6px;align-items:center;overflow:auto;padding:2px 0;font-size:13px;white-space:nowrap}
+.rowcolors .lbl{color:var(--mu);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:none;margin-right:2px}
+.rowcolors .y{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;background:var(--sf2);border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+.rowcolors .y i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.3);flex:none}
+.rowcolors .y em{font-style:normal;color:var(--mu);font-weight:500}
+.rowcolors .y.new{border-color:var(--ok);color:var(--ok)}
+.rowcolors .y.drop{opacity:.5;text-decoration:line-through}
+.rowcolors .sep{color:var(--line2);flex:none}
+.readout{display:flex;gap:6px;overflow:auto;padding:2px 0;min-height:36px;align-items:center}
+.readout .run{flex:none;display:flex;align-items:center;gap:7px;background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:5px 10px 5px 6px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.readout .run i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.3);display:inline-block;flex:none}
+.readout .run.done{opacity:.35}
+.readout .run.cur{border-color:var(--acc);background:var(--sf3)}
+.readout .run em{font-style:normal;color:var(--acc);font-size:12px}
+.knitbar{display:flex;gap:8px}
+.knitbar .btn{flex:1;justify-content:center;padding:13px 8px;font-size:15px}
+.knitbar .btn.main{flex:2}
+.editfoot{flex:none;border-top:1px solid var(--line);background:var(--sf);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px}
+.swatches,.syms,.tools{display:flex;gap:6px;overflow:auto;padding:1px}
+.sw{flex:none;min-width:36px;height:36px;border-radius:8px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);display:grid;place-items:center;font-size:11px;font-weight:700;padding:0 8px;white-space:nowrap}
+.sw.on{border-color:var(--ink)}
+.syms button,.tools button{flex:none;border:1px solid var(--line2);background:var(--sf2);border-radius:8px;padding:7px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.syms button.on,.tools button.on{border-color:var(--acc);color:var(--acc)}
+.zoom{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.zoom input{flex:1;accent-color:var(--acc)}
+.thumb{width:100%;height:120px;border-radius:8px;background:var(--sf2);image-rendering:pixelated;display:block;margin-bottom:12px;object-fit:contain}
+.legend{position:absolute;right:12px;top:12px;background:var(--sf);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:12px;z-index:4;max-width:300px;display:none;max-height:70%;overflow:auto}
+.legend.show{display:block}
+.legend div{display:flex;gap:8px;align-items:flex-start;margin:5px 0;line-height:1.3}.legend i{margin-top:1px}
+.legend i{width:16px;height:16px;border:1px solid rgba(0,0,0,.3);border-radius:4px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:800;font-style:normal;color:#fff}
+.hint{font-size:12px;color:var(--mu);line-height:1.4}
+.empty{text-align:center;color:var(--mu);padding:60px 10px;font-size:14px}
+.mkrow,.pal-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mkrow input,.pal-row input[type=text]{border:1px solid var(--line2);background:var(--sf2);border-radius:8px;padding:8px 10px;font-size:14px}
+.mkrow input.n{width:80px}.mkrow input.t,.pal-row input[type=text]{flex:1}
+.pal-row input[type=color]{width:40px;height:36px;border:0;background:none;padding:0;border-radius:8px}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--sf3) 0);display:grid;place-items:center;flex:none}
+.ring b{width:44px;height:44px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mu);border:1px solid transparent}
+.ib:hover,.ib.on{background:var(--sf2);color:var(--ink);border-color:var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- utils ---------- */
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1500)}
+function lum(hex){const h=(hex||'#cccccc').replace('#','');if(h.length<6)return 1;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255;return .2126*r+.7152*g+.0722*b}
+const isDark=()=>false;
+const I={
+  home:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  over:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pat:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
+  work:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4l14 8-14 8z"/></svg>',
+  chart:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  cnt:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>',
+  set:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>',
+  cog:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  edit:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  undo:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>',
+  key:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  focus:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/><circle cx="12" cy="12" r="3"/></svg>',
+  hash:'<svg class="i" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/></svg>',
+};
+const HOW={m1l:'lift the bar from front to back, knit through the back loop (leans left)',m1r:'lift the bar from back to front, knit through the front loop (leans right)',k2tog:'knit 2 together (leans right)',ssk:'slip, slip, knit the 2 together (leans left)',cdd:'slip 2 as if to k2tog, k1, pass the 2 over (centered)',
+  c2b:'sl 1 to cn, hold in back, k1, k1 from cn (leans right)',c2f:'sl 1 to cn, hold in front, k1, k1 from cn (leans left)',c3b:'sl 1 to cn, hold in back, k2, k1 from cn',c3f:'sl 2 to cn, hold in front, k1, k2 from cn',c4b:'sl 2 to cn, hold in back, k2, k2 from cn (leans right)',c4f:'sl 2 to cn, hold in front, k2, k2 from cn (leans left)',
+  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',mb:'make bobble as the pattern describes'};
+/* ws = what the symbol means when worked on a wrong side row (flat knitting); span = cells a cable covers */
+const SYMBOLS={
+  '':{label:'knit',short:'k',glyph:'',cls:'',ws:'p'},
+  p:{label:'purl',short:'p',glyph:'•',cls:'other',ws:''},
+  ktbl:{label:'k tbl',short:'ktbl',glyph:'Ω',cls:'tex',ws:'ptbl'},
+  ptbl:{label:'p tbl',short:'ptbl',glyph:'Ω',cls:'other',ws:'ktbl'},
+  k2tog:{label:'k2tog (dec, leans right)',short:'k2tog',glyph:'/',cls:'dec',ws:'p2tog'},
+  ssk:{label:'ssk (dec, leans left)',short:'ssk',glyph:'\\',cls:'dec',ws:'ssp'},
+  p2tog:{label:'p2tog (dec)',short:'p2tog',glyph:'/',cls:'dec'},
+  ssp:{label:'ssp (dec)',short:'ssp',glyph:'\\',cls:'dec'},
+  k3tog:{label:'k3tog (double dec)',short:'k3tog',glyph:'⫽',cls:'dec'},
+  sssk:{label:'sssk (double dec)',short:'sssk',glyph:'⫽',cls:'dec'},
+  cdd:{label:'cdd / s2kp (double dec)',short:'cdd',glyph:'ʌ',cls:'dec'},
+  m1l:{label:'M1L (inc)',short:'M1L',glyph:'L',cls:'inc'},
+  m1r:{label:'M1R (inc)',short:'M1R',glyph:'R',cls:'inc'},
+  m1:{label:'M1 (inc)',short:'M1',glyph:'M',cls:'inc'},
+  kfb:{label:'kfb (inc)',short:'kfb',glyph:'V',cls:'inc'},
+  yo:{label:'yarn over',short:'yo',glyph:'O',cls:'inc'},
+  sl:{label:'slip',short:'sl1',glyph:'—',cls:'other'},
+  slf:{label:'slip wyif',short:'sl1 wyif',glyph:'⌢',cls:'other'},
+  mb:{label:'make bobble',short:'MB',glyph:'●',cls:'tex'},
+  bo:{label:'bind off',short:'BO',glyph:'▬',cls:'other'},
+  c2b:{label:'C2B (cable 2 back)',short:'C2B',glyph:'',cls:'cable',span:2,dir:'B'},
+  c2f:{label:'C2F (cable 2 front)',short:'C2F',glyph:'',cls:'cable',span:2,dir:'F'},
+  c3b:{label:'C3B',short:'C3B',glyph:'',cls:'cable',span:3,dir:'B'},
+  c3f:{label:'C3F',short:'C3F',glyph:'',cls:'cable',span:3,dir:'F'},
+  c4b:{label:'C4B (cable 4 back)',short:'C4B',glyph:'',cls:'cable',span:4,dir:'B'},
+  c4f:{label:'C4F (cable 4 front)',short:'C4F',glyph:'',cls:'cable',span:4,dir:'F'},
+  c6b:{label:'C6B',short:'C6B',glyph:'',cls:'cable',span:6,dir:'B'},
+  c6f:{label:'C6F',short:'C6F',glyph:'',cls:'cable',span:6,dir:'F'},
+  c8b:{label:'C8B',short:'C8B',glyph:'',cls:'cable',span:8,dir:'B'},
+  c8f:{label:'C8F',short:'C8F',glyph:'',cls:'cable',span:8,dir:'F'},
+  t3b:{label:'T3B (twist 3 back)',short:'T3B',glyph:'',cls:'cable',span:3,dir:'B',twist:true},
+  t3f:{label:'T3F (twist 3 front)',short:'T3F',glyph:'',cls:'cable',span:3,dir:'F',twist:true},
+  t4b:{label:'T4B (twist 4 back)',short:'T4B',glyph:'',cls:'cable',span:4,dir:'B',twist:true},
+  t4f:{label:'T4F (twist 4 front)',short:'T4F',glyph:'',cls:'cable',span:4,dir:'F',twist:true},
+  cx:{label:'(part of cable)',short:'',glyph:'',cls:'cx'},
+  dup:{label:'duplicate stitch later (× color)',short:'×',glyph:'×',cls:'dup'},
+  steek:{label:'steek stitch',short:'steek',glyph:'·',cls:'steek'},
+  cut:{label:'steek cut line',short:'cut',glyph:'',cls:'cut'},
+  ns:{label:'no stitch',short:'',glyph:'',cls:'ns'}
+};
+const SYM_CODE={'':'.',p:'p',k2tog:'/',ssk:'\\',cdd:'^',m1l:'l',m1r:'r',kfb:'v',yo:'o',sl:'-',bo:'_',ns:'#',dup:'x',steek:':',cut:'!',
+  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z'};
+const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','kfb']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
+const CODE_SYM=Object.fromEntries(Object.entries(SYM_CODE).map(([k,v])=>[v,k]));
+const B36='0123456789abcdefghijklmnopqrstuvwxyz';
+const TEXT_CHARS={'/':'k2tog','\\':'ssk','^':'cdd','o':'yo','O':'yo','-':'sl','_':'bo','#':'ns','.':'p','x':'dup','×':'dup',':':'steek','!':'cut'};
+const PCOLORS=['#4F7CFF','#A78BFA','#2DD4A0','#FF5C7A','#FFB020','#22B8CF','#F472B6','#94A3B8'];
+const BADGE={dec:'#E0334F',inc:'#16A37A',other:'#7C5CE6',tex:'#D98E00'};
+const EXTRA_HEX=['#8EE0BF','#FFE08A','#9BD3FF','#FFB899','#B9A7FF','#3A2E39','#49B587','#F26D6D'];
+
+/* ---------- pack / unpack ---------- */
+function packChart(c){return c.cells.map(r=>r.map(x=>B36[x[0]]+SYM_CODE[x[1]||'']+(x[1]==='dup'?B36[x[2]||0]:'')).join(''))}
+function unpackRow(s,cols){const out=[];let i=0;while(i<s.length&&out.length<cols){const col=B36.indexOf(s[i]);const sym=CODE_SYM[s[i+1]]||'';i+=2;if(sym==='dup'){out.push([col,sym,B36.indexOf(s[i])]);i++}else out.push([col,sym])}while(out.length<cols)out.push([0,'ns']);return out}
+function hydrate(ch){if(ch.packed&&!ch.cells){ch.cells=ch.packed.map(r=>unpackRow(r,ch.cols));delete ch.packed}return ch}
+function dehydrateDb(){return JSON.stringify(db,(k,val)=>{if(k==='charts'&&Array.isArray(val))return val.map(c=>{const {cells,...rest}=c;return {...rest,packed:packChart(c)}});return val})}
+
+/* ---------- data ---------- */
+const KEY='stitchy.v1';
+let db;
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:''},j.settings||{});return j}}catch(e){}return {projects:[sampleProject(),sampleCable()],settings:{focus:true,runs:true,theme:''}}}
+function migrate(p){p.charts.forEach(hydrate);if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
+function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
+  yarn:'',needles:'',gauge:'',source:'',notes:'',pattern:'',created:new Date().toISOString().slice(0,10),
+  steps:[],charts:[],counters:[{id:uid(),name:'Rows',count:0,target:0,linkTo:''}]}}
+function newChart(name,cols,rows){const ch={id:uid(),name:name||'Chart',cols:cols||20,rows:rows||20,inRound:true,rsFirst:true,topDown:false,repeatEvery:0,showPct:true,
+  palette:[{name:'MC',hex:'#F6F1EA'},{name:'CC1',hex:'#5B6CFF'},{name:'CC2',hex:'#FF8FAB'}],markers:[],prog:{row:1,st:0},cells:[]};
+  for(let r=0;r<ch.rows;r++){ch.cells.push(Array.from({length:ch.cols},()=>[0,'']))}return ch}
+function chartFromText(ch,text){
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+$/,'')).filter(l=>l.length);if(!lines.length)return false;
+  const cols=Math.max(...lines.map(l=>l.length));const cells=[];
+  for(let i=lines.length-1;i>=0;i--){const line=lines[i];const row=[];let last=0;
+    for(let c=0;c<cols;c++){const ch2=line[c]||' ';let col=last,sym='';
+      if(/[A-Z]/.test(ch2)&&ch2!=='O'){col=ch2.charCodeAt(0)-65}else if(/[0-9]/.test(ch2)){col=+ch2}else if(TEXT_CHARS[ch2]){sym=TEXT_CHARS[ch2]}else if(ch2===' '){col=0}
+      while(col>=ch.palette.length){ch.palette.push({name:'C'+(ch.palette.length+1),hex:EXTRA_HEX[ch.palette.length%8]})}
+      last=col;row.push(sym==='dup'?[col,sym,0]:[col,sym])}
+    cells.push(row)}
+  ch.cols=cols;ch.rows=lines.length;ch.cells=cells;ch.prog={row:1,st:0};return true}
+function sampleProject(){
+  const p=newProject('Fair Isle mitten');p.color='#4F7CFF';p.status='knitting';p.sizes='S, M, L';p.sizeIdx=1;p.yarn='Fingering, 2 colors';p.needles='US 2 (2.75 mm)';p.gauge='32 sts × 36 rows = 4"';
+  const ch=newChart('Cuff + hand motif',24,20);ch.inRound=true;ch.repeatEvery=12;ch.markers=[{row:7,label:'Thumb gusset starts'},{row:15,label:'Decreases start'}];
+  for(let r=0;r<20;r++)for(let c=0;c<24;c++){let col=0;if(r<4)col=((r+c)%2===0)?1:0;else if(r<16){const d=Math.abs(((c%12))-6)+Math.abs((r-10));col=(d===4||d===5)?1:(d<=1?2:0)}else col=((Math.floor(c/3)+r)%2)?1:0;ch.cells[r][c]=[col,''];}
+  ch.cells[16][2]=[1,'ssk'];ch.cells[16][21]=[1,'k2tog'];ch.cells[18][2]=[1,'ssk'];ch.cells[18][21]=[1,'k2tog'];ch.cells[6][11]=[0,'m1l'];ch.cells[6][12]=[0,'m1r'];ch.cells[10][6]=[0,'dup',2];ch.cells[10][18]=[0,'dup',2];
+  ch.prog={row:5,st:7};p.charts=[ch];
+  const c2=newChart('Thumb',12,8);c2.inRound=true;for(let r=0;r<8;r++)for(let c=0;c<12;c++)c2.cells[r][c]=[((r+c)%2)?1:0,''];p.charts.push(c2);
+  p.counters=[{id:'rows1',name:'Rows this repeat',count:3,target:6,linkTo:'rep1'},{id:'rep1',name:'Repeats',count:1,target:0,linkTo:''}];
+  p.steps=[
+    {id:uid(),title:'Cast on',text:'With MC and smaller needles, CO 56 (64, 72) sts. Join in the round, being careful not to twist. Place marker for beginning of round.',chartId:'',counterId:'',done:true},
+    {id:uid(),title:'Cuff ribbing',text:'Work *k1, p1* ribbing until cuff measures 2 (2.5, 3)" from cast on edge.',chartId:'',counterId:'',done:true},
+    {id:uid(),title:'Colorwork hand',text:'Switch to larger needles. Work rounds 1 to 20 of the chart, repeating the 12 st motif 4 (5, 6) times around. ==Catch floats== longer than 5 sts.\n\nAT THE SAME TIME, when the gusset marker is reached, inc 1 st each side of the gusset every other round.',chartId:ch.id,counterId:'rows1',done:false},
+    {id:uid(),title:'Thumb gusset',text:'Place 11 (13, 15) gusset sts on waste yarn. Continue in pattern until hand measures 6.5 (7, 7.5)" from cuff, or 1.5" short of desired length.',chartId:'',counterId:'',done:false},
+    {id:uid(),title:'Top decreases',text:'Decrease round: *k1, ssk, k to 3 sts before marker, k2tog, k1* twice. Repeat decrease round every round 5 (6, 7) more times. Graft remaining sts with Kitchener stitch.',chartId:'',counterId:'',done:false},
+    {id:uid(),title:'Thumb',text:'Return 11 (13, 15) held sts to needles, pick up 3 sts over gap. Work thumb chart until thumb measures 2 (2.25, 2.5)". Dec: k2tog around. Cut yarn, thread through sts and pull tight. Weave in ends and block.',chartId:c2.id,counterId:'',done:false},
+  ];
+  p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');
+  return p}
+function sampleCable(){const p=newProject('Cable swatch');p.color='#7C5CE6';p.status='planned';p.yarn='Worsted';p.needles='US 7 (4.5 mm)';
+  const txt=`Row 1 (RS): p2, *k4, p2; rep from * to end\nRow 2 and all WS rows: k the k sts and p the p sts\nRow 3: p2, *C4F, p2; rep from * to end\nRow 5: p2, *k4, p2; rep from * to end\nRow 7: p2, *C4B, p2; rep from * to end\nRow 8: k2, *p4, k2; rep from * to end`;
+  const r=writtenToChart(txt,20);const c=newChart('Cable panel',20,r.rows.length);c.inRound=false;c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=r.rows;c.showPct=false;c.repeatEvery=6;p.charts=[c];
+  p.pattern='Cable panel\nCO 20 sts. Work the 8 row chart 6 times, then BO in pattern.\n\n'+txt;p.steps=[{id:uid(),title:'Cable panel',text:'CO 20 sts. Work the 8 row chart 6 times, then BO in pattern.',chartId:c.id,counterId:p.counters[0].id,done:false}];
+  p.counters[0]={id:p.counters[0].id,name:'Repeats',count:0,target:0,linkTo:''};return p}
+
+/* ---------- ui state ---------- */
+let ui={view:'projects',pid:null,chartId:null,stepId:null,edit:false,brush:{color:1,sym:'',dup:1},tool:'paint',cs:26,legend:false,patEdit:false};
+try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
+function P(){return db.projects.find(p=>p.id===ui.pid)}
+function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
+function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs}))}catch(e){}}
+function go(patch){Object.assign(ui,patch);persistUi();render()}
+
+/* ---------- pattern text rendering ---------- */
+function mapText(html,fn){return html.split(/(<[^>]+>)/g).map(s=>s.startsWith('<')?s:fn(s)).join('')}
+const UNIT='(?:&quot;|”|″|&#39;&#39;|in\\b|inches\\b|inch\\b|cm\\b|mm\\b)';
+const NUM='(?:\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾])?|[½¼¾])';
+const NUMD='(?:'+NUM+'|-|–|—)';
+function renderPattern(text,p){
+  let html=esc(text);
+  html=html.replace(/==(.+?)==/g,'<mark>$1</mark>');
+  const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const idx=clamp(p.sizeIdx||0,0,Math.max(0,sizes.length-1));
+  const grp=new RegExp('('+NUM+')\\s*[\\(\\[]\\s*('+NUMD+'(?:\\s*[,;/]\\s*'+NUMD+')*)\\s*[\\)\\]](\\s*'+UNIT+')?','g');
+  html=html.replace(grp,(m,first,rest,unit)=>{
+    const vals=[first,...rest.split(/\s*[,;/]\s*/)];const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;const u=unit||'';
+    if(p.showAllSizes||mismatch||!sizes.length){const all=vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`);
+      return `<span class="szg${mismatch?' warn':''}">${all[0]} (${all.slice(1).join(', ')})${u?`<b class="meas">${u}</b>`:''}</span>`}
+    return `<span class="szg"><b class="mine">${vals[i]}${u}</b></span>`});
+  html=mapText(html,t=>t.replace(/\b((?:until|till)\b[^.;\n]*)/gi,'<span class="until">$1</span>'));
+  html=mapText(html,t=>t.replace(new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾])?\\s*'+UNIT+')','gi'),'<b class="meas">$1</b>'));
+  html=mapText(html,t=>t.replace(/\b(at the same time)\b/gi,'<mark class="warn">$1</mark>'));
+  html=mapText(html,t=>t.replace(/\b(rep(?:eat)?\b[^.;\n]{0,80}?\b(?:\d+|once|twice|three)\s*(?:more\s*)?times?)/gi,'<b class="rep">$1</b>'));
+  html=mapText(html,t=>t.replace(/\b(k2tog|p2tog|ssk|ssp|skp|sk2p|s2kp|cdd|dec(?:rease)?s?)\b/gi,'<b class="dec">$1</b>'));
+  html=mapText(html,t=>t.replace(/\b(m1l|m1r|m1|kfb|pfb|yo|inc(?:rease)?s?)\b/gi,'<b class="inc">$1</b>'));
+  html=mapText(html,t=>t.replace(/\b(bind off|cast on|BO|CO|PM|SM|place marker)\b/g,'<b class="key">$1</b>'));
+  return html}
+const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);color:#0B0D12;padding:0 5px;border-radius:4px">56</b> your size</span><span><b style="color:var(--hi)">16"</b> measurement</span><span><mark style="background:var(--warn);color:#000;border-radius:3px;padding:0 3px;font-size:11px;font-weight:800">AT THE SAME TIME</mark></span><span><b style="color:var(--bad)">dec</b> <b style="color:var(--ok)">inc</b> <b style="color:var(--vio)">rep</b></span><span>==text== to highlight</span></div>`;
+
+/* ---------- shell ---------- */
+function render(){
+  const app=$('#app');
+  if(ui.pid&&!P()){ui.pid=null;ui.view='projects'}
+  if(!ui.pid)ui.view='projects';
+  if(ui.view==='chart'&&!C())ui.view='charts';
+  const V={projects:projectsView,over:overView,pat:patView,work:workView,charts:chartsView,chart:chartView,counters:countersView,settings:settingsView};
+  const [title,body,flush]=(V[ui.view]||projectsView)();
+  app.innerHTML=navHtml()+`<section class="main"><header class="top">${title}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
+  if(ui.view==='chart'||(ui.view==='work'&&C()))chartMount();
+  $$('canvas.thumb').forEach(drawThumb);
+}
+function navHtml(){const p=P();
+  const it=(k,ic,l)=>`<a class="it ${ui.view===k?'on':''}" data-act="nav" data-v="${k}">${I[ic]}<span>${l}</span></a>`;
+  return `<aside class="nav"><div class="brand"><span class="dot"></span>Stitchy</div>
+  ${p?`<button class="proj" data-act="nav" data-v="projects"><span class="sw" style="background:${p.color}">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="pn"><b>${esc(p.name)}</b><small>${p.status}${p.sizes?' · '+esc(sizeName(p)):''}</small></span></button>
+  ${it('over','over','Overview')}${it('pat','pat','Pattern')}${it('work','work','Work')}${it('charts','chart','Charts')}${it('counters','cnt','Counters')}${it('settings','set','Project')}`:''}
+  <div class="grow"></div>${it('projects','home','Projects')}<a class="it" data-act="app-settings">${I.cog}<span>Settings</span></a></aside>`}
+function sizeName(p){const s=(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);return s[clamp(p.sizeIdx||0,0,s.length-1)]||''}
+function pct(p){const t=p.steps.length,d=p.steps.filter(s=>s.done).length;return t?Math.round(d/t*100):0}
+
+/* ---------- views ---------- */
+function projectsView(){
+  return ['<h1>Projects</h1><button class="btn pri" data-act="new-project">'+I.plus+'New project</button>',
+  `<div class="grid2">${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;
+    return `<div class="card pc" data-act="open-project" data-id="${p.id}"><div class="row spread"><span class="sw" style="background:${p.color}">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="tag ${p.status}">${p.status}</span></div><h2>${esc(p.name)}</h2>
+    <div class="mu">${p.charts.length} chart${p.charts.length===1?'':'s'} · ${t} steps${p.sizes?' · size '+esc(sizeName(p)):''}</div><div class="bar"><i style="width:${pct(p)}%"></i></div><div class="mu">${d}/${t} steps done</div></div>`}).join('')}
+    <div class="card pc add" data-act="new-project">${I.plus} New project</div></div>`]}
+
+function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.steps.length,d=p.steps.filter(s=>s.done).length;
+  return [`<h1>${esc(p.name)}<small>Overview</small></h1>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">${I.work}Continue</button>`:''}`,
+  `<div class="grid2">
+  <div class="card"><div class="row" style="gap:14px"><div class="ring" style="--p:${pct(p)}"><b>${pct(p)}%</b></div><div><div style="font-weight:700;font-size:16px">${d} of ${t} steps</div><div class="mu">${next?'Next: '+esc(next.title):(t?'All steps done':'No steps yet')}</div></div></div></div>
+  <div class="card"><div class="eyebrow" style="margin-bottom:10px">Details</div><div class="kv"><b>Status</b><span>${p.status}</span><b>Size</b><span>${esc(sizeName(p))||'—'}</span><b>Yarn</b><span>${esc(p.yarn)||'—'}</span><b>Needles</b><span>${esc(p.needles)||'—'}</span><b>Gauge</b><span>${esc(p.gauge)||'—'}</span><b>Source</b><span>${esc(p.source)||'—'}</span></div></div>
+  ${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}"></canvas><div class="row spread"><div><b>${esc(c.name)}</b><div class="mu">${c.prog.row>c.rows?'complete':`row ${c.prog.row} of ${c.rows} · ${chartPct(c)}%`}</div></div><button class="btn" data-act="open-chart" data-id="${c.id}">Open</button></div></div>`).join('')}
+  ${p.notes?`<div class="card"><div class="eyebrow" style="margin-bottom:8px">Notes</div><div class="ptext" style="font-size:15px">${esc(p.notes)}</div></div>`:''}
+  </div>
+  ${t?`<div class="eyebrow" style="margin:22px 0 10px">Steps</div><div class="steps" style="max-width:860px">${p.steps.map((s,i)=>{const ch=p.charts.find(c=>c.id===s.chartId);const cn=p.counters.find(c=>c.id===s.counterId);
+    const cp=ch?chartPct(ch):null;const rowsDone=ch?Math.min(ch.prog.row-1,ch.rows):0;
+    return `<div class="step ${s.done?'done':''} ${s.id===(next||{}).id?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button>
+    <div class="b"><div class="t">${i+1}. ${esc(s.title)}</div>
+    ${ch?`<div class="mu" style="margin-top:4px">${esc(ch.name)} · ${rowsDone} of ${ch.rows} rows · ${cp}%</div><div class="bar" style="margin-top:6px;height:3px"><i style="width:${cp}%"></i></div>`:''}
+    ${cn?`<div class="mu" style="margin-top:4px">${esc(cn.name)}: ${cn.count}${cn.target?' of '+cn.target:''}</div>`:''}</div>
+    <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}`]}
+
+function patView(){const p=P();
+  return [`<h1>${esc(p.name)}<small>Pattern</small></h1><button class="btn ${ui.patEdit?'on':''}" data-act="pat-edit">${I.edit}${ui.patEdit?'Done':'Edit'}</button><button class="btn" data-act="pat-split">Split into steps</button>`,
+  ui.patEdit?`<div class="f"><label>Raw pattern text</label><textarea id="pattxt" style="min-height:60dvh;font-size:15px" placeholder="Paste the whole pattern here. Blank lines separate steps; a short first line becomes the step title.">${esc(p.pattern)}</textarea></div><p class="hint">Sizes written as 56 (64, 72) collapse to your size. ==text== highlights.</p>`:
+  (p.pattern?`<div class="card" style="max-width:860px"><div class="ptext">${renderPattern(p.pattern,p)}</div>${LEGEND_TXT}</div>`:`<div class="empty">No pattern text yet. Tap Edit and paste it in.</div>`)]}
+
+function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
+  const s=p.steps[i];
+  if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
+  const ch=p.charts.find(c=>c.id===s.chartId);ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);
+  const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">Step ${i+1} of ${p.steps.length}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
+    <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
+    ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
+    <div class="acts"><button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
+  const main=ch?chartBox(ch):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here.</p></div>`;
+  return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work">${panel}<div class="wm">${main}</div></div>`,true]}
+
+function chartsView(){const p=P();
+  return [`<h1>${esc(p.name)}<small>Charts</small></h1><button class="btn" data-act="written-chart">Written rows</button><button class="btn" data-act="import-chart">Text grid</button><button class="btn pri" data-act="new-chart">${I.plus}New chart</button>`,
+  p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${c.topDown?' · top down':''} · ${c.prog.row>c.rows?'complete':`row ${c.prog.row}, ${chartPct(c)}%`}</div>
+    <div class="bar" style="margin:10px 0 12px"><i style="width:${chartPct(c)}%"></i></div><div class="row"><button class="btn pri" data-act="open-chart" data-id="${c.id}">Knit</button><button class="btn" data-act="open-chart-edit" data-id="${c.id}">Edit</button></div></div>`).join('')}</div>`:
+  `<div class="empty">No charts yet. Draw one, paste a letter grid, or convert a spreadsheet with xlsx2stitchy.py and import it from Settings.</div>`]}
+
+function chartView(){const c=C();return [`<button class="ib" data-act="nav" data-v="charts">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>`,chartBox(c),true]}
+
+function countersView(){const p=P();return [`<h1>${esc(p.name)}<small>Counters</small></h1><button class="btn pri" data-act="new-counter">${I.plus}Add counter</button>`,`<div class="grid2">${p.counters.map(counterCard).join('')}</div>`]}
+function counterCard(c){const p=P();const link=p.counters.find(x=>x.id===c.linkTo);
+  return `<div class="counter"><div class="name"><span>${esc(c.name)}</span><button class="ib" data-act="edit-counter" data-id="${c.id}">${I.edit}</button></div>
+  <div class="num">${c.count}${c.target?`<small> / ${c.target}</small>`:''}</div>
+  <div class="cb"><button class="btn big" data-act="cnt" data-id="${c.id}" data-d="-1">−</button><button class="btn pri big plus" data-act="cnt" data-id="${c.id}" data-d="1">+1</button></div>
+  <div class="lk">${c.target?`resets at ${c.target}${link?` → +1 ${esc(link.name)}`:''}`:''}</div></div>`}
+
+function stepsListHtml(p){const activeId=(p.steps.find(s=>!s.done)||{}).id;
+  return `<div class="steps">${p.steps.map((s,i)=>`<div class="step ${s.done?'done':''} ${s.id===activeId?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button><div class="b"><div class="t">${i+1}. ${esc(s.title)}</div><div class="p">${esc(s.text).slice(0,120)}</div></div><div class="m mu">${s.chartId?I.chart:''}${s.counterId?I.hash:''}</div></div>`).join('')}</div>`}
+
+const PREVIEW='Preview: CO 56 (64, 72) sts and knit until piece measures 6 (6.5, 7)" from CO. Dec 1 st each side, rep every 4th row 3 times.';
+function settingsView(){const p=P();const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
+  return [`<h1>${esc(p.name)}<small>Project</small></h1>`,`<div style="max-width:760px">
+  <div class="f"><label>Name</label><input data-field="name" value="${esc(p.name)}"></div>
+  <div class="f"><label>Color</label><div class="cols">${PCOLORS.map(c=>`<button class="${p.color===c?'on':''}" style="background:${c}" data-act="pcolor" data-c="${c}"></button>`).join('')}</div></div>
+  <div class="two"><div class="f"><label>Status</label><select data-field="status">${['planned','knitting','finished','frogged'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="f"><label>Started</label><input type="date" data-field="created" value="${esc(p.created)}"></div></div>
+  <div class="two"><div class="f"><label>Pattern sizes, in pattern order</label><input data-field="sizes" placeholder="XS, S, M, L, XL" value="${esc(p.sizes)}"></div>
+  <div class="f"><label>My size</label><select data-field="sizeIdx">${sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}</select></div></div>
+  <label class="switch"><span>Show all sizes, mine highlighted</span><input type="checkbox" data-field="showAllSizes" ${p.showAllSizes?'checked':''}></label>
+  <div class="card ptext" style="font-size:14px;margin-bottom:14px">${renderPattern(PREVIEW,p)}</div>
+  <div class="two"><div class="f"><label>Yarn</label><input data-field="yarn" value="${esc(p.yarn)}"></div><div class="f"><label>Needles</label><input data-field="needles" value="${esc(p.needles)}"></div></div>
+  <div class="two"><div class="f"><label>Gauge</label><input data-field="gauge" value="${esc(p.gauge)}"></div><div class="f"><label>Source</label><input data-field="source" value="${esc(p.source)}"></div></div>
+  <div class="f"><label>Notes</label><textarea data-field="notes">${esc(p.notes)}</textarea></div>
+  <div class="eyebrow" style="margin:6px 0 10px">Steps</div>${p.steps.length?stepsListHtml(p):'<div class="mu">No steps. Add them from the Pattern page.</div>'}
+  <div class="row" style="margin:12px 0 24px"><button class="btn" data-act="new-step">${I.plus}Add step</button></div>
+  <div class="row"><button class="btn" data-act="export-project">Export project</button><button class="btn bad" data-act="delete-project">Delete project</button></div></div>`]}
+
+/* ---------- chart box ---------- */
+function dirRTL(c,row){return c.inRound?true:((row%2===1)===!!c.rsFirst)}
+function cellAt(c,row,i){const x=dirRTL(c,row)?(c.cols-1-i):i;return c.cells[row-1][x]}
+function isNs(cell){return cell&&cell[1]==='ns'}
+function normalizeProg(c,row,st){while(row<=c.rows){while(st<c.cols&&isNs(cellAt(c,row,st)))st++;if(st<c.cols)break;row++;st=0}return {row,st}}
+function rowStats(c,row){if(row>c.rows)return {done:0,total:0};let total=0,done=0;for(let i=0;i<c.cols;i++){const cell=cellAt(c,row,i);if(isNs(cell))continue;total++;if(i<c.prog.st)done++}return {done,total}}
+/* groups of a row in chart coordinates (x ascending). A cable head sits at the rightmost cell of its span, continuations (cx) to its left. */
+function rowGroups(c,row){const cells=c.cells[row-1];const out=[];let x=0;
+  while(x<c.cols){const cell=cells[x];const sym=cell[1];
+    if(sym==='cx'){let e=x+1;while(e<c.cols&&cells[e][1]==='cx')e++;if(e<c.cols&&SYMBOLS[cells[e][1]]&&SYMBOLS[cells[e][1]].span){const h=cells[e];out.push({x0:x,x1:e+1,c:h[0],s:h[1],d:h[2],n:e+1-x,cable:true});x=e+1}else{out.push({x0:x,x1:e,c:cell[0],s:'',d:0,n:e-x});x=e}continue}
+    if(SYMBOLS[sym]&&SYMBOLS[sym].span){out.push({x0:x,x1:x+1,c:cell[0],s:sym,d:cell[2],n:1,cable:true});x++;continue}
+    let e=x+1;while(e<c.cols){const o=cells[e];if(o[1]==='cx'||(SYMBOLS[o[1]]&&SYMBOLS[o[1]].span))break;if(o[0]!==cell[0]||o[1]!==sym||(o[2]||0)!==(cell[2]||0))break;e++}
+    out.push({x0:x,x1:e,c:cell[0],s:sym,d:cell[2]||0,n:e-x});x=e}
+  return out}
+/* same groups in knitting order with start/end as stitch indexes */
+function rowSeq(c,row){const g=rowGroups(c,row);const rtl=dirRTL(c,row);const seq=rtl?[...g].reverse():g;return seq.map(r=>({...r,start:rtl?c.cols-r.x1:r.x0,end:rtl?c.cols-r.x0:r.x1}))}
+function keyFor(c,sym){return (c.key||[]).find(k=>k.sym===sym)}
+function parseKey(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s*=\s*([A-Za-z0-9]+)\s*(?:[|:]\s*(.*))?$/);if(!m)return null;const sym=m[2].toLowerCase();if(!(sym in SYMBOLS)||sym==='cx')return null;return {term:m[1].trim(),sym,desc:(m[3]||'').trim()}}).filter(Boolean)}
+function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c,row)))return K.term;const S=SYMBOLS[sym]||SYMBOLS[''];if(!c.inRound&&!dirRTL(c,row)&&c.wsFlip!==false&&S.ws!==undefined)return SYMBOLS[S.ws].short||'k';return S.short||'k'}
+function chartPct(c){return clamp(Math.round(((c.prog.row-1)*c.cols+c.prog.st)/(c.rows*c.cols)*100),0,100)}
+function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
+  return done?'<b>Chart complete</b>':`<b>Row ${row}</b> of ${c.rows} · st <b>${rs.done}</b>/${rs.total} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
+function chartBox(c){const S=db.settings;
+  return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
+    <button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn sq ${ui.legend?'on':''}" data-act="legend">${I.key}</button>
+    <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
+  <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div></div>
+  ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
+function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
+  return c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
+function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
+  return [...m.entries()].map(([k,n])=>({k,n,p:c.palette[k]||{hex:'#ccc',name:'?'}}))}
+/* yarns needed on this row (so they are carried from the start of the round), what is new vs the last row, what can be dropped, and a peek at the next row */
+function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);
+  const prevK=new Set(prev.map(y=>y.k)),curK=new Set(cur.map(y=>y.k));
+  const chip=(y,cls,tag)=>`<span class="y ${cls}"><i style="background:${y.p.hex}"></i>${esc(y.p.name)}<em>${tag||y.n}</em></span>`;
+  let h=`<span class="lbl">Row ${row}</span>`+cur.map(y=>chip(y,prevK.has(y.k)||row===1?'':'new',prevK.has(y.k)||row===1?'':'+ new · '+y.n)).join('');
+  const drop=prev.filter(y=>!curK.has(y.k));if(drop.length)h+=drop.map(y=>chip(y,'drop','drop')).join('');
+  if(next.length){const nn=next.filter(y=>!curK.has(y.k));h+=`<span class="sep">|</span><span class="lbl">Next</span>`+next.map(y=>chip(y,curK.has(y.k)?'':'new',curK.has(y.k)?y.n:'+ '+y.n)).join('')}
+  return h}
+function knitFoot(c){return `<div class="knitfoot"><div class="rowcolors" id="rowcolors">${rowColorsHtml(c)}</div><div class="readout" id="readout"></div>
+  <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button></div>
+  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump</span></div></div>`}
+function backSpotHtml(c){const b=c.lastProg;if(!b||(b.row===c.prog.row&&b.st===c.prog.st))return '';return `<button class="btn" style="padding:5px 10px;font-size:12px" data-act="back-spot">Back to row ${b.row}, st ${b.st}</button>`}
+function editFoot(c){return `<div class="editfoot">
+  <div class="swatches">${c.palette.map((p,i)=>`<button class="sw ${ui.brush.color===i?'on':''}" style="background:${p.hex};color:${lum(p.hex)>.5?'#111':'#fff'}" data-act="brush-color" data-i="${i}">${esc(p.name)}</button>`).join('')}<button class="sw" style="background:var(--sf3);color:var(--ink)" data-act="edit-palette">Edit</button></div>
+  <div class="syms">${SYM_GROUPS.map(([gname,keys])=>`<span class="hint" style="align-self:center;flex:none;margin:0 2px 0 6px">${gname}</span>`+keys.map(k=>{const s=SYMBOLS[k];return `<button class="${ui.brush.sym===k?'on':''}" data-act="brush-sym" data-s="${k}">${s.span?s.short:(s.glyph||(k==='ns'?'░':k==='cut'?'▮':'k'))+' '+s.label.split(' (')[0]}</button>`}).join('')).join('')}</div>
+  <div class="tools"><button class="${ui.tool==='paint'?'on':''}" data-act="tool" data-t="paint">Paint</button><button class="${ui.tool==='row'?'on':''}" data-act="tool" data-t="row">Fill row</button><button class="${ui.tool==='col'?'on':''}" data-act="tool" data-t="col">Fill column</button><button class="${ui.tool==='pan'?'on':''}" data-act="tool" data-t="pan">Scroll</button>
+  <button data-act="undo-edit">Undo</button><button data-act="resize" data-k="rows" data-d="1">+ row</button><button data-act="resize" data-k="rows" data-d="-1">− row</button><button data-act="resize" data-k="cols" data-d="1">+ st</button><button data-act="resize" data-k="cols" data-d="-1">− st</button></div>
+  <div class="zoom"><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
+
+const CH={lay:null,raf:0};const PAD=8,DH=24;
+function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,64)}
+function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const labW=clamp(cs*1.2,30,44),labH=clamp(cs*.8,16,24);
+  const between={};
+  if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
+  c.markers.forEach(m=>{const k=m.row-1;if(k>=0&&k<c.rows)(between[k]=between[k]||[]).push({label:m.label,pct:false})});
+  const order=[];if(c.topDown){for(let r=1;r<=c.rows;r++)order.push(r)}else{for(let r=c.rows;r>=1;r--)order.push(r)}
+  const rowY={};const divs=[];let y=PAD;
+  order.forEach(r=>{rowY[r]=y;y+=cs;const k=c.topDown?r:r-1;const list=between[k];if(list&&(c.topDown?r<c.rows:r>1)){list.forEach(d=>{divs.push({y,...d});y+=DH})}});
+  const H=y+PAD+labH,W=PAD*2+labW*2+c.cols*cs;
+  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW};
+  const sp=$('#spacer');sp.style.width=W+'px';sp.style.height=H+'px';sizeCanvas()}
+function sizeCanvas(){const sc=$('#scroll'),cv=$('#cv');if(!sc||!cv)return;const dpr=devicePixelRatio||1;const w=sc.clientWidth,h=sc.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';CH.dpr=dpr;CH.vw=w;CH.vh=h}
+function rowAtY(y){const L=CH.lay;for(const r of L.order){const t=L.rowY[r];if(y>=t&&y<t+L.cs)return r}return 0}
+function requestDraw(){if(CH.raf)return;CH.raf=requestAnimationFrame(()=>{CH.raf=0;draw()})}
+function drawCable(g,x,y,w,h,S,onLight,label){const ink=onLight?'rgba(0,0,0,.78)':'rgba(255,255,255,.9)',bg=onLight?'rgba(0,0,0,.08)':'rgba(255,255,255,.14)';
+  g.fillStyle=bg;g.fillRect(x+1,y+1,w-2,h-2);const m=w*.14,lw=Math.max(2,h*.16);g.lineCap='round';
+  const under=S.dir==='F'?[[x+m,y+h*.2],[x+w-m,y+h*.8]]:[[x+m,y+h*.8],[x+w-m,y+h*.2]];const over=S.dir==='F'?[[x+w-m,y+h*.2],[x+m,y+h*.8]]:[[x+w-m,y+h*.8],[x+m,y+h*.2]];
+  g.strokeStyle=ink;g.lineWidth=lw;if(S.twist)g.setLineDash([lw*1.2,lw*.9]);g.beginPath();g.moveTo(...under[0]);g.lineTo(...under[1]);g.stroke();g.setLineDash([]);
+  g.strokeStyle=onLight?'#fff':'#000';g.lineWidth=lw*2.2;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.strokeStyle=ink;g.lineWidth=lw;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.lineCap='butt';
+  if(h>=20){g.font=`800 ${Math.round(h*.3)}px -apple-system,Inter,system-ui,sans-serif`;g.fillStyle=ink;g.textAlign='right';g.fillText(label||S.short,x+w-3,y+h-h*.2);g.textAlign='center'}}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.lay)return;const L=CH.lay;const g=cv.getContext('2d');const dpr=CH.dpr;
+  const sx=sc.scrollLeft,sy=sc.scrollTop,vw=CH.vw,vh=CH.vh;const dark=isDark();const FONT='-apple-system,Inter,system-ui,sans-serif';
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,vw,vh);g.translate(-sx,-sy);
+  const cs=L.cs;const {row,st}=c.prog;
+  const c0=clamp(Math.floor((sx-L.x0)/cs),0,c.cols-1),c1=clamp(Math.ceil((sx+vw-L.x0)/cs),0,c.cols);
+  const gridLine=dark?'rgba(255,255,255,.16)':'rgba(0,0,0,.18)';
+  g.textAlign='center';g.textBaseline='middle';
+  const showRuns=db.settings.runs&&cs>=14;
+  for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cells=c.cells[r-1];const rowDone=r<row,cur=r===row;const rrtl=dirRTL(c,r);
+    for(let x=c0;x<Math.min(c.cols,c1+8);x++){const cell=cells[x];const px=L.x0+x*cs;const sym=cell[1];
+      if(sym==='ns'){g.fillStyle=dark?'#161920':'#E6E8EE';g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);g.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.beginPath();g.moveTo(px,y+cs);g.lineTo(px+cs,y);g.stroke();continue}
+      const col=sym==='cut'?'#E06666':(c.palette[cell[0]]||{hex:'#ccc'}).hex;
+      g.fillStyle=col;g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);
+      if(sym&&sym!=='cut'){const S=SYMBOLS[sym];
+        if(sym==='dup'){const dc=(c.palette[cell[2]||0]||{hex:'#000'}).hex;g.fillStyle=dc;g.font=`800 ${Math.round(cs*.95)}px ${FONT}`;g.fillText('×',px+cs/2,y+cs/2+cs*.04)}
+        else if(sym==='steek'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.12,0,7);g.fill()}
+        else if(S.span){const K=keyFor(c,sym);drawCable(g,px-(S.span-1)*cs,y,S.span*cs,cs,S,lum(col)>.5,K&&K.term)}
+        else if(sym==='p'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.13,0,7);g.fill()}
+        else if(BADGE[S.cls]){if(cs>=14){g.fillStyle=BADGE[S.cls];rrect(g,px+cs*.15,y+cs*.15,cs*.7,cs*.7,cs*.16);g.fill();g.fillStyle='#fff';g.font=`800 ${Math.round(cs*.5)}px ${FONT}`;g.fillText(S.glyph,px+cs/2,y+cs/2+1)}else{g.fillStyle=BADGE[S.cls];g.fillRect(px+cs*.25,y+cs*.25,cs*.5,cs*.5)}}}
+      if(c.repeatEvery>0&&x>0&&((c.cols-x-(c.repeatOffset||0))%c.repeatEvery===0)){g.strokeStyle=dark?'#fff':'#000';g.lineWidth=2.5;g.beginPath();g.moveTo(px,y);g.lineTo(px,y+cs);g.stroke()}}
+    if(c.rowRepeat>0&&r>1&&(r-1)%c.rowRepeat===0){g.strokeStyle='#000';g.lineWidth=2.5;g.beginPath();g.moveTo(L.x0,y+cs);g.lineTo(L.x0+c.cols*cs,y+cs);g.stroke()}
+    for(let x=c0;x<c1;x++){const px=L.x0+x*cs;
+      let done=false,now=false;if(rowDone)done=true;else if(cur){done=rrtl?(x>=c.cols-st):(x<st);now=rrtl?(x===c.cols-st-1):(x===st)}
+      if(done){g.fillStyle=dark?'rgba(8,10,14,.62)':'rgba(255,255,255,.66)';g.fillRect(px,y,cs,cs);g.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.4)';g.beginPath();g.arc(px+cs/2,y+cs/2,Math.max(1.5,cs*.09),0,7);g.fill()}
+      if(now){const lw=Math.max(2,cs*.1);g.lineWidth=lw;g.strokeStyle='#000';g.strokeRect(px+lw/2,y+lw/2,cs-lw,cs-lw);g.lineWidth=lw*.5;g.strokeStyle='#fff';g.strokeRect(px+lw*1.25,y+lw*1.25,cs-lw*2.5,cs-lw*2.5)}}
+    /* run counts: one label per run of 4+ same-color stitches; on the current row it shows what is left */
+    if(showRuns&&!rowDone){for(const gr of rowGroups(c,r)){const x=gr.x0,e=gr.x1,n=gr.n;
+      if(!gr.cable&&gr.s!=='ns'&&gr.s!=='cut'&&n>=4&&e>c0&&x<c1){let label=n,active=false,a=x,b=e;
+        if(cur){if(rrtl){b=Math.min(e,c.cols-st)}else{a=Math.max(x,st)}const rem=b-a;if(rem<=0)continue;active=rem<n||(rrtl?(c.cols-st-1>=x&&c.cols-st-1<e):(st>=x&&st<e));label=rem}
+        let mid=clamp((a+b)/2,Math.max(a,c0)+1.2,Math.min(b,c1)-1.2);if(active){const curx=rrtl?(c.cols-st-1):st;mid=clamp(rrtl?curx-2.5:curx+3.5,a+1.2,b-1.2)}const mx=L.x0+mid*cs,my=y+cs/2;g.font=`800 ${Math.round(cs*.42)}px ${FONT}`;const tw=g.measureText(label).width+cs*.5;const th=cs*.62;
+        g.fillStyle=active?'#2F5BE6':'rgba(0,0,0,.72)';rrect(g,mx-tw/2,my-th/2,tw,th,th/2);g.fill();if(!active){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.stroke()}
+        g.fillStyle='#fff';g.fillText(label,mx,my+1)}
+      }}
+    if(cur){g.strokeStyle='#2F5BE6';g.lineWidth=2;g.strokeRect(L.x0+1,y+1,c.cols*cs-2,cs-2)}}
+  L.divs.forEach(d=>{if(d.y+DH<sy||d.y>sy+vh)return;const colr=d.pct?'#FFB020':'#A78BFA';g.strokeStyle=colr;g.lineWidth=d.pct?1.5:2.5;if(d.pct)g.setLineDash([6,5]);g.beginPath();g.moveTo(L.x0,d.y+DH/2);g.lineTo(L.x0+c.cols*cs,d.y+DH/2);g.stroke();g.setLineDash([]);
+    g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+c.cols*cs-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
+  const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
+  g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
+  for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;g.fillStyle=cur?'#2F5BE6':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
+    if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+L.labW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`}
+  g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
+  const step=cs<16?5:1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
+}
+function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
+function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();const col=Math.floor((x-L.x0)/L.cs);if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
+function updateReadout(){const c=C();const ro=$('#readout');if(ro){ro.innerHTML=readoutHtml(c);const cur=$('.run.cur',ro);if(cur)ro.scrollLeft=cur.offsetLeft-ro.clientWidth/2+cur.offsetWidth/2}const t=$('#cstat');if(t)t.innerHTML=(ui.view==='work'?`<b>${esc(c.name)}</b> · `:'')+statusHtml(c);const bs=$('#backspot');if(bs)bs.innerHTML=backSpotHtml(c);const rc=$('#rowcolors');if(rc)rc.innerHTML=rowColorsHtml(c)}
+function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class="run cur">Chart complete</span>`;
+  const multi=c.palette.length>1&&new Set(c.cells.flat().filter(x=>x[1]!=='ns').map(x=>x[0])).size>1;
+  return rowSeq(c,row).filter(r=>r.s!=='ns').map(r=>{const end=r.end;const cls=end<=st?'done':(r.start<=st?'cur':'');const col=c.palette[r.c]||{hex:'#ccc',name:'?'};const sym=SYMBOLS[r.s]||SYMBOLS[''];
+    const left=cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'';
+    let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;
+    else if(r.cable)label=sym.short;else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
+    return `<span class="run ${cls}">${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
+function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
+  const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
+  if(db.settings.focus&&!ui.edit){left=rtl?(cx-10*L.cs-L.labW-PAD):(cx-5*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
+  sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
+function setProg(row,st){const c=C();const n=normalizeProg(c,row,st);const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
+
+/* ---------- edit painting ---------- */
+let painting=false,undoStack=[];
+function snapshot(){const c=C();undoStack.push(JSON.stringify(packChart(c)));if(undoStack.length>30)undoStack.shift()}
+/* painting over any part of a cable clears the whole cable first */
+function clearCableAt(row,x){const S=k=>SYMBOLS[row[x][1]]||{};if(row[x][1]==='cx'){let e=x;while(e<row.length&&row[e][1]==='cx')e++;if(e<row.length&&S(e).span){const sp=SYMBOLS[row[e][1]].span;for(let i=e-sp+1;i<=e;i++)if(i>=0)row[i]=[row[i][0],'']}else row[x]=[row[x][0],'']}
+  else if(S(x).span){const sp=SYMBOLS[row[x][1]].span;for(let i=x-sp+1;i<=x;i++)if(i>=0)row[i]=[row[i][0],'']}}
+function paintAt(h){const c=C();if(!h)return;const r=h.r-1,x=h.x;const sym=ui.brush.sym;const S=SYMBOLS[sym];const val=sym==='dup'?[ui.brush.color,sym,ui.brush.dup]:[ui.brush.color,sym];
+  if(S.span){if(ui.tool!=='paint')return;const row=c.cells[r];const x1=Math.min(c.cols-1,x);const x0=x1-S.span+1;if(x0<0)return;for(let i=x0;i<=x1;i++)clearCableAt(row,i);for(let i=x0;i<x1;i++)row[i]=[ui.brush.color,'cx'];row[x1]=[ui.brush.color,sym];requestDraw();return}
+  const put=(row,i)=>{clearCableAt(row,i);row[i]=val.slice()};
+  if(ui.tool==='row'){c.cells[r].forEach((_,i)=>put(c.cells[r],i))}else if(ui.tool==='col'){c.cells.forEach(rw=>put(rw,x))}else{const cur=c.cells[r][x];if(cur[0]===val[0]&&cur[1]===val[1]&&(cur[2]||0)===(val[2]||0))return;put(c.cells[r],x)}
+  requestDraw()}
+document.addEventListener('pointerdown',e=>{if(!ui.edit||ui.tool==='pan'||!C())return;if(!e.target.closest('#scroll'))return;painting=true;snapshot();paintAt(hitCell(e));e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!painting||ui.tool!=='paint'||SYMBOLS[ui.brush.sym].span)return;paintAt(hitCell(e))});
+document.addEventListener('pointerup',()=>{if(painting){painting=false;save();updateReadout()}});
+document.addEventListener('pointercancel',()=>{if(painting){painting=false;save()}});
+window.addEventListener('resize',()=>{if(C()&&CH.lay&&$('#scroll')){layout();scrollToCurrent(false)}});
+
+/* ---------- modal ---------- */
+function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.appendChild(bg);const f=$('input,textarea',bg);if(f&&!/color|checkbox|range|hidden|file/.test(f.type))setTimeout(()=>f.focus(),150)}
+function closeSheet(){const s=$('.modal-bg');if(s)s.remove()}
+function v(id){const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):''}
+
+/* ---------- actions ---------- */
+const act={
+  nav(el){const vv=el.dataset.v;ui.edit=false;if(vv==='projects')ui.pid=null;go({view:vv})},
+  'app-settings'(){const S=db.settings;const used=(localStorage.getItem(KEY)||'').length;openSheet(`<h2>Settings</h2>
+    <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
+    <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
+    <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
+    <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Import<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
+    <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
+  'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
+  't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
+  't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
+  'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb())},
+  'copy-all'(){navigator.clipboard.writeText(dehydrateDb()).then(()=>toast('Copied'),()=>toast('Clipboard blocked'))},
+  'new-project'(){openSheet(`<h2>New project</h2><div class="f"><label>Name</label><input id="pn" placeholder="Ski sweater"></div><div class="f"><label>Sizes in the pattern (optional)</label><input id="ps" placeholder="XS, S, M, L"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-project">Create</button></div>`)},
+  'create-project'(){const p=newProject(v('pn').trim());p.sizes=v('ps').trim();db.projects.unshift(p);save();closeSheet();go({view:'pat',pid:p.id,patEdit:true})},
+  'open-project'(el){go({view:'over',pid:el.dataset.id,stepId:null})},
+  pcolor(el){P().color=el.dataset.c;save();render()},
+  'export-project'(){const p=P();download(p.name.replace(/[^\w]+/g,'-')+'.stitchy.json',JSON.stringify({projects:[{...p,charts:p.charts.map(c=>{const {cells,...rest}=c;return {...rest,packed:packChart(c)}})}]}))},
+  'delete-project'(){if(!confirm('Delete this project? This cannot be undone.'))return;db.projects=db.projects.filter(p=>p.id!==ui.pid);save();go({view:'projects',pid:null})},
+  'pat-edit'(){if(ui.patEdit){const t=$('#pattxt');if(t){P().pattern=t.value;save()}}ui.patEdit=!ui.patEdit;render()},
+  'pat-split'(){const p=P();const t=$('#pattxt');if(t){p.pattern=t.value;save()}if(!p.pattern.trim()){toast('Paste the pattern first');return}
+    if(p.steps.length&&!confirm(`Replace the ${p.steps.length} existing steps? Done marks and chart links will be lost.`))return;
+    const blocks=p.pattern.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);p.steps=blocks.map((b,k)=>{const lines=b.split('\n');let title,text;if(lines.length>1&&lines[0].length<60){title=lines[0].replace(/[:#*]+$/,'').trim();text=lines.slice(1).join('\n').trim()}else{title='Step '+(k+1);text=b}return {id:uid(),title,text,chartId:'',counterId:'',done:false}});
+    save();ui.patEdit=false;toast(`${p.steps.length} steps`);go({view:'settings'})},
+  'toggle-step'(el,e){e.stopPropagation();const s=P().steps.find(s=>s.id===el.dataset.id);s.done=!s.done;save();render()},
+  'work-step'(el){go({view:'work',stepId:el.dataset.id})},
+  'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
+  'step-done'(){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render()},
+  'new-step'(){stepEditor(null)},
+  'edit-step'(el){stepEditor(el.dataset.id)},
+  'save-step'(){const p=P();const id=v('sid');let s=p.steps.find(x=>x.id===id);if(!s){s={id:uid(),done:false};p.steps.push(s)}
+    s.title=v('st').trim()||'Step';s.text=v('sx');s.chartId=v('sc');s.counterId=v('scn');save();closeSheet();if(ui.view==='work')ui.stepId=s.id;render()},
+  'delete-step'(){const p=P();const id=v('sid');if(!confirm('Delete this step?'))return;p.steps=p.steps.filter(x=>x.id!==id);save();closeSheet();if(ui.view==='work')ui.stepId=null;render()},
+  'move-step'(el){const p=P();const id=v('sid');const i=p.steps.findIndex(x=>x.id===id);const j=i+(+el.dataset.d);if(i<0||j<0||j>=p.steps.length)return;[p.steps[i],p.steps[j]]=[p.steps[j],p.steps[i]];save();closeSheet();render()},
+  'new-chart'(){openSheet(`<h2>New chart</h2><div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="two"><div class="f"><label>Stitches</label><input id="cc" type="number" value="24"></div><div class="f"><label>Rows</label><input id="cr" type="number" value="20"></div></div>
+    <label class="switch"><span>Knit in the round (always right to left)</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-chart">Create and draw</button></div>`)},
+  'create-chart'(){const c=newChart(v('cn').trim(),clamp(+v('cc')||20,1,500),clamp(+v('cr')||20,1,800));c.inRound=v('cir');P().charts.push(c);save();closeSheet();ui.edit=true;go({view:'chart',chartId:c.id})},
+  'written-chart'(){openSheet(`<h2>Chart from written rows</h2><p class="hint">One row per line, e.g. <b>Row 1 (RS): k2, *p2, C4F, p2; rep from * to last 2 sts, k2</b>. Understands k/p counts, yo, k2tog, ssk, cdd, M1L/R, kfb, sl1, MB, ktbl, C2 to C8 B/F, T3/T4 B/F, "(k1, p1) 3 times", "rep from * to end / to last N sts", "purl", "knit", "k to end", and "Rows 2, 4, 6:" or "all WS rows:".</p>
+    <div class="two"><div class="f"><label>Name</label><input id="cn" placeholder="Cable panel"></div><div class="f"><label>Stitches per row</label><input id="cc" type="number" value="20"></div></div>
+    <div class="f"><textarea id="ct" style="min-height:200px" placeholder="Row 1 (RS): p2, *k4, p2; rep from * to end\nRow 2 and all WS rows: k the k sts and p the p sts\nRow 3: p2, *C4F, p2; rep from * to end"></textarea></div>
+    <div class="f"><label>Pattern key (optional): term = symbol | how to work it</label><textarea id="ck" style="min-height:70px;font-size:13px" placeholder="2/2 LC = C4F | sl 2 to cn, hold in front, k2, k2 from cn\n2/2 RC = C4B | sl 2 to cn, hold in back, k2, k2 from cn\nLT = T3F"></textarea></div>
+    <label class="switch"><span>Knit flat (row 1 is RS, WS rows read left to right)</span><input type="checkbox" id="cflat" checked></label><div id="cerr" class="hint" style="color:var(--bad)"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-written-chart">Build chart</button></div>`)},
+  'do-written-chart'(){const cols=clamp(+v('cc')||20,1,500);const key=parseKey(v('ck'));const res=writtenToChart(v('ct'),cols,key);if(res.errors.length){$('#cerr').innerHTML=res.errors.map(esc).join('<br>');if(!res.rows.length)return}
+    const c=newChart(v('cn').trim()||'Chart',cols,res.rows.length);c.inRound=!v('cflat');c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.key=key;P().charts.push(c);save();closeSheet();if(res.errors.length)toast(res.errors.length+' line(s) skipped');go({view:'chart',chartId:c.id})},
+  'import-chart'(){openSheet(`<h2>Chart from text</h2><p class="hint">One line per row, top row first. Capital letters are colors (A = first color, B = second ...), or digits 0 to 9. Symbols: / k2tog, \\ ssk, ^ cdd, o yo, # no stitch, . purl, - slip, x duplicate stitch.</p>
+    <div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="f"><textarea id="ct" style="font-family:ui-monospace,monospace;min-height:220px" placeholder="AABBAABB\nABBAABBA\nBBAABBAA"></textarea></div>
+    <label class="switch"><span>Knit in the round</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-import-chart">Import</button></div>`)},
+  'do-import-chart'(){const c=newChart(v('cn').trim()||'Imported chart',1,1);if(!chartFromText(c,v('ct'))){toast('Nothing to import');return}c.inRound=v('cir');P().charts.push(c);save();closeSheet();go({view:'chart',chartId:c.id})},
+  'open-chart'(el){ui.edit=false;go({view:'chart',chartId:el.dataset.id})},
+  'open-chart-edit'(el){ui.edit=true;go({view:'chart',chartId:el.dataset.id})},
+  'edit-toggle'(){ui.edit=!ui.edit;undoStack=[];render()},
+  legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
+  zoom(el){ui.cs=+el.value;persistUi();if(db.settings.focus&&!ui.edit){db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on')}
+    const sc=$('#scroll');const fy=(sc.scrollTop+CH.vh/2)/CH.lay.H,fx=(sc.scrollLeft+CH.vw/2)/CH.lay.W;layout();sc.scrollTop=fy*CH.lay.H-CH.vh/2;sc.scrollLeft=fx*CH.lay.W-CH.vw/2;requestDraw()},
+  'st-plus'(){const c=C();if(c.prog.row>c.rows)return;let {row,st}=c.prog;const n=normalizeProg(c,row,st+1);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
+  /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change */
+  'run-plus'(){const c=C();if(c.prog.row>c.rows)return;const {row,st}=c.prog;const g=rowSeq(c,row).find(r=>st>=r.start&&st<r.end);const i=g?g.end:st+1;
+    const n=normalizeProg(c,row,i);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
+  'row-done'(){const c=C();if(c.prog.row>c.rows)return;const row=c.prog.row+1;if(row>c.rows)toast('Chart complete');setProg(row,0)},
+  'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};save();updateReadout();scrollToCurrent(true);requestDraw()},
+  restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;setProg(1,0);toast('Back at the start')},
+  'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
+  'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
+  'chart-settings'(){chartSettings()},
+  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.key=parseKey(v('ckey'));c.showPct=v('cpct');
+    c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
+    const jr=clamp(+v('cjump')||c.prog.row,1,c.rows+1),js=clamp(+v('cjst')||0,0,c.cols-1);if(jr!==c.prog.row||js!==c.prog.st){c.lastProg={...c.prog};c.prog=normalizeProg(c,jr,js)}save();closeSheet();render()},
+  'detect-repeat'(){const c=C();const d=detectRepeat(c);if(!d.h&&!d.v){toast('No repeat found');return}
+    if(d.h){$('#crep').value=d.h.p;$('#croff').value=c.cols-d.h.x1}if(d.v)$('#crrep').value=d.v;toast((d.h?`${d.h.p} st repeat`:'no stitch repeat')+(d.v?` · ${d.v} row repeat`:''))},
+  'add-marker'(){const d=document.createElement('div');d.className='mkrow';d.innerHTML=`<input class="n" type="number" placeholder="row"><input class="t" placeholder="label, e.g. Back starts">`;$('#mks').appendChild(d);$('.n',d).focus()},
+  'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;C().prog={row:1,st:0};save();closeSheet();render()},
+  'delete-chart'(){if(!confirm('Delete this chart?'))return;const p=P();p.charts=p.charts.filter(c=>c.id!==ui.chartId);p.steps.forEach(s=>{if(s.chartId===ui.chartId)s.chartId=''});save();closeSheet();go({view:'charts'})},
+  'brush-color'(el){const i=+el.dataset.i;if(ui.brush.sym==='dup'){ui.brush.dup=i;toast('× color: '+C().palette[i].name)}else ui.brush.color=i;$$('.sw').forEach(s=>s.classList.toggle('on',+s.dataset.i===(ui.brush.sym==='dup'?ui.brush.dup:ui.brush.color)))},
+  'brush-sym'(el){ui.brush.sym=el.dataset.s;$$('.syms button').forEach(s=>s.classList.toggle('on',s.dataset.s===el.dataset.s));if(ui.brush.sym==='dup')toast('Pick the × color from the swatches; base color stays '+C().palette[ui.brush.color].name)},
+  tool(el){ui.tool=el.dataset.t;$$('.tools button[data-t]').forEach(s=>s.classList.toggle('on',s.dataset.t===ui.tool));$('#scroll').classList.toggle('paint',ui.tool!=='pan')},
+  'undo-edit'(){const c=C();const s=undoStack.pop();if(!s){toast('Nothing to undo');return}c.cells=JSON.parse(s).map(r=>unpackRow(r,c.cols));save();requestDraw()},
+  resize(el){const c=C();snapshot();const d=+el.dataset.d;
+    if(el.dataset.k==='rows'){if(d>0){c.cells.push(Array.from({length:c.cols},()=>[0,'']));c.rows++}else if(c.rows>1){c.cells.pop();c.rows--;if(c.prog.row>c.rows+1)c.prog={row:c.rows+1,st:0}}}
+    else{if(d>0){c.cells.forEach(r=>r.unshift([0,'']));c.cols++}else if(c.cols>1){c.cells.forEach(r=>r.shift());c.cols--;c.prog.st=Math.min(c.prog.st,c.cols-1)}}
+    save();layout();requestDraw()},
+  'edit-palette'(){const c=C();openSheet(`<h2>Colors</h2><div id="pals">${c.palette.map((p,i)=>`<div class="pal-row"><input type="color" value="${p.hex}"><input type="text" value="${esc(p.name)}" placeholder="name"><span class="hint">${String.fromCharCode(65+i)}</span></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="add-color">Add color</button><button class="btn" data-act="remove-color">Remove last</button><span style="flex:1"></span><button class="btn pri" data-act="save-palette">Save</button></div>`)},
+  'add-color'(){const d=document.createElement('div');d.className='pal-row';const i=$$('.pal-row').length;d.innerHTML=`<input type="color" value="${EXTRA_HEX[i%8]}"><input type="text" value="C${i+1}" placeholder="name"><span class="hint">${String.fromCharCode(65+i)}</span>`;$('#pals').appendChild(d)},
+  'remove-color'(){const rows=$$('.pal-row');if(rows.length>1)rows[rows.length-1].remove()},
+  'save-palette'(){const c=C();c.palette=$$('.pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
+    c.cells.forEach(r=>r.forEach(x=>{if(x[0]>=c.palette.length)x[0]=0;if(x[2]>=c.palette.length)x[2]=0}));ui.brush.color=Math.min(ui.brush.color,c.palette.length-1);ui.brush.dup=Math.min(ui.brush.dup,c.palette.length-1);save();closeSheet();render()},
+  cnt(el){const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);c.count=Math.max(0,c.count+(+el.dataset.d));
+    if(c.target&&c.count>=c.target){c.count=0;const l=p.counters.find(x=>x.id===c.linkTo);if(l){l.count++;toast(`${l.name} +1`)}else toast(`${c.name} reset`)}
+    save();render()},
+  'new-counter'(){counterEditor(null)},
+  'edit-counter'(el){counterEditor(el.dataset.id)},
+  'save-counter'(){const p=P();const id=v('cid');let c=p.counters.find(x=>x.id===id);if(!c){c={id:uid(),count:0};p.counters.push(c)}
+    c.name=v('cname').trim()||'Counter';c.target=Math.max(0,+v('ctarget')||0);c.linkTo=v('clink');c.count=Math.max(0,+v('ccount')||0);save();closeSheet();render()},
+  'delete-counter'(){const p=P();const id=v('cid');p.counters=p.counters.filter(x=>x.id!==id);p.counters.forEach(x=>{if(x.linkTo===id)x.linkTo=''});p.steps.forEach(s=>{if(s.counterId===id)s.counterId=''});save();closeSheet();render()},
+};
+function stepEditor(id){const p=P();const s=p.steps.find(x=>x.id===id)||{id:'',title:'',text:'',chartId:'',counterId:''};
+  openSheet(`<h2>${id?'Edit step':'New step'}</h2><input type="hidden" id="sid" value="${s.id}">
+  <div class="f"><label>Title</label><input id="st" value="${esc(s.title)}" placeholder="Cuff ribbing"></div>
+  <div class="f"><label>Instructions</label><textarea id="sx" style="min-height:160px">${esc(s.text)}</textarea></div>
+  <div class="two"><div class="f"><label>Chart for this step</label><select id="sc"><option value="">none</option>${p.charts.map(c=>`<option value="${c.id}" ${s.chartId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  <div class="f"><label>Counter for this step</label><select id="scn"><option value="">none</option>${p.counters.map(c=>`<option value="${c.id}" ${s.counterId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+  <div class="row spread"><span class="row">${id?`<button class="btn" data-act="move-step" data-d="-1">Up</button><button class="btn" data-act="move-step" data-d="1">Down</button><button class="btn bad" data-act="delete-step">Delete</button>`:''}</span><button class="btn pri" data-act="save-step">Save</button></div>`)}
+function counterEditor(id){const p=P();const c=p.counters.find(x=>x.id===id)||{id:'',name:'',count:0,target:0,linkTo:''};
+  openSheet(`<h2>${id?'Edit counter':'New counter'}</h2><input type="hidden" id="cid" value="${c.id}">
+  <div class="f"><label>Name</label><input id="cname" value="${esc(c.name)}" placeholder="Rows"></div>
+  <div class="two"><div class="f"><label>Current count</label><input id="ccount" type="number" value="${c.count}"></div><div class="f"><label>Resets at (0 = never)</label><input id="ctarget" type="number" value="${c.target}"></div></div>
+  <div class="f"><label>When it resets, add 1 to</label><select id="clink"><option value="">nothing</option>${p.counters.filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}" ${c.linkTo===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="row spread"><span>${id?`<button class="btn bad" data-act="delete-counter">Delete</button>`:''}</span><button class="btn pri" data-act="save-counter">Save</button></div>`)}
+function chartSettings(){const c=C();
+  openSheet(`<h2>${esc(c.name)}</h2><div class="f"><label>Name</label><input id="cn" value="${esc(c.name)}"></div>${c.note?`<p class="hint">${esc(c.note)}</p>`:''}
+  <label class="switch"><span>Knit in the round (every row right to left)</span><input type="checkbox" id="cir" ${c.inRound?'checked':''}></label>
+  <label class="switch"><span>Row 1 is a right side row (flat only)</span><input type="checkbox" id="crs" ${c.rsFirst?'checked':''}></label>
+  <label class="switch"><span>Top down (row 1 at the top)</span><input type="checkbox" id="ctd" ${c.topDown?'checked':''}></label>
+  <label class="switch"><span>Read WS rows as worked (knit shows as purl)</span><input type="checkbox" id="cws" ${c.wsFlip!==false?'checked':''}></label>
+  <label class="switch"><span>Show 25 / 50 / 75% lines</span><input type="checkbox" id="cpct" ${c.showPct?'checked':''}></label>
+  <div class="two"><div class="f"><label>Stitch repeat (0 = off) · offset from right</label><div class="row" style="flex-wrap:nowrap"><input id="crep" type="number" value="${c.repeatEvery}"><input id="croff" type="number" value="${c.repeatOffset||0}"></div></div><div class="f"><label>Row repeat (0 = off)</label><input id="crrep" type="number" value="${c.rowRepeat||0}"></div></div>
+  <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
+  <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
+  <div class="f"><label>Pattern key: term = symbol | how to work it (one per line)</label><textarea id="ckey" style="min-height:70px;font-size:13px" placeholder="2/2 LC = C4F | sl 2 to cn, hold in front, k2, k2 from cn">${esc((c.key||[]).map(k=>`${k.term} = ${k.sym.toUpperCase()}${k.desc?' | '+k.desc:''}`).join('\n'))}</textarea></div>
+  <div class="eyebrow" style="margin:6px 0 8px">Section markers</div><div id="mks">${c.markers.map(m=>`<div class="mkrow"><input class="n" type="number" value="${m.row}"><input class="t" value="${esc(m.label)}"></div>`).join('')}</div>
+  <button class="btn" data-act="add-marker">Add marker</button><div style="height:16px"></div>
+  <div class="row spread"><span class="row"><button class="btn" data-act="reset-chart">Reset progress</button><button class="btn bad" data-act="delete-chart">Delete</button></span><button class="btn pri" data-act="save-chart">Save</button></div>`)}
+/* ---------- written rows -> cells ---------- */
+const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k(\d+)?$|^knit\s*(\d+)?$/,''],[/^p(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
+  [/^m1l$/,'m1l'],[/^m1r$/,'m1r'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
+  [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
+function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
+  body=body.replace(/\s+/g,' ').trim();const items=[];let i=0;
+  const star=body.match(/\*(.+?)(?:;|,)?\s*(?:rep(?:eat)?|work)\s*(?:from\s*)?\*\s*(?:to\s*(?:the\s*)?end|to\s*last\s*(\d+)\s*sts?|(\d+)\s*(?:more\s*)?times?)?/i);
+  if(star){const before=body.slice(0,star.index),after=body.slice(star.index+star[0].length);items.push(...tokenize(before));const inner=tokenize(star[1]);items.push({rep:inner,toEnd:!star[2]&&!star[3],toLast:star[2]?+star[2]:0,times:star[3]?+star[3]:0});items.push(...tokenize(after));return items}
+  const par=body.match(/[\(\[]([^\)\]]+)[\)\]]\s*(?:x\s*(\d+)|(\d+)\s*times?|(\d+)x|(?:rep(?:eat)?\s*)?(\d+)\s*(?:more\s*)?times?)/i);
+  if(par){items.push(...tokenize(body.slice(0,par.index)));items.push({rep:tokenize(par[1]),times:+(par[2]||par[3]||par[4]||par[5])});items.push(...tokenize(body.slice(par.index+par[0].length)));return items}
+  for(const raw of body.split(/[,;]/)){let t=raw.trim().toLowerCase().replace(/\.$/,'');if(!t)continue;
+    let m;if((m=t.match(/^(k|p|knit|purl)\s*(?:to\s*(?:the\s*)?end|all(?:\s*sts)?|across)$/))||(m=t.match(/^(knit|purl)$/))){items.push({sym:m[1][0]==='p'?'p':'',fill:true});continue}
+    if((m=t.match(/^(k|p|knit|purl)\s*to\s*last\s*(\d+)/))){items.push({sym:m[1][0]==='p'?'p':'',fill:true,toLast:+m[2]});continue}
+    if(/^(k the k|knit the knit|work (sts|stitches) as they|as (they|established)|work in pat)/.test(t)){items.push({asis:true});continue}
+    let hit=false;for(const [re,sym] of TOK){const mm=t.match(re);if(!mm)continue;hit=true;
+      if(sym==='cable'||sym==='twist'){const w=mm[1]||mm[3],d=(mm[2]||mm[4]||'b')[0];const key=(sym==='cable'?'c':'t')+w+d;if(!SYMBOLS[key]){items.push({err:'unknown '+t});break}items.push({sym:key,n:1,span:+w});break}
+      const n=+(mm[1]||mm[2]||1);items.push({sym,n});break}
+    if(!hit)items.push({err:'unknown "'+t+'"'})}
+  return items}
+function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
+function expand(items,cols,prevRow){const out=[];const fixed=widthOf(items);
+  for(const it of items){if(it.err)throw it.err;
+    if(it.rep){let times=it.times;if(!times){const rem=cols-(it.toLast||0)-fixed-out.length+0;const w=widthOf(it.rep);times=w?Math.floor((cols-fixed-(it.toLast||0)-(out.length-0))/w):0;/* fixed already counts items after; recompute precisely */const after=widthOf(items.slice(items.indexOf(it)+1));times=w?Math.floor((cols-out.length-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
+    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
+    else if(it.asis){const after=widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[cols-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
+    else if(it.span){for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
+    else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
+  return out}
+/* text -> rows (chart coordinates, row 1 first). Row text is in knitting order; RS rows are reversed into chart order (right to left). */
+function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
+  for(const line of lines){const m=line.match(/^(?:rows?|rounds?|rnds?|r)\s*([\d,\s&and\-–]+?)\s*(?:\(([^)]*)\))?\s*(?:and\s+all\s+(ws|rs|even|odd)\s+rows?)?\s*[:.]\s*(.+)$/i)||line.match(/^(all)\s+(?:(ws|rs|even|odd)\s+)?rows?\s*[:.]\s*(.+)$/i);
+    if(!m){errors.push('Skipped: '+line);continue}
+    let nums=[],cls=null,body;
+    if(m[1]&&m[1].toLowerCase()==='all'){cls=(m[2]||'').toLowerCase();body=m[3]}else{body=m[4];cls=(m[3]||'').toLowerCase();for(const part of m[1].split(/[,&]|and/)){const p=part.trim();if(!p)continue;const r=p.match(/^(\d+)\s*[\-–]\s*(\d+)$/);if(r){for(let k=+r[1];k<=+r[2];k++)nums.push(k)}else if(/^\d+$/.test(p))nums.push(+p)}}
+    let items;try{items=tokenize(applyKey(body))}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
+    nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
+  for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
+  const rows=[];for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
+    let cells;try{cells=expand(items,cols,rows[n-2])}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
+    if(cells.length>cols)errors.push(`Row ${n}: ${cells.length} sts, expected ${cols}`);
+    while(cells.length<cols)cells.push([0,'ns']);cells=cells.slice(0,cols);
+    /* knitting order -> chart x: RS (odd) rows are read right to left, so reverse; WS rows keep order. Cable spans: head must end up at the highest x. */
+    const rs=n%2===1;let row=rs?[...cells].reverse():cells;
+    if(!rs){/* in LTR order a cable was pushed as cx..head; after no reversal head is rightmost already */}
+    else{/* reversed: head is now leftmost; move it to the right end of its span */for(let x=0;x<cols;x++){const S=SYMBOLS[row[x][1]];if(S&&S.span){const sp=S.span;const head=row[x];for(let k=0;k<sp-1;k++)row[x+k]=[head[0],'cx'];row[x+sp-1]=head;x+=sp-1}}}
+    rows.push(row)}
+  return {rows,errors}}
+/* ---------- repeat detection ---------- */
+function cellKey(x){return x[1]==='ns'?'#':x[0]+x[1]+(x[2]||'')}
+function detectRepeat(c){const rows=c.cells.map(r=>r.map(cellKey));const W=c.cols,H=c.rows;let best=null;
+  for(let p=2;p<=W/2;p++){/* longest x-range where every row satisfies row[x]===row[x+p] */let run=0,bestRun=0,bestEnd=0;
+    for(let x=0;x+p<W;x++){let ok=true;for(let r=0;r<H;r++){if(rows[r][x]!==rows[r][x+p]){ok=false;break}}if(ok){run++;if(run>bestRun){bestRun=run;bestEnd=x+1}}else run=0}
+    const cover=bestRun+p;if(bestRun>=1&&cover>=W*.6){best={p,x0:bestEnd-bestRun,x1:bestEnd+p};break}}
+  let v=null;for(let q=1;q<=H/2;q++){let ok=true;for(let r=0;r+q<H&&ok;r++)if(rows[r].join()!==rows[r+q].join())ok=false;if(ok){v=q;break}}
+  if(!v){/* allow a partial vertical repeat covering most rows */for(let q=2;q<=H/2;q++){let span=0;for(let r=0;r+q<H;r++){if(rows[r].join()===rows[r+q].join())span++;else break}if(span>=2&&span+q>=H*.85){v=q;break}}}
+  return {h:best,v}}
+function drawThumb(cv){const p=P();if(!p)return;const c=p.charts.find(x=>x.id===cv.dataset.chart);if(!c)return;const g=cv.getContext('2d');
+  for(let r=0;r<c.rows;r++)for(let x=0;x<c.cols;x++){const cell=c.cells[r][x];const y=c.topDown?r:c.rows-1-r;g.fillStyle=cell[1]==='ns'?'rgba(0,0,0,0)':cell[1]==='cut'?'#E06666':(c.palette[cell[0]]||{hex:'#ccc'}).hex;g.fillRect(x,y,1,1)}
+  g.fillStyle='rgba(0,0,0,.5)';const d=c.prog.row-1;if(d>0){if(c.topDown)g.fillRect(0,0,c.cols,d);else g.fillRect(0,c.rows-d,c.cols,d)}}
+function download(name,text){const b=new Blob([text],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function unlock(b64){const pass=prompt('This pattern file is locked. Passphrase:');if(pass===null)throw 'cancelled';const all=Uint8Array.from(atob(b64.trim()),ch=>ch.charCodeAt(0));
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:all.slice(0,16),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},key,all.slice(28));return new TextDecoder().decode(pt)}catch(e){throw 'Wrong passphrase'}}
+async function parseImport(text){const t=text.trim();if(t[0]==='{')return JSON.parse(t);return JSON.parse(await unlock(t))}
+function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Replace "${p.name}" with the imported copy?`)){db.projects[i]=p;n++}}else{db.projects.unshift(p);n++}});save();return n}
+function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const n=importProjects(await parseImport(r.result));closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'projects'})}catch(err){toast(typeof err==='string'?err:'That file is not a Stitchy file')}};r.readAsText(f)}
+function applyTheme(){}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='INPUT'&&el.type==='range')return;const fn=act[el.dataset.act];if(fn){fn(el,e)}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.act==='zoom'){act.zoom(el);return}
+  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;save();
+    if(k==='sizes'||k==='sizeIdx'||k==='showAllSizes'){const sel=$('select[data-field=sizeIdx]');const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
+      if(k==='sizes'){sel.innerHTML=sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}
+      $('.card.ptext').innerHTML=renderPattern(PREVIEW,p)}
+    if(k==='name'){$('.top h1').firstChild.textContent=p.name;const b=$('.nav .proj b');if(b)b.textContent=p.name}}});
+/* knit mode: tap anywhere on the chart = +1 stitch, long press a cell = jump progress to it */
+let tapStart=null,pressTimer=0;
+document.addEventListener('pointerdown',e=>{if(!C()||ui.edit||!e.isPrimary||e.button>0||!e.target.closest('#scroll'))return;tapStart={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};
+  clearTimeout(pressTimer);pressTimer=setTimeout(()=>{if(!tapStart||tapStart.moved)return;tapStart=null;const h=hitCell(e);if(!h)return;const c=C();if(isNs(c.cells[h.r-1][h.x]))return;
+    const rtl=dirRTL(c,h.r);let st=rtl?(c.cols-h.x):(h.x+1);if(st>=c.cols)st=c.cols-1;if(navigator.vibrate)navigator.vibrate(20);toast(`Jumped to row ${h.r}`);setProg(h.r,st)},550)});
+document.addEventListener('pointermove',e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>8){tapStart.moved=true;clearTimeout(pressTimer)}});
+document.addEventListener('touchmove',()=>{if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});
+document.addEventListener('pointerup',e=>{clearTimeout(pressTimer);if(!tapStart||!C()||ui.edit)return;const quick=Date.now()-tapStart.t<400&&!tapStart.moved;tapStart=null;if(!quick)return;act['run-plus']()});
+document.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);tapStart=null});
+/* hold a data-hold button to repeat its action, speeding up */
+let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
+document.addEventListener('keydown',e=>{if(!C()||ui.edit||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key===' '){act['st-plus']();e.preventDefault()}if(e.key==='ArrowLeft')act['st-undo']();if(e.key==='Enter')act['row-done']()});
+db=load();applyTheme();render();
+/* ?import=file.json on the same server: fetch and import it once, then clean the URL */
+(function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
