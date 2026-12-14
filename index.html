@@ -201,7 +201,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1409';
+const BUILD='2026-12-14.1433';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -296,7 +296,7 @@ function dehydrateDb(){return JSON.stringify(db,(k,val)=>{if(k==='charts'&&Array
 /* ---------- data ---------- */
 const KEY='stitchy.v1';
 let db;
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:''},j.settings||{});return j}}catch(e){}return {projects:[sampleProject(),sampleCable()],settings:{focus:true,runs:true,theme:''}}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:'',lastBackup:0,sessions:0},j.settings||{});return j}}catch(e){}return {projects:[sampleProject(),sampleCable()],settings:{focus:true,runs:true,theme:'',lastBackup:0,sessions:0}}}
 function migrate(p){p.charts.forEach(hydrate);if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
 function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -402,9 +402,10 @@ function sizeName(p){const s=(p.sizes||'').split(',').map(x=>x.trim()).filter(Bo
 function pct(p){const t=p.steps.length,d=p.steps.filter(s=>s.done).length;return t?Math.round(d/t*100):0}
 
 /* ---------- views ---------- */
+function backupDue(){const S=db.settings;const days=(Date.now()-(S.lastBackup||0))/864e5;const real=db.projects.some(p=>p.steps.some(x=>x.done)||p.charts.some(c=>c.prog.row>1||c.prog.st>0));return real&&(days>7||(S.sessions||0)>=10)}
 function projectsView(){
   return ['<h1>Projects</h1><button class="btn pri" data-act="new-project">'+I.plus+'New project</button>',
-  `<div class="grid2">${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;
+  `${backupDue()?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--warn)"><div style="flex:1;min-width:200px"><b>Back up your projects</b><div class="mu">${db.settings.lastBackup?'Last backup '+new Date(db.settings.lastBackup).toLocaleDateString():'Never backed up'}. Everything lives on this iPad only; the file goes to Files, then AirDrop it to the Mac.</div></div><button class="btn pri" data-act="export-all">Export backup</button><button class="btn ghost" data-act="backup-later">Later</button></div>`:''}<div class="grid2">${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;
     return `<div class="card pc" data-act="open-project" data-id="${p.id}"><div class="row spread"><span class="sw" style="background:${p.color}">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="tag ${p.status}">${p.status}</span></div><h2>${esc(p.name)}</h2>
     <div class="mu">${p.charts.length} chart${p.charts.length===1?'':'s'} · ${t} steps${p.sizes?' · size '+esc(sizeName(p)):''}</div><div class="bar"><i style="width:${pct(p)}%"></i></div><div class="mu">${d}/${t} steps done</div></div>`}).join('')}
     <div class="card pc add" data-act="new-project">${I.plus} New project</div></div>`]}
@@ -430,6 +431,14 @@ function patView(){const p=P();
   ui.patEdit?`<div class="f"><label>Raw pattern text</label><textarea id="pattxt" style="min-height:60dvh;font-size:15px" placeholder="Paste the whole pattern here. Blank lines separate steps; a short first line becomes the step title.">${esc(p.pattern)}</textarea></div><p class="hint">Sizes written as 56 (64, 72) collapse to your size. ==text== highlights.</p>`:
   (p.pattern?`<div class="card" style="max-width:860px"><div class="ptext">${renderPattern(p.pattern,p)}</div>${LEGEND_TXT}</div>`:`<div class="empty">No pattern text yet. Tap Edit and paste it in.</div>`)]}
 
+/* written-row steps: lines that start with Row / Rows / Next row / Round become a trackable list */
+function stepRows(s){const lines=s.text.split(/\n/).map(l=>l.trim()).filter(Boolean);const rows=[],notes=[];
+  lines.forEach(l=>{if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l))rows.push(l);else notes.push(l)});return rows.length>=2?{rows,notes}:null}
+function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
+  return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
+  ${R.notes.length?`<div class="hint">${R.notes.map(n=>renderPattern(n,p)).join('<br>')}</div>`:''}
+  <div class="steps">${R.rows.map((r,k)=>`<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b"><div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r,p)}</div></div></div>`).join('')}</div>
+  ${cn?`<div class="counter mini" style="max-width:360px"><div class="name"><span>${esc(cn.name)}</span></div><div class="num">${cn.count}</div></div>`:''}</div>`}
 function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
   const s=p.steps[i];
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
@@ -438,12 +447,12 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
     <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
     ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
     <div class="acts"><button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
-  const main=ch?chartBox(ch):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here.</p></div>`;
+  const main=ch?chartBox(ch):(stepRows(s)?rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
   return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work">${panel}<div class="wm">${main}</div></div>`,true]}
 
 function chartsView(){const p=P();
   return [`<h1>${esc(p.name)}<small>Charts</small></h1><button class="btn" data-act="written-chart">Written rows</button><button class="btn" data-act="import-chart">Text grid</button><button class="btn pri" data-act="new-chart">${I.plus}New chart</button>`,
-  p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${c.topDown?' · top down':''} · ${c.prog.row>c.rows?'complete':`row ${c.prog.row}, ${chartPct(c)}%`}</div>
+  p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${c.topDown?' · top down':''}${(c.repeats||1)>1?` · repeat ${c.repeat||1} of ${c.repeats}`:''} · ${c.prog.row>c.rows?'complete':`row ${c.prog.row}, ${chartPct(c)}%`}</div>
     <div class="bar" style="margin:10px 0 12px"><i style="width:${chartPct(c)}%"></i></div><div class="row"><button class="btn pri" data-act="open-chart" data-id="${c.id}">Knit</button><button class="btn" data-act="open-chart-edit" data-id="${c.id}">Edit</button></div></div>`).join('')}</div>`:
   `<div class="empty">No charts yet. Draw one, paste a letter grid, or convert a spreadsheet with xlsx2stitchy.py and import it from Settings.</div>`]}
 
@@ -495,9 +504,10 @@ function rowSeq(c,row){const g=rowGroups(c,row);const rtl=dirRTL(c,row);const se
 function keyFor(c,sym){return (c.key||[]).find(k=>k.sym===sym)}
 function parseKey(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s*=\s*([A-Za-z0-9]+)\s*(?:[|:]\s*(.*))?$/);if(!m)return null;const sym=m[2].toLowerCase();if(!(sym in SYMBOLS)||sym==='cx')return null;return {term:m[1].trim(),sym,desc:(m[3]||'').trim()}}).filter(Boolean)}
 function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c,row)))return K.term;const S=SYMBOLS[sym]||SYMBOLS[''];if(!c.inRound&&!dirRTL(c,row)&&c.wsFlip!==false&&S.ws!==undefined)return SYMBOLS[S.ws].short||'k';return S.short||'k'}
-function chartPct(c){return clamp(Math.round(((c.prog.row-1)*c.cols+c.prog.st)/(c.rows*c.cols)*100),0,100)}
+function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1;return clamp(Math.round((r*c.rows*c.cols+(c.prog.row-1)*c.cols+c.prog.st)/(R*c.rows*c.cols)*100),0,100)}
+function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> of ${c.repeats}`:''}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
-  return done?'<b>Chart complete</b>':`<b>Row ${row}</b> of ${c.rows} · st <b>${rs.done}</b>/${rs.total} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
+  return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)} · st <b>${rs.done}</b>/${rs.total} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
@@ -618,7 +628,7 @@ function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll'
   const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
   if(db.settings.focus&&!ui.edit){left=rtl?(cx-10*L.cs-L.labW-PAD):(cx-5*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
-function setProg(row,st){const c=C();const n=normalizeProg(c,row,st);const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
+function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
 
 /* ---------- edit painting ---------- */
 let painting=false,undoStack=[];
@@ -663,7 +673,8 @@ const act={
     ui.cs=clamp(Math.floor((sc.clientWidth-2*PAD-2*30)/c.cols),4,52);persistUi();$$('input[data-act=zoom]').forEach(z=>z.value=ui.cs);layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
-  'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb())},
+  'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb());db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
+  'backup-later'(){db.settings.sessions=0;db.settings.lastBackup=db.settings.lastBackup||Date.now()-5*864e5;save();render()},
   'copy-all'(){navigator.clipboard.writeText(dehydrateDb()).then(()=>toast('Copied'),()=>toast('Clipboard blocked'))},
   'new-project'(){openSheet(`<h2>New project</h2><div class="f"><label>Name</label><input id="pn" placeholder="Ski sweater"></div><div class="f"><label>Sizes in the pattern (optional)</label><input id="ps" placeholder="XS, S, M, L"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-project">Create</button></div>`)},
   'create-project'(){const p=newProject(v('pn').trim());p.sizes=v('ps').trim();db.projects.unshift(p);save();closeSheet();go({view:'pat',pid:p.id,patEdit:true})},
@@ -680,6 +691,10 @@ const act={
   'work-step'(el){go({view:'work',stepId:el.dataset.id})},
   'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
   'step-done'(){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render()},
+  wrow(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;let i=clamp(s.rowIdx||0,0,R.rows.length);const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);
+    if(d>0){i++;if(cn)cn.count++;if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else{i=Math.max(0,i-1);if(cn&&cn.count>0)cn.count--}
+    s.rowIdx=i;save();render()},
+  'wrow-jump'(el){const s=P().steps.find(x=>x.id===ui.stepId);s.rowIdx=+el.dataset.i;save();render()},
   'new-step'(){stepEditor(null)},
   'edit-step'(el){stepEditor(el.dataset.id)},
   'save-step'(){const p=P();const id=v('sid');let s=p.steps.find(x=>x.id===id);if(!s){s={id:uid(),done:false};p.steps.push(s)}
@@ -712,11 +727,11 @@ const act={
     const n=normalizeProg(c,row,i);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
   'row-done'(){const c=C();if(c.prog.row>c.rows)return;const row=c.prog.row+1;if(row>c.rows)toast('Chart complete');setProg(row,0)},
   'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};save();updateReadout();scrollToCurrent(true);requestDraw()},
-  restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;setProg(1,0);toast('Back at the start')},
+  restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;c.repeat=1;setProg(1,0);toast('Back at the start')},
   'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
   'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
   'chart-settings'(){chartSettings()},
-  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.key=parseKey(v('ckey'));
+  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.repeats=Math.max(1,+v('creps')||1);c.repeat=clamp(+v('crepn')||1,1,c.repeats);c.key=parseKey(v('ckey'));
     const oldNames=c.palette.map(p=>p.name);const newPal=$$('#yarns .pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.palette=newPal;if(v('yall')){P().charts.forEach(o=>{if(o===c)return;o.palette=o.palette.map(p=>{const i=oldNames.indexOf(p.name);return i>=0&&newPal[i]?{...p,...newPal[i]}:p})})}c.showPct=v('cpct');
     c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
@@ -724,7 +739,7 @@ const act={
   'detect-repeat'(){const c=C();const d=detectRepeat(c);if(!d.h&&!d.v){toast('No repeat found');return}
     if(d.h){$('#crep').value=d.h.p;$('#croff').value=c.cols-d.h.x1}if(d.v)$('#crrep').value=d.v;toast((d.h?`${d.h.p} st repeat`:'no stitch repeat')+(d.v?` · ${d.v} row repeat`:''))},
   'add-marker'(){const d=document.createElement('div');d.className='mkrow';d.innerHTML=`<input class="n" type="number" placeholder="row"><input class="t" placeholder="label, e.g. Back starts">`;$('#mks').appendChild(d);$('.n',d).focus()},
-  'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;C().prog={row:1,st:0};save();closeSheet();render()},
+  'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;const c=C();c.prog={row:1,st:0};c.repeat=1;save();closeSheet();render()},
   'delete-chart'(){if(!confirm('Delete this chart?'))return;const p=P();p.charts=p.charts.filter(c=>c.id!==ui.chartId);p.steps.forEach(s=>{if(s.chartId===ui.chartId)s.chartId=''});save();closeSheet();go({view:'charts'})},
   'brush-color'(el){const i=+el.dataset.i;if(ui.brush.sym==='dup'){ui.brush.dup=i;toast('× color: '+C().palette[i].name)}else ui.brush.color=i;$$('.sw').forEach(s=>s.classList.toggle('on',+s.dataset.i===(ui.brush.sym==='dup'?ui.brush.dup:ui.brush.color)))},
   'brush-sym'(el){ui.brush.sym=el.dataset.s;$$('.syms button').forEach(s=>s.classList.toggle('on',s.dataset.s===el.dataset.s));if(ui.brush.sym==='dup')toast('Pick the × color from the swatches; base color stays '+C().palette[ui.brush.color].name)},
@@ -770,6 +785,7 @@ function chartSettings(){const c=C();
   <label class="switch"><span>Read WS rows as worked (knit shows as purl)</span><input type="checkbox" id="cws" ${c.wsFlip!==false?'checked':''}></label>
   <label class="switch"><span>Show 25 / 50 / 75% lines</span><input type="checkbox" id="cpct" ${c.showPct?'checked':''}></label>
   <div class="two"><div class="f"><label>Stitch repeat (0 = off) · offset from right</label><div class="row" style="flex-wrap:nowrap"><input id="crep" type="number" value="${c.repeatEvery}"><input id="croff" type="number" value="${c.repeatOffset||0}"></div></div><div class="f"><label>Row repeat (0 = off)</label><input id="crrep" type="number" value="${c.rowRepeat||0}"></div></div>
+  <div class="two"><div class="f"><label>Work this chart how many times</label><input id="creps" type="number" value="${c.repeats||1}"></div><div class="f"><label>Currently on repeat</label><input id="crepn" type="number" value="${c.repeat||1}"></div></div>
   <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
   <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
   <div class="eyebrow" style="margin:6px 0 8px">Yarns</div><p class="hint">Rename each yarn to the one you are actually using and pick its real color, so the chart and the yarn strip match your project.</p>
@@ -869,7 +885,7 @@ let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 document.addEventListener('keydown',e=>{if(!C()||ui.edit||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key===' '){act['st-plus']();e.preventDefault()}if(e.key==='ArrowLeft')act['st-undo']();if(e.key==='Enter')act['row-done']()});
-db=load();applyTheme();render();
+db=load();db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
 (function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -55,6 +55,7 @@ def mosaic_chart(name, data, box, extra_reps, start_sts):
 band = json.load(open('band.json')); border = json.load(open('border.json'))
 charts = [mosaic_chart('Mosaic Band (153 to 163 sts)', band, (12, 20), 17, 153),
           mosaic_chart('Mosaic Border (397 to 463 sts)', border, (37, 67), 12, 397)]
+charts[0]['repeats'] = 2; charts[0]['repeat'] = 1  # the band is worked again in the repeat section
 by = {c['name'].split(' (')[0]: c['id'] for c in charts}
 counters = [dict(id=uid(), name='Row in current section', count=0, target=0, linkTo=''), dict(id=uid(), name='Stitches on needle', count=25, target=0, linkTo='')]
 S = lambda title, text, chart='', counter='': dict(id=uid(), title=title, text=text, chartId=by.get(chart, ''), counterId=counter, done=False)
