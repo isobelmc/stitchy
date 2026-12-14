@@ -222,7 +222,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1526';
+const BUILD='2026-12-14.1735';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -469,7 +469,7 @@ function patternWithPosition(p){const cur=p.steps.find(s=>!s.done);const ch=p.ch
     return `<span class="pl${inCur?' cur':''}${isRow?' currow':''}">${renderPattern(l,p)}</span>`}).join('\n')}
 
 /* written-row steps: lines that start with Row / Rows / Next row / Round become a trackable list */
-function stepRows(s){const lines=s.text.split(/\n/).map(l=>l.trim()).filter(Boolean);const rows=[],notes=[];
+function stepRows(s){const txt=s.text.replace(/([.;:!?])\s+(?=(?:rows?|rnds?|rounds?|next\s+(?:row|rnd|round))\b)/gi,'$1\n');const lines=txt.split(/\n/).map(l=>l.trim()).filter(Boolean);const rows=[],notes=[];
   lines.forEach(l=>{if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l))rows.push(l);else notes.push(l)});return rows.length>=2?{rows,notes}:null}
 function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
   return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
