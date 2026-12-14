@@ -922,7 +922,7 @@ function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(i
 const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
 function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
 function nonInc(items){return items.reduce((a,it)=>a+(it.rep?nonInc(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||((it.sym&&isInc(it.sym))?0:(it.n||0)))),0)}
-function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||lastWidth||chartCols;const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
+function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||(lastWidth?lastWidth+incsIn(items):chartCols);const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
   for(const it of items){if(it.err)throw it.err;
     if(it.rep){let times=it.times;if(!times){const w=nonInc(it.rep);const after=it.toLast?0:nonInc(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;times=w?Math.floor((existing-sofar-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
     else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
