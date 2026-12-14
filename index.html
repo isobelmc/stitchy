@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1757';
+const BUILD='2026-12-14.1758';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -911,10 +911,12 @@ function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toL
     if(!hit)items.push({err:'unknown "'+t+'"'})}
   return items}
 function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
-function expand(items,cols,prevRow){const out=[];const fixed=widthOf(items);
+const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
+function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
+function expand(items,cols,prevRow){const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
   for(const it of items){if(it.err)throw it.err;
     if(it.rep){let times=it.times;if(!times){const rem=cols-(it.toLast||0)-fixed-out.length+0;const w=widthOf(it.rep);times=w?Math.floor((cols-fixed-(it.toLast||0)-(out.length-0))/w):0;/* fixed already counts items after; recompute precisely */const after=widthOf(items.slice(items.indexOf(it)+1));times=w?Math.floor((cols-out.length-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
-    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
+    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
     else if(it.asis){const after=widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[cols-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
     else if(it.span){for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
     else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
