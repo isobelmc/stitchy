@@ -225,7 +225,7 @@ const I={
 };
 const HOW={m1l:'lift the bar from front to back, knit through the back loop (leans left)',m1r:'lift the bar from back to front, knit through the front loop (leans right)',k2tog:'knit 2 together (leans right)',ssk:'slip, slip, knit the 2 together (leans left)',cdd:'slip 2 as if to k2tog, k1, pass the 2 over (centered)',
   c2b:'sl 1 to cn, hold in back, k1, k1 from cn (leans right)',c2f:'sl 1 to cn, hold in front, k1, k1 from cn (leans left)',c3b:'sl 1 to cn, hold in back, k2, k1 from cn',c3f:'sl 2 to cn, hold in front, k1, k2 from cn',c4b:'sl 2 to cn, hold in back, k2, k2 from cn (leans right)',c4f:'sl 2 to cn, hold in front, k2, k2 from cn (leans left)',
-  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',mb:'make bobble as the pattern describes'};
+  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',m1rp:'lift the bar from back to front, purl it (leans right)',m1lp:'lift the bar from front to back, purl through the back loop (leans left)',co:'cast on 1 new stitch with a backward loop',mb:'make bobble as the pattern describes'};
 /* ws = what the symbol means when worked on a wrong side row (flat knitting); span = cells a cable covers */
 const SYMBOLS={
   '':{label:'knit',short:'k',glyph:'',cls:'',ws:'p'},
@@ -242,6 +242,9 @@ const SYMBOLS={
   m1l:{label:'M1L (inc)',short:'M1L',glyph:'L',cls:'inc'},
   m1r:{label:'M1R (inc)',short:'M1R',glyph:'R',cls:'inc'},
   m1:{label:'M1 (inc)',short:'M1',glyph:'M',cls:'inc'},
+  m1rp:{label:'M1R purlwise (inc)',short:'M1Rp',glyph:'R',cls:'inc',ws:'m1lp'},
+  m1lp:{label:'M1L purlwise (inc)',short:'M1Lp',glyph:'L',cls:'inc',ws:'m1rp'},
+  co:{label:'cast on 1 (backward loop)',short:'CO1',glyph:'∪',cls:'tex'},
   kfb:{label:'kfb (inc)',short:'kfb',glyph:'V',cls:'inc'},
   yo:{label:'yarn over',short:'yo',glyph:'O',cls:'inc'},
   sl:{label:'slip',short:'sl1',glyph:'—',cls:'other'},
@@ -269,8 +272,8 @@ const SYMBOLS={
   ns:{label:'no stitch',short:'',glyph:'',cls:'ns'}
 };
 const SYM_CODE={'':'.',p:'p',k2tog:'/',ssk:'\\',cdd:'^',m1l:'l',m1r:'r',kfb:'v',yo:'o',sl:'-',bo:'_',ns:'#',dup:'x',steek:':',cut:'!',
-  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z'};
-const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','kfb']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
+  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3'};
+const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','kfb','co']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
 const CODE_SYM=Object.fromEntries(Object.entries(SYM_CODE).map(([k,v])=>[v,k]));
 const B36='0123456789abcdefghijklmnopqrstuvwxyz';
 const TEXT_CHARS={'/':'k2tog','\\':'ssk','^':'cdd','o':'yo','O':'yo','-':'sl','_':'bo','#':'ns','.':'p','x':'dup','×':'dup',':':'steek','!':'cut'};
@@ -490,7 +493,7 @@ function chartBox(c){const S=db.settings;
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div></div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
-  return c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
+  return c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
 function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
   return [...m.entries()].map(([k,n])=>({k,n,p:c.palette[k]||{hex:'#ccc',name:'?'}}))}
 /* yarns needed on this row (so they are carried from the start of the round), what is new vs the last row, what can be dropped, and a peek at the next row */
@@ -585,7 +588,7 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
   return rowSeq(c,row).filter(r=>r.s!=='ns').map(r=>{const end=r.end;const cls=end<=st?'done':(r.start<=st?'cur':'');const col=c.palette[r.c]||{hex:'#ccc',name:'?'};const sym=SYMBOLS[r.s]||SYMBOLS[''];
     const left=cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'';
     let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;
-    else if(r.cable)label=sym.short;else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
+    else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
     return `<span class="run ${cls}">${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
 function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
   const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
@@ -741,7 +744,7 @@ function chartSettings(){const c=C();
   <div class="row spread"><span class="row"><button class="btn" data-act="reset-chart">Reset progress</button><button class="btn bad" data-act="delete-chart">Delete</button></span><button class="btn pri" data-act="save-chart">Save</button></div>`)}
 /* ---------- written rows -> cells ---------- */
 const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k(\d+)?$|^knit\s*(\d+)?$/,''],[/^p(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
-  [/^m1l$/,'m1l'],[/^m1r$/,'m1r'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
+  [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$/,'m1lp'],[/^m1rp$/,'m1rp'],[/^co\s*1$|^cast on 1$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
   [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
 function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
   body=body.replace(/\s+/g,' ').trim();const items=[];let i=0;
