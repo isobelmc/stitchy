@@ -130,7 +130,21 @@ pattern = re.sub(r'\n \n', '\n\n', pattern)
 pattern = re.sub(r'(?<![.:\n])\n(?!\n)', ' ', pattern)  # join wrapped lines inside paragraphs
 pattern = re.sub(r'[ \t]+', ' ', pattern).strip()
 
-project = dict(id='dagmar-jacket', name='Dagmar Jacket', color='#2F5BE6', status='knitting', sizes='XXS, XS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL', sizeIdx=SIZE, showAllSizes=False,
+intro_end = pattern.find('Back yoke The back yoke is worked')
+if intro_end < 0: intro_end = pattern.find('Back yoke')
+intro, pattern = (pattern[:intro_end].strip(), pattern[intro_end:].strip()) if intro_end > 0 else ('', pattern)
+# steps that use several charts at once
+for st in steps:
+    if st['title'] in ('Body', 'Back yoke: straight'):
+        st['chartIds'] = [by['Right cables'], by['Left cables'], by['Honeycomb cable']]
+    elif st['title'] in ('Right sleeve', 'Right sleeve decreases'):
+        st['chartIds'] = [by['Right sleeve'], by['Right cables'], by['Honeycomb cable']]
+    elif st['title'] == 'Left sleeve':
+        st['chartIds'] = [by['Left sleeve'], by['Left cables'], by['Honeycomb cable']]
+    elif st['chartId']:
+        st['chartIds'] = [st['chartId']]
+    if st.get('chartIds'): st['chartId'] = st['chartIds'][0]
+project = dict(id='dagmar-jacket', intro=intro, name='Dagmar Jacket', color='#2F5BE6', status='knitting', sizes='XXS, XS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL', sizeIdx=SIZE, showAllSizes=False,
                yarn='Hjelholt Triple, 800 g (size M), 6 toggles 30 mm', needles='4.5 mm [US7], 4 mm [US6], 3.5 mm [US4] circulars; 4 mm DPNs', gauge='18 sts x 24 rows = 10 cm texture; 23 x 24 honeycomb',
                source='PetiteKnit, Dagmar Jacket (English PDF)', notes='Charts read from the PDF images with pdfchart.py. Back yoke repeat box expanded x3; shoulder edge sts expanded for size M (6 times). Sleeve charts composed for size M without the decreases: count those with the counter.',
                pattern=pattern, created='2026-12-14', steps=steps, charts=charts, counters=counters)

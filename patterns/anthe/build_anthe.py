@@ -82,7 +82,11 @@ steps = [
 pattern = open('anthe_text.txt').read()
 pattern = re.sub(r'=+ PAGE \d+\n', '\n', pattern); pattern = re.sub(r'\n \n', '\n\n', pattern)
 pattern = re.sub(r'(?<![.:;\n])\n(?!\n)', ' ', pattern); pattern = re.sub(r'[ \t]+', ' ', pattern).strip()
-project = dict(id='anthe-shawl', name='Anthe', color='#D98E00', status='planned', sizes='', sizeIdx=0, showAllSizes=False,
+cut = pattern.find('GARTER TAB CAST ON')
+intro, pattern = (pattern[:cut].strip(), pattern[cut:].strip()) if cut > 0 else ('', pattern)
+for st in steps:
+    if st['chartId']: st['chartIds'] = [st['chartId']]
+project = dict(id='anthe-shawl', intro=intro, name='Anthe', color='#D98E00', status='planned', sizes='', sizeIdx=0, showAllSizes=False,
                yarn='Fingering: MC 500 m, CC1 385 m, CC2 330 m (sample: Jamieson\'s Spindrift)', needles='3.5 mm [US4] circular, 100 cm', gauge='Mosaic 20 sts x 52 rows; hurdle 20 sts x 36 rows = 10 cm, blocked',
                source='Natasja Hornby, Anthe (Moonstruck Knits, Oct 2020 v2)', notes='One size, 220 x 60 cm. Mosaic charts read from the PDF with mosaic_chart.py; repeat boxes expanded to the full stitch counts. Hurdle and ribbon sections are written rows (use the row counter).',
                pattern=pattern, created='2026-12-14', steps=steps, charts=charts, counters=counters)
