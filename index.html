@@ -121,6 +121,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .ptext mark{background:var(--acc);color:#fff;border-radius:4px;padding:0 4px}
 .ptext mark.warn{background:var(--warn);color:#fff;font-weight:800;text-transform:uppercase;font-size:.8em;letter-spacing:.05em}
 .ptext .pl.cur{background:var(--sf2);box-shadow:-10px 0 0 var(--sf2),10px 0 0 var(--sf2)}.ptext .pl.currow{background:var(--hi);box-shadow:-10px 0 0 var(--hi),10px 0 0 var(--hi);font-weight:600}
+.ptext .refl{color:var(--acc);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .ptext b.rep{color:var(--vio)}.ptext b.dec{color:var(--bad)}.ptext b.inc{color:var(--ok)}.ptext b.key{color:var(--acc)}
 .legend-txt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin-top:12px}
 /* forms */
@@ -223,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1747';
+const BUILD='2026-12-14.1750';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -403,6 +404,7 @@ function renderPattern(text,p){
   html=mapText(html,t=>t.replace(/\b(k2tog|p2tog|ssk|ssp|skp|sk2p|s2kp|cdd|dec(?:rease)?s?)\b/gi,'<b class="dec">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(m1l|m1r|m1|kfb|pfb|yo|inc(?:rease)?s?)\b/gi,'<b class="inc">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(bind off|cast on|BO|CO|PM|SM|place marker)\b/g,'<b class="key">$1</b>'));
+  try{const sp=stitchPatterns(p);for(const k of Object.keys(sp)){const name=sp[k].name;if(name.length<5)continue;const words=name.split(/[\s,]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/tch/gi,'t?ch'));const re=new RegExp('\\b'+words.join('[\\s,]*')+'\\b','gi');html=mapText(html,t=>t.replace(re,m=>`<a class="refl" data-act="show-pattern" data-name="${esc(name)}">${m}</a>`))}}catch(e){}
   return html}
 const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);color:#0B0D12;padding:0 5px;border-radius:4px">56</b> your size</span><span><b style="color:var(--hi)">16"</b> measurement</span><span><mark style="background:var(--warn);color:#000;border-radius:3px;padding:0 3px;font-size:11px;font-weight:800">AT THE SAME TIME</mark></span><span><b style="color:var(--bad)">dec</b> <b style="color:var(--ok)">inc</b> <b style="color:var(--vio)">rep</b></span><span>==text== to highlight</span></div>`;
 
@@ -501,7 +503,7 @@ function stepRows(s){const p=P();const lines=splitRows(s.text).split(/\n/).map(l
 function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
   return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
   ${R.notes.length?`<div class="hint">${R.notes.map(n=>renderPattern(n,p)).join('<br>')}</div>`:''}
-  <div class="steps">${R.rows.map((r,k)=>`<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${r.from&&(k===0||R.rows[k-1].from!==r.from)?`<div class="eyebrow" style="margin-bottom:2px">${esc(r.from)}</div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`).join('')}</div>
+  <div class="steps">${R.rows.map((r,k)=>`<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${r.from&&(k===0||R.rows[k-1].from!==r.from)?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`).join('')}</div>
   ${cn?`<div class="counter mini" style="max-width:360px"><div class="name"><span>${esc(cn.name)}</span></div><div class="num">${cn.count}</div></div>`:''}</div>`}
 function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
   const s=p.steps[i];
@@ -770,6 +772,10 @@ const act={
     if(d>0){i++;if(cn)cn.count++;if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else{i=Math.max(0,i-1);if(cn&&cn.count>0)cn.count--}
     s.rowIdx=i;save();render()},
   'wrow-jump'(el){const s=P().steps.find(x=>x.id===ui.stepId);s.rowIdx=+el.dataset.i;save();render()},
+  'show-pattern'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat){toast('Section not found');return}const st=p.steps.find(x=>normName(x.title)===normName(pat.name));
+    openSheet(`<h2>${esc(pat.name)}</h2><div class="steps">${pat.rows.map(r=>`<div class="step" style="cursor:default"><div class="b"><div class="ptext" style="font-size:15px;white-space:normal">${renderPattern(r,p).replace(/<a class="refl"[^>]*>|<\/a>/g,'')}</div></div></div>`).join('')}</div>
+    <div class="row spread" style="margin-top:14px"><span class="hint">Rows as defined in the pattern. Close to return to where you were.</span><span class="row">${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
+  'close-sheet'(){closeSheet()},
   'new-step'(){stepEditor(null)},
   'edit-step'(el){stepEditor(el.dataset.id)},
   'save-step'(){const p=P();const id=v('sid');let s=p.steps.find(x=>x.id===id);if(!s){s={id:uid(),done:false};p.steps.push(s)}
