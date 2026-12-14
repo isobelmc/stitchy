@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1759';
+const BUILD='2026-12-14.1800';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -931,7 +931,7 @@ function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>
     if(!m){errors.push('Skipped: '+line);continue}
     let nums=[],cls=null,body;
     if(m[1]&&m[1].toLowerCase()==='all'){cls=(m[2]||'').toLowerCase();body=m[3]}else{body=m[4];cls=(m[3]||'').toLowerCase();for(const part of m[1].split(/[,&]|and/)){const p=part.trim();if(!p)continue;const r=p.match(/^(\d+)\s*[\-–]\s*(\d+)$/);if(r){for(let k=+r[1];k<=+r[2];k++)nums.push(k)}else if(/^\d+$/.test(p))nums.push(+p)}}
-    let items;try{items=tokenize(applyKey(body))}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
+    let items;try{items=tokenize(applyKey(body));const st=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];if(st)items.stated=+st}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
     nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
   for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
   const rows=[];let lastWidth=0;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
