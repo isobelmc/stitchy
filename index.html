@@ -541,6 +541,10 @@ function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():u
 function sizeCanvas(){const sc=$('#scroll'),cv=$('#cv');if(!sc||!cv)return;const dpr=devicePixelRatio||1;const w=sc.clientWidth,h=sc.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';CH.dpr=dpr;CH.vw=w;CH.vh=h}
 function rowAtY(y){const L=CH.lay;for(const r of L.order){const t=L.rowY[r];if(y>=t&&y<t+L.cs)return r}return 0}
 function requestDraw(){if(CH.raf)return;CH.raf=requestAnimationFrame(()=>{CH.raf=0;draw()})}
+/* pattern glyph images (from the chart key) drawn in place of the built-in symbols */
+const IMG_CACHE={};
+function glyphImg(src){let im=IMG_CACHE[src];if(!im){im=new Image();im.onload=()=>requestDraw();im.src=src;IMG_CACHE[src]=im}return im.complete&&im.naturalWidth?im:null}
+function drawGlyph(g,im,x,y,w,h){const bw=Math.max(1,Math.round(im.naturalWidth*.06)),bh=Math.max(1,Math.round(im.naturalHeight*.06));g.drawImage(im,bw,bh,im.naturalWidth-2*bw,im.naturalHeight-2*bh,x+1,y+1,w-2,h-2)}
 function drawCable(g,x,y,w,h,S,onLight,label){const ink=onLight?'rgba(0,0,0,.78)':'rgba(255,255,255,.9)',bg=onLight?'rgba(0,0,0,.08)':'rgba(255,255,255,.14)';
   g.fillStyle=bg;g.fillRect(x+1,y+1,w-2,h-2);const m=w*.14,lw=Math.max(2,h*.16);g.lineCap='round';
   const under=S.dir==='F'?[[x+m,y+h*.2],[x+w-m,y+h*.8]]:[[x+m,y+h*.8],[x+w-m,y+h*.2]];const over=S.dir==='F'?[[x+w-m,y+h*.2],[x+m,y+h*.8]]:[[x+w-m,y+h*.8],[x+m,y+h*.2]];
@@ -561,7 +565,9 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
       if(sym==='ns'){g.fillStyle=dark?'#161920':'#E6E8EE';g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);g.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.beginPath();g.moveTo(px,y+cs);g.lineTo(px+cs,y);g.stroke();continue}
       const col=sym==='cut'?'#E06666':(c.palette[cell[0]]||{hex:'#ccc'}).hex;
       g.fillStyle=col;g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);
-      if(sym&&sym!=='cut'){const S=SYMBOLS[sym];
+      const KI=sym&&sym!=='cut'&&sym!=='cx'?keyFor(c,sym):null;const kim=KI&&KI.img?glyphImg(KI.img):null;
+      if(kim){const S=SYMBOLS[sym];const sp=S.span||1;drawGlyph(g,kim,px-(sp-1)*cs,y,sp*cs,cs)}
+      else if(sym&&sym!=='cut'){const S=SYMBOLS[sym];
         if(sym==='dup'){const dc=(c.palette[cell[2]||0]||{hex:'#000'}).hex;g.fillStyle=dc;g.font=`800 ${Math.round(cs*.95)}px ${FONT}`;g.fillText('×',px+cs/2,y+cs/2+cs*.04)}
         else if(sym==='steek'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.12,0,7);g.fill()}
         else if(S.span){const K=keyFor(c,sym);drawCable(g,px-(S.span-1)*cs,y,S.span*cs,cs,S,lum(col)>.5,K&&K.term)}
