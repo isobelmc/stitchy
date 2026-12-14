@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1805';
+const BUILD='2026-12-14.1808';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -489,7 +489,7 @@ function findPattern(p,name){const sp=stitchPatterns(p);const k=normName(name);i
 /* rows a..b of a named pattern, with "Row 3 & 4: repeat Row 1 & 2" resolved to the rows it names */
 function patternRows(pat,a,b){const map=new Map();pat.rows.forEach(r=>{const head=r.split(':')[0];const nums=(head.match(/\d+/g)||[]).map(Number);const body=r.slice(r.indexOf(':')+1).trim();nums.forEach(n=>map.set(n,body))});
   const out=[];for(let n=a;n<=b;n++){let body=map.get(n);if(body===undefined)continue;const rp=body.match(/^(?:repeat|rep|work as|as)\s+rows?\s*(\d+)(?:\s*(?:&|and|,|to|[-–])\s*(\d+))?/i);
-    if(rp){const r1=+rp[1],r2=rp[2]?+rp[2]:r1;const list=[];for(let k=r1;k<=r2;k++)if(map.has(k))list.push(k);const pick=list.length?list[(n-a)%list.length]:null;if(pick!==null&&map.get(pick)!==undefined)body=map.get(pick)+' (as row '+pick+')'}
+    if(rp){const r1=+rp[1],r2=rp[2]?+rp[2]:r1;const list=[];for(let k=r1;k<=r2;k++)if(map.has(k))list.push(k);const pick=list.length?list[(n-a)%list.length]:null;if(pick!==null&&map.get(pick)!==undefined)body=map.get(pick).replace(/[;,]?\s*\(?\d+\s*sts?\.?\)?\s*$/i,'')+' (as row '+pick+')'}
     out.push('Row '+n+': '+body)}return out}
 const REF=/\b(?:work|repeat|rep)\s+(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:[-–—]|to|and|&)\s*(\d+)\s+of\s+(?:the\s+)?([A-Za-z][A-Za-z0-9 ,]*?)(?=\s*(?:\(|;|\.|once|again|$))/gi;
 function expandRefs(p,line){const out=[];let last=0;let any=false;for(const m of line.matchAll(REF)){const pat=findPattern(p,m[3]);if(!pat)continue;any=true;const a=+m[1],b=+m[2];
@@ -784,8 +784,11 @@ const act={
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
     const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
-    const res=writtenToChart(text,cols);if(!res.rows.length){toast('Could not read these rows as a chart');return}
-    const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.note='Drawn from the written rows at '+cols+' sts. Increases widen the real piece; use it to read the stitch sequence, count rows with the step list.';
+    let res=writtenToChart(text,400);if(!res.rows.length){toast('Could not read these rows as a chart');return}cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols);
+    const yn=[...new Set(res.yarns.filter(Boolean))];const PALY={MC:'#F6F1EA',CC1:'#D9A62B',CC2:'#2B2B2B',CC3:'#8EC5E8',CC4:'#C85A54'};
+    const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
+    if(yn.length){c.rowYarn=res.yarns.map(y=>Math.max(0,yn.indexOf(y)));res.rows.forEach((row,i)=>row.forEach(x=>{if(x[1]!=='ns')x[0]=c.rowYarn[i]}))}
+    c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.note='Drawn from the written rows at '+cols+' sts. Increases widen the real piece; use it to read the stitch sequence, count rows with the step list.';
     p.charts.push(c);const st=p.steps.find(x=>normName(x.title)===normName(pat.name));if(st){st.chartIds=[...(st.chartIds||(st.chartId?[st.chartId]:[])),c.id];st.chartId=st.chartId||c.id}
     p.steps.forEach(x=>{if(x===st)return;if(normName(x.text).includes(normName(pat.name))&&!(x.chartIds||[]).includes(c.id)){x.chartIds=[...(x.chartIds||(x.chartId?[x.chartId]:[])),c.id];x.chartId=x.chartId||c.id}});
     save();closeSheet();if(res.errors.length)toast(res.errors.length+' row(s) did not parse cleanly');ui.edit=false;if(st)go({view:'work',stepId:st.id,chartId:c.id,workMode:'chart'});else go({view:'chart',chartId:c.id})},
@@ -897,6 +900,7 @@ const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/
   [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$|^m1pl$/,'m1lp'],[/^m1rp$|^m1pr$/,'m1rp'],[/^co\s*1$|^cast on 1$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
   [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
 function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
+  const yarn=(body.match(/^\s*(?:with|using|in)\s+(MC|CC\d*|[A-Z]{1,3}\d?)\b/i)||[])[1];
   const stated=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];
   body=body.replace(/\s+/g,' ').replace(/\s*\(as row \d+\)/gi,'').replace(/[;,]?\s*\(?\d+\s*sts?\.?\)?\s*$/i,'').replace(/\b(?:with|using|in)\s+(?:MC|CC\d*|[A-Z]{1,3}\d?)\b[,:]?\s*/gi,'').replace(/\.?\s*\b(?:break|cut|drop|join|attach)\s+(?:yarn\s+)?(?:MC|CC\d*|[A-Z]{1,3}\d?)(?:\s*(?:and|&)\s*(?:MC|CC\d*))?\.?/gi,'').replace(/\.$/,'').trim();const items=[];let i=0;
   const star=body.match(/\*(.+?)(?:;|,)?\s*(?:rep(?:eat)?|work)\s*(?:from\s*)?\*\s*(?:to\s*(?:the\s*)?end|to\s*last\s*(\d+)\s*sts?|(\d+)\s*(?:more\s*)?times?)?/i);
@@ -913,7 +917,7 @@ function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toL
       if(sym==='cable'||sym==='twist'){const w=mm[1]||mm[3],d=(mm[2]||mm[4]||'b')[0];const key=(sym==='cable'?'c':'t')+w+d;if(!SYMBOLS[key]){items.push({err:'unknown '+t});break}items.push({sym:key,n:1,span:+w});break}
       const n=+(mm[1]||mm[2]||1);items.push({sym,n});break}
     if(!hit)items.push({err:'unknown "'+t+'"'})}
-  if(stated)items.stated=+stated;return items}
+  if(stated)items.stated=+stated;if(yarn)items.yarn=yarn.toUpperCase();return items}
 function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
 const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
 function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
@@ -932,12 +936,12 @@ function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>
     if(!m){errors.push('Skipped: '+line);continue}
     let nums=[],cls=null,body;
     if(m[1]&&m[1].toLowerCase()==='all'){cls=(m[2]||'').toLowerCase();body=m[3]}else{body=m[4];cls=(m[3]||'').toLowerCase();for(const part of m[1].split(/[,&]|and/)){const p=part.trim();if(!p)continue;const r=p.match(/^(\d+)\s*[\-–]\s*(\d+)$/);if(r){for(let k=+r[1];k<=+r[2];k++)nums.push(k)}else if(/^\d+$/.test(p))nums.push(+p)}}
-    let items;try{items=tokenize(applyKey(body));const st=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];if(st)items.stated=+st}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
+    let items;try{items=tokenize(applyKey(body));const st=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];if(st)items.stated=+st;const yn=(body.match(/^\s*(?:with|using|in)\s+(MC|CC\d*)\b/i)||[])[1];if(yn)items.yarn=yn.toUpperCase()}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
     nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
   for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
-  const rows=[];let lastWidth=0;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
+  const rows=[];const yarns=[];const widths=[];let lastWidth=0,lastYarn=null;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
     let cells;try{cells=expand(items,cols,rows[n-2],lastWidth)}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
-    lastWidth=cells.length;
+    lastWidth=cells.length;widths[n-1]=cells.length;if(items.yarn)lastYarn=items.yarn;yarns[n-1]=lastYarn;
     if(cells.length>cols)errors.push(`Row ${n}: ${cells.length} sts, expected ${cols}`);
     const padL=Math.floor((cols-cells.length)/2);cells=Array.from({length:Math.max(0,padL)},()=>[0,'ns']).concat(cells);while(cells.length<cols)cells.push([0,'ns']);cells=cells.slice(0,cols);
     /* knitting order -> chart x: RS (odd) rows are read right to left, so reverse; WS rows keep order. Cable spans: head must end up at the highest x. */
@@ -945,7 +949,7 @@ function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>
     if(!rs){/* in LTR order a cable was pushed as cx..head; after no reversal head is rightmost already */}
     else{/* reversed: head is now leftmost; move it to the right end of its span */for(let x=0;x<cols;x++){const S=SYMBOLS[row[x][1]];if(S&&S.span){const sp=S.span;const head=row[x];for(let k=0;k<sp-1;k++)row[x+k]=[head[0],'cx'];row[x+sp-1]=head;x+=sp-1}}}
     rows.push(row)}
-  return {rows,errors}}
+  return {rows,errors,yarns,widths}}
 /* ---------- repeat detection ---------- */
 function cellKey(x){return x[1]==='ns'?'#':x[0]+x[1]+(x[2]||'')}
 function detectRepeat(c){const rows=c.cells.map(r=>r.map(cellKey));const W=c.cols,H=c.rows;let best=null;
