@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1758';
+const BUILD='2026-12-14.1759';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -779,7 +779,7 @@ const act={
   'chart-from-section'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat)return;
     const old=p.charts.find(c=>c.fromSection===pat.name);if(old){p.charts=p.charts.filter(c=>c!==old);p.steps.forEach(x=>{x.chartIds=(x.chartIds||[]).filter(id=>id!==old.id);if(x.chartId===old.id)x.chartId=x.chartIds[0]||''})}
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
-    const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.min(...counts):20;
+    const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
     const res=writtenToChart(text,cols);if(!res.rows.length){toast('Could not read these rows as a chart');return}
     const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.note='Drawn from the written rows at '+cols+' sts. Increases widen the real piece; use it to read the stitch sequence, count rows with the step list.';
@@ -894,6 +894,7 @@ const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/
   [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$|^m1pl$/,'m1lp'],[/^m1rp$|^m1pr$/,'m1rp'],[/^co\s*1$|^cast on 1$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
   [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
 function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
+  const stated=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];
   body=body.replace(/\s+/g,' ').replace(/\s*\(as row \d+\)/gi,'').replace(/[;,]?\s*\(?\d+\s*sts?\.?\)?\s*$/i,'').replace(/\b(?:with|using|in)\s+(?:MC|CC\d*|[A-Z]{1,3}\d?)\b[,:]?\s*/gi,'').replace(/\.?\s*\b(?:break|cut|drop|join|attach)\s+(?:yarn\s+)?(?:MC|CC\d*|[A-Z]{1,3}\d?)(?:\s*(?:and|&)\s*(?:MC|CC\d*))?\.?/gi,'').replace(/\.$/,'').trim();const items=[];let i=0;
   const star=body.match(/\*(.+?)(?:;|,)?\s*(?:rep(?:eat)?|work)\s*(?:from\s*)?\*\s*(?:to\s*(?:the\s*)?end|to\s*last\s*(\d+)\s*sts?|(\d+)\s*(?:more\s*)?times?)?/i);
   if(star){const before=body.slice(0,star.index),after=body.slice(star.index+star[0].length);items.push(...tokenize(before));const inner=tokenize(star[1]);items.push({rep:inner,toEnd:!star[2]&&!star[3],toLast:star[2]?+star[2]:0,times:star[3]?+star[3]:0});items.push(...tokenize(after));return items}
@@ -909,11 +910,11 @@ function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toL
       if(sym==='cable'||sym==='twist'){const w=mm[1]||mm[3],d=(mm[2]||mm[4]||'b')[0];const key=(sym==='cable'?'c':'t')+w+d;if(!SYMBOLS[key]){items.push({err:'unknown '+t});break}items.push({sym:key,n:1,span:+w});break}
       const n=+(mm[1]||mm[2]||1);items.push({sym,n});break}
     if(!hit)items.push({err:'unknown "'+t+'"'})}
-  return items}
+  if(stated)items.stated=+stated;return items}
 function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
 const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
 function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
-function expand(items,cols,prevRow){const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
+function expand(items,chartCols,prevRow){const cols=items.stated||chartCols;const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
   for(const it of items){if(it.err)throw it.err;
     if(it.rep){let times=it.times;if(!times){const rem=cols-(it.toLast||0)-fixed-out.length+0;const w=widthOf(it.rep);times=w?Math.floor((cols-fixed-(it.toLast||0)-(out.length-0))/w):0;/* fixed already counts items after; recompute precisely */const after=widthOf(items.slice(items.indexOf(it)+1));times=w?Math.floor((cols-out.length-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
     else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
