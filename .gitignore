@@ -3,3 +3,5 @@ index.v1.html
 *.stitchy.json
 .passphrase
 *.pdf
+patterns/*.png
+patterns/*.txt
