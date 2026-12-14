@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1803';
+const BUILD='2026-12-14.1805';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -508,14 +508,14 @@ function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.ro
 function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
   const s=p.steps[i];
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
-  const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);
+  const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');
   const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">Step ${i+1} of ${p.steps.length}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
     <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <div class="f" style="margin:4px 0 0"><label>My notes</label><textarea data-note="${s.id}" style="min-height:44px;font-size:13px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></div>
     ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
-    <div class="acts"><button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
-  const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
+    <div class="acts">${(ch&&hasRows)?`<button class="btn" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
+  const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
   const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
   return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work">${panel}<div class="wm">${main}</div></div>`,true]}
