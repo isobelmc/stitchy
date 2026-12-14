@@ -30,6 +30,9 @@ button:active{opacity:.75}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{height:100dvh;display:flex}
 /* ---------- nav ---------- */
+.zen .nav,.zen .top,.zen .work .sp,.zen .rowcolors,.zen .readout,.zen .zoom{display:none!important}
+.zen .work{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.zen .knitfoot{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nav{width:var(--nav);flex:none;background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 10px)}
 .nav .brand{display:flex;align-items:center;justify-content:center;height:40px;margin-bottom:10px;font-weight:800;letter-spacing:-.02em;font-size:15px;color:var(--ink)}
 .nav .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--acc);margin-right:8px;display:none}
@@ -120,7 +123,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .modal h2{margin:0 0 16px;font-size:18px;font-weight:700}
 @keyframes up{from{transform:translateY(12px);opacity:0}}
 @keyframes fade{from{opacity:0}}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:50;animation:fade .15s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:15px;z-index:50;animation:fade .15s;pointer-events:none;max-width:90vw;text-align:center}
 /* counters */
 .counter{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .counter .name{font-weight:700;display:flex;justify-content:space-between;align-items:center}
@@ -202,7 +205,7 @@ const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySe
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1500)}
+function toast(msg){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),msg.length>40?3500:1500)}
 function lum(hex){const h=(hex||'#cccccc').replace('#','');if(h.length<6)return 1;const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255;return .2126*r+.7152*g+.0722*b}
 const isDark=()=>false;
 const I={
@@ -222,6 +225,7 @@ const I={
   key:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
   focus:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/><circle cx="12" cy="12" r="3"/></svg>',
   hash:'<svg class="i" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/></svg>',
+  zen:'<svg class="i" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>',
 };
 const HOW={m1l:'lift the bar from front to back, knit through the back loop (leans left)',m1r:'lift the bar from back to front, knit through the front loop (leans right)',k2tog:'knit 2 together (leans right)',ssk:'slip, slip, knit the 2 together (leans left)',cdd:'slip 2 as if to k2tog, k1, pass the 2 over (centered)',
   c2b:'sl 1 to cn, hold in back, k1, k1 from cn (leans right)',c2f:'sl 1 to cn, hold in front, k1, k1 from cn (leans left)',c3b:'sl 1 to cn, hold in back, k2, k1 from cn',c3f:'sl 2 to cn, hold in front, k1, k2 from cn',c4b:'sl 2 to cn, hold in back, k2, k2 from cn (leans right)',c4f:'sl 2 to cn, hold in front, k2, k2 from cn (leans left)',
@@ -335,7 +339,7 @@ function sampleCable(){const p=newProject('Cable swatch');p.color='#7C5CE6';p.st
   p.counters[0]={id:p.counters[0].id,name:'Repeats',count:0,target:0,linkTo:''};return p}
 
 /* ---------- ui state ---------- */
-let ui={view:'projects',pid:null,chartId:null,stepId:null,edit:false,brush:{color:1,sym:'',dup:1},tool:'paint',cs:26,legend:false,patEdit:false};
+let ui={zen:false,view:'projects',pid:null,chartId:null,stepId:null,edit:false,brush:{color:1,sym:'',dup:1},tool:'paint',cs:26,legend:false,patEdit:false};
 try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
 function P(){return db.projects.find(p=>p.id===ui.pid)}
 function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
@@ -353,6 +357,12 @@ function renderPattern(text,p){
   const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
   const idx=clamp(p.sizeIdx||0,0,Math.max(0,sizes.length-1));
   const grp=new RegExp('('+NUM+')\\s*[\\(\\[]\\s*('+NUMD+'(?:\\s*[,;/]\\s*'+NUMD+')*)\\s*[\\)\\]](\\s*'+UNIT+')?','g');
+  /* alternating style used by Scandinavian patterns: 35 (37) 39 (41) 43 (45) ... */
+  const alt=new RegExp('('+NUMD+')(?:\\s*\\(\\s*'+NUMD+'\\s*\\)\\s*'+NUMD+'(?:-'+NUM+')?)+\\s*\\(\\s*'+NUMD+'\\s*\\)(\\s*'+UNIT+')?','g');
+  html=html.replace(alt,(m,first,unit)=>{const vals=m.replace(unit||'','').match(new RegExp(NUMD+'(?:-'+NUM+')?','g'));if(!vals||vals.length<4)return m;
+    const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;const u=unit||'';
+    if(p.showAllSizes||mismatch||!sizes.length){return `<span class="szg${mismatch?' warn':''}">${vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`).join(' ')}${u?`<b class="meas">${u}</b>`:''}</span>`}
+    return `<span class="szg"><b class="mine">${vals[i]}${u}</b></span>`});
   html=html.replace(grp,(m,first,rest,unit)=>{
     const vals=[first,...rest.split(/\s*[,;/]\s*/)];const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;const u=unit||'';
     if(p.showAllSizes||mismatch||!sizes.length){const all=vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`);
@@ -370,7 +380,7 @@ const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);c
 
 /* ---------- shell ---------- */
 function render(){
-  const app=$('#app');
+  const app=$('#app');document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work'));
   if(ui.pid&&!P()){ui.pid=null;ui.view='projects'}
   if(!ui.pid)ui.view='projects';
   if(ui.view==='chart'&&!C())ui.view='charts';
@@ -486,9 +496,10 @@ function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c
 function chartPct(c){return clamp(Math.round(((c.prog.row-1)*c.cols+c.prog.st)/(c.rows*c.cols)*100),0,100)}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
   return done?'<b>Chart complete</b>':`<b>Row ${row}</b> of ${c.rows} · st <b>${rs.done}</b>/${rs.total} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
+function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    <button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn sq ${ui.legend?'on':''}" data-act="legend">${I.key}</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div></div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
@@ -505,7 +516,7 @@ function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur
   if(next.length){const nn=next.filter(y=>!curK.has(y.k));h+=`<span class="sep">|</span><span class="lbl">Next</span>`+next.map(y=>chip(y,curK.has(y.k)?'':'new',curK.has(y.k)?y.n:'+ '+y.n)).join('')}
   return h}
 function knitFoot(c){return `<div class="knitfoot"><div class="rowcolors" id="rowcolors">${rowColorsHtml(c)}</div><div class="readout" id="readout"></div>
-  <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button></div>
+  <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button>${ui.view==='work'&&ui.zen?`<button class="btn ok" data-act="step-done">${I.check}Step</button>`:''}</div>
   <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump</span></div></div>`}
 function backSpotHtml(c){const b=c.lastProg;if(!b||(b.row===c.prog.row&&b.st===c.prog.st))return '';return `<button class="btn" style="padding:5px 10px;font-size:12px" data-act="back-spot">Back to row ${b.row}, st ${b.st}</button>`}
 function editFoot(c){return `<div class="editfoot">
@@ -516,7 +527,7 @@ function editFoot(c){return `<div class="editfoot">
   <div class="zoom"><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
 
 const CH={lay:null,raf:0};const PAD=8,DH=24;
-function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,64)}
+function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,52)}
 function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const labW=clamp(cs*1.2,30,44),labH=clamp(cs*.8,16,24);
   const between={};
   if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
@@ -589,7 +600,8 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
     const left=cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'';
     let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
-    return `<span class="run ${cls}">${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
+    const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
+    return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
 function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
   const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
   if(db.settings.focus&&!ui.edit){left=rtl?(cx-10*L.cs-L.labW-PAD):(cx-5*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
@@ -629,6 +641,8 @@ const act={
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
+  how(el){toast(el.dataset.how)},
+  't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
   'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb())},
