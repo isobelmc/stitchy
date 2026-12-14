@@ -201,7 +201,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1312';
+const BUILD='2026-12-14.1315';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -647,11 +647,13 @@ const act={
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
+    <div class="row" style="margin:10px 0"><span class="hint">Patterns on this site:</span>${['ski-sweater.enc','dagmar.enc'].map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','')}</button>`).join('')}</div>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Import<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
     <p class="hint">Build ${BUILD}. The app updates itself when a newer build is published.</p>
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
+  'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
   how(el){toast(el.dataset.how)},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
