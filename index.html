@@ -201,6 +201,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
+const BUILD='2026-12-14.1300';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -645,8 +646,10 @@ const act={
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Import<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
+    <div class="row" style="margin:6px 0 10px"><button class="btn" data-act="reload-app">Reload app</button><span class="hint">build ${BUILD}</span></div>
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
+  async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
   how(el){toast(el.dataset.how)},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
@@ -859,6 +862,9 @@ db=load();applyTheme();render();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
 (function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* self-update: compare the build stamp with the server copy on every launch and when the app comes back to the foreground */
+async function checkUpdate(){if(location.protocol!=='https:')return;try{const t=await (await fetch('index.html',{cache:'no-store'})).text();const m=t.match(/const BUILD='2026-12-14.1300']+)'/);if(m&&m[1]!==BUILD){toast('Updating to '+m[1]);setTimeout(()=>act['reload-app'](),800)}}catch(e){}}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
 </body>
 </html>
