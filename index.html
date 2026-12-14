@@ -201,7 +201,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1311';
+const BUILD='2026-12-14.1312';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -530,7 +530,8 @@ function editFoot(c){return `<div class="editfoot">
 
 const CH={lay:null,raf:0};const PAD=8,DH=24;
 function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,52)}
-function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const labW=clamp(cs*1.2,26,44),labH=clamp(cs*.8,14,24);
+function chartColorsUsed(c){const u=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1]!=='ns'&&x[1]!=='cut')u.add(x[0])}));return u.size}
+function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);
   const between={};
   if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
   c.markers.forEach(m=>{const k=m.row-1;if(k>=0&&k<c.rows)(between[k]=between[k]||[]).push({label:m.label,pct:false})});
@@ -538,7 +539,7 @@ function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():u
   const rowY={};const divs=[];let y=PAD;
   order.forEach(r=>{rowY[r]=y;y+=cs;const k=c.topDown?r:r-1;const list=between[k];if(list&&(c.topDown?r<c.rows:r>1)){list.forEach(d=>{divs.push({y,...d});y+=DH})}});
   const H=y+PAD+labH,W=PAD*2+labW*2+c.cols*cs;
-  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW};
+  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW,dotW};
   const sp=$('#spacer');sp.style.width=W+'px';sp.style.height=H+'px';sizeCanvas()}
 function sizeCanvas(){const sc=$('#scroll'),cv=$('#cv');if(!sc||!cv)return;const dpr=devicePixelRatio||1;const w=sc.clientWidth,h=sc.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';CH.dpr=dpr;CH.vw=w;CH.vh=h}
 function rowAtY(y){const L=CH.lay;for(const r of L.order){const t=L.rowY[r];if(y>=t&&y<t+L.cs)return r}return 0}
@@ -585,7 +586,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     if(showRuns&&!rowDone){for(const gr of rowGroups(c,r)){const x=gr.x0,e=gr.x1,n=gr.n;
       if(!gr.cable&&gr.s!=='ns'&&gr.s!=='cut'&&n>=4&&e>c0&&x<c1){let label=n,active=false,a=x,b=e;
         if(cur){if(rrtl){b=Math.min(e,c.cols-st)}else{a=Math.max(x,st)}const rem=b-a;if(rem<=0)continue;active=rem<n||(rrtl?(c.cols-st-1>=x&&c.cols-st-1<e):(st>=x&&st<e));label=rem}
-        let mid=clamp((a+b)/2,Math.max(a,c0)+1.2,Math.min(b,c1)-1.2);if(active){const curx=rrtl?(c.cols-st-1):st;mid=clamp(rrtl?curx-2.5:curx+3.5,a+1.2,b-1.2)}const mx=L.x0+mid*cs,my=y+cs/2;g.font=`800 ${Math.round(cs*.42)}px ${FONT}`;const tw=g.measureText(label).width+cs*.5;const th=cs*.62;
+        const vis0=(sx+L.labW+PAD-L.x0)/cs,vis1=(sx+vw-L.labW-PAD-L.x0)/cs;let mid=clamp((a+b)/2,Math.max(a,vis0)+1.2,Math.min(b,vis1)-1.2);if(active){const curx=rrtl?(c.cols-st-1):st;mid=clamp(rrtl?curx-2.5:curx+3.5,a+1.2,b-1.2)}const mx=L.x0+mid*cs,my=y+cs/2;g.font=`800 ${Math.round(cs*.42)}px ${FONT}`;const tw=g.measureText(label).width+cs*.5;const th=cs*.62;
         g.fillStyle=active?'#2F5BE6':'rgba(0,0,0,.72)';rrect(g,mx-tw/2,my-th/2,tw,th,th/2);g.fill();if(!active){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.stroke()}
         g.fillStyle='#fff';g.fillText(label,mx,my+1)}
       }}
@@ -595,7 +596,8 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
   const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
   g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
   const rstep=cs<10?(cs<6?10:5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#2F5BE6':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
-    if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+L.labW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`}
+    const numW=L.labW-L.dotW;if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+numW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`;
+    if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
   const step=cs<16?(cs<8?10:5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
 }
