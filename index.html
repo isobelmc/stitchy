@@ -787,7 +787,7 @@ const act={
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
     const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
-    COMPACT=false;let full=writtenToChart(text,400);if(!full.rows.length){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols);COMPACT=false;
+    COMPACT=false;let full=writtenToChart(text,400);if(!full.rows.length){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400,null,realCounts);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols,null,realCounts);COMPACT=false;
     const yn=[...new Set(res.yarns.filter(Boolean))];const PALY={MC:'#F6F1EA',CC1:'#D9A62B',CC2:'#2B2B2B',CC3:'#8EC5E8',CC4:'#C85A54'};
     const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
     if(yn.length){c.rowYarn=res.yarns.map(y=>Math.max(0,yn.indexOf(y)));res.rows.forEach((row,i)=>row.forEach(x=>{if(x[1]!=='ns')x[0]=c.rowYarn[i]}))}
@@ -935,7 +935,7 @@ function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||(las
     else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
   return out}
 /* text -> rows (chart coordinates, row 1 first). Row text is in knitting order; RS rows are reversed into chart order (right to left). */
-function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
+function writtenToChart(text,cols,key,realWidths){const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
   for(const line of lines){const m=line.match(/^(?:rows?|rounds?|rnds?|r)\s*([\d,\s&and\-–]+?)\s*(?:\(([^)]*)\))?\s*(?:and\s+all\s+(ws|rs|even|odd)\s+rows?)?\s*[:.]\s*(.+)$/i)||line.match(/^(all)\s+(?:(ws|rs|even|odd)\s+)?rows?\s*[:.]\s*(.+)$/i);
     if(!m){errors.push('Skipped: '+line);continue}
     let nums=[],cls=null,body;
@@ -944,7 +944,7 @@ function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>
     nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
   for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
   const rows=[];const yarns=[];const widths=[];let lastWidth=0,lastYarn=null;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
-    let cells;try{cells=expand(items,cols,rows[n-2],lastWidth)}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
+    let cells;try{cells=expand(items,cols,rows[n-2],realWidths?realWidths[n-2]:lastWidth)}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
     lastWidth=cells.length;widths[n-1]=cells.length;if(items.yarn)lastYarn=items.yarn;yarns[n-1]=lastYarn;
     if(cells.length>cols)errors.push(`Row ${n}: ${cells.length} sts, expected ${cols}`);
     const padL=Math.floor((cols-cells.length)/2);cells=Array.from({length:Math.max(0,padL)},()=>[0,'ns']).concat(cells);while(cells.length<cols)cells.push([0,'ns']);cells=cells.slice(0,cols);
