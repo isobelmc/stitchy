@@ -3,5 +3,7 @@ index.v1.html
 *.stitchy.json
 .passphrase
 *.pdf
-patterns/*.png
-patterns/*.txt
+patterns/**/*.png
+patterns/**/*.txt
+patterns/anthe/band.json
+patterns/anthe/border.json
