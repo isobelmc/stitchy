@@ -418,7 +418,7 @@ function render(){
   const [title,body,flush]=(V[ui.view]||projectsView)();
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
   app.innerHTML=navHtml()+`<section class="main"><header class="top">${title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
-  if(ui.view==='chart'||(ui.view==='work'&&C()))chartMount();
+  if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
   $$('canvas.thumb').forEach(drawThumb);
 }
 function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
@@ -515,8 +515,9 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
     <div class="f" style="margin:4px 0 0"><label>My notes</label><textarea data-note="${s.id}" style="min-height:44px;font-size:13px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></div>
     ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
     <div class="acts"><button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
-  const tabs=chs.length>1?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join('')}</div>`:'';
-  const main=ch?tabs+chartBox(ch):(stepRows(s)?rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
+  const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
+  const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
+  const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
   return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work">${panel}<div class="wm">${main}</div></div>`,true]}
 
 function chartsView(){const p=P();
@@ -765,7 +766,8 @@ const act={
   'undo-last'(){const u=UNDO.pop();if(!u)return;const p=db.projects.find(x=>x.id===u.pid);if(!p)return;p.steps=JSON.parse(u.steps);p.counters=JSON.parse(u.counters);save();toast('Undid: '+u.label);render()},
   'toggle-step'(el,e){e.stopPropagation();pushUndo('step check');const s=P().steps.find(s=>s.id===el.dataset.id);s.done=!s.done;save();render()},
   'work-step'(el){go({view:'work',stepId:el.dataset.id})},
-  'work-chart'(el){ui.edit=false;go({chartId:el.dataset.id})},
+  'work-chart'(el){ui.edit=false;go({chartId:el.dataset.id,workMode:'chart'})},
+  'work-mode'(el){go({workMode:el.dataset.m})},
   'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
   'step-done'(){pushUndo('step done');const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render()},
   wrow(el){pushUndo('written row');const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;let i=clamp(s.rowIdx||0,0,R.rows.length);const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);
@@ -914,9 +916,10 @@ function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toL
 function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
 const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
 function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
-function expand(items,chartCols,prevRow){const cols=items.stated||chartCols;const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
+function nonInc(items){return items.reduce((a,it)=>a+(it.rep?nonInc(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||((it.sym&&isInc(it.sym))?0:(it.n||0)))),0)}
+function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||lastWidth||chartCols;const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
   for(const it of items){if(it.err)throw it.err;
-    if(it.rep){let times=it.times;if(!times){const rem=cols-(it.toLast||0)-fixed-out.length+0;const w=widthOf(it.rep);times=w?Math.floor((cols-fixed-(it.toLast||0)-(out.length-0))/w):0;/* fixed already counts items after; recompute precisely */const after=widthOf(items.slice(items.indexOf(it)+1));times=w?Math.floor((cols-out.length-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
+    if(it.rep){let times=it.times;if(!times){const w=nonInc(it.rep);const after=it.toLast?0:nonInc(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;times=w?Math.floor((existing-sofar-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
     else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
     else if(it.asis){const after=widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[cols-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
     else if(it.span){for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
@@ -931,8 +934,9 @@ function writtenToChart(text,cols,key){const subs=(key||[]).slice().sort((a,b)=>
     let items;try{items=tokenize(applyKey(body))}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
     nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
   for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
-  const rows=[];for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
-    let cells;try{cells=expand(items,cols,rows[n-2])}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
+  const rows=[];let lastWidth=0;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
+    let cells;try{cells=expand(items,cols,rows[n-2],lastWidth)}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
+    lastWidth=cells.length;
     if(cells.length>cols)errors.push(`Row ${n}: ${cells.length} sts, expected ${cols}`);
     const padL=Math.floor((cols-cells.length)/2);cells=Array.from({length:Math.max(0,padL)},()=>[0,'ns']).concat(cells);while(cells.length<cols)cells.push([0,'ns']);cells=cells.slice(0,cols);
     /* knitting order -> chart x: RS (odd) rows are read right to left, so reverse; WS rows keep order. Cable spans: head must end up at the highest x. */
