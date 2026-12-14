@@ -30,7 +30,7 @@ button:active{opacity:.75}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{height:100dvh;display:flex}
 /* ---------- nav ---------- */
-.zen .nav,.zen .top,.zen .work .sp,.zen .rowcolors,.zen .readout,.zen .zoom{display:none!important}
+.zen .nav,.zen .top,.zen .work .sp,.zen .rowcolors,.zen .readout{display:none!important}
 .zen .work{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
 .zen .knitfoot{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nav{width:var(--nav);flex:none;background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 10px)}
@@ -499,7 +499,7 @@ function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.ro
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div></div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
@@ -517,18 +517,18 @@ function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur
   return h}
 function knitFoot(c){return `<div class="knitfoot"><div class="rowcolors" id="rowcolors">${rowColorsHtml(c)}</div><div class="readout" id="readout"></div>
   <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button>${ui.view==='work'&&ui.zen?`<button class="btn ok" data-act="step-done">${I.check}Step</button>`:''}</div>
-  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump</span></div></div>`}
+  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><input type="range" min="4" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump</span></div></div>`}
 function backSpotHtml(c){const b=c.lastProg;if(!b||(b.row===c.prog.row&&b.st===c.prog.st))return '';return `<button class="btn" style="padding:5px 10px;font-size:12px" data-act="back-spot">Back to row ${b.row}, st ${b.st}</button>`}
 function editFoot(c){return `<div class="editfoot">
   <div class="swatches">${c.palette.map((p,i)=>`<button class="sw ${ui.brush.color===i?'on':''}" style="background:${p.hex};color:${lum(p.hex)>.5?'#111':'#fff'}" data-act="brush-color" data-i="${i}">${esc(p.name)}</button>`).join('')}<button class="sw" style="background:var(--sf3);color:var(--ink)" data-act="edit-palette">Edit</button></div>
   <div class="syms">${SYM_GROUPS.map(([gname,keys])=>`<span class="hint" style="align-self:center;flex:none;margin:0 2px 0 6px">${gname}</span>`+keys.map(k=>{const s=SYMBOLS[k];return `<button class="${ui.brush.sym===k?'on':''}" data-act="brush-sym" data-s="${k}">${s.span?s.short:(s.glyph||(k==='ns'?'░':k==='cut'?'▮':'k'))+' '+s.label.split(' (')[0]}</button>`}).join('')).join('')}</div>
   <div class="tools"><button class="${ui.tool==='paint'?'on':''}" data-act="tool" data-t="paint">Paint</button><button class="${ui.tool==='row'?'on':''}" data-act="tool" data-t="row">Fill row</button><button class="${ui.tool==='col'?'on':''}" data-act="tool" data-t="col">Fill column</button><button class="${ui.tool==='pan'?'on':''}" data-act="tool" data-t="pan">Scroll</button>
   <button data-act="undo-edit">Undo</button><button data-act="resize" data-k="rows" data-d="1">+ row</button><button data-act="resize" data-k="rows" data-d="-1">− row</button><button data-act="resize" data-k="cols" data-d="1">+ st</button><button data-act="resize" data-k="cols" data-d="-1">− st</button></div>
-  <div class="zoom"><input type="range" min="10" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
+  <div class="zoom"><input type="range" min="4" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
 
 const CH={lay:null,raf:0};const PAD=8,DH=24;
 function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,52)}
-function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const labW=clamp(cs*1.2,30,44),labH=clamp(cs*.8,16,24);
+function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const labW=clamp(cs*1.2,26,44),labH=clamp(cs*.8,14,24);
   const between={};
   if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
   c.markers.forEach(m=>{const k=m.row-1;if(k>=0&&k<c.rows)(between[k]=between[k]||[]).push({label:m.label,pct:false})});
@@ -586,10 +586,10 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+c.cols*cs-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
   const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
   g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
-  for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;g.fillStyle=cur?'#2F5BE6':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
+  const rstep=cs<10?(cs<6?10:5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#2F5BE6':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
     if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+L.labW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
-  const step=cs<16?5:1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
+  const step=cs<16?(cs<8?10:5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
 }
 function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
 function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();const col=Math.floor((x-L.x0)/L.cs);if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
@@ -643,6 +643,8 @@ const act={
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
   how(el){toast(el.dataset.how)},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
+  fit(){const c=C();const sc=$('#scroll');db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
+    ui.cs=clamp(Math.floor((sc.clientWidth-2*PAD-2*30)/c.cols),4,52);persistUi();$$('input[data-act=zoom]').forEach(z=>z.value=ui.cs);layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
   'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb())},
