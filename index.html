@@ -271,8 +271,8 @@ const SYMBOLS={
   m1l:{label:'M1L (inc)',short:'M1L',glyph:'L',cls:'inc'},
   m1r:{label:'M1R (inc)',short:'M1R',glyph:'R',cls:'inc'},
   m1:{label:'M1 (inc)',short:'M1',glyph:'M',cls:'inc'},
-  m1rp:{label:'M1R purlwise (inc)',short:'M1Rp',glyph:'R',cls:'inc',ws:'m1lp'},
-  m1lp:{label:'M1L purlwise (inc)',short:'M1Lp',glyph:'L',cls:'inc',ws:'m1rp'},
+  m1rp:{label:'M1R purlwise (inc)',short:'M1Rp',glyph:'Rp',cls:'inc',ws:'m1lp'},
+  m1lp:{label:'M1L purlwise (inc)',short:'M1Lp',glyph:'Lp',cls:'inc',ws:'m1rp'},
   co:{label:'cast on 1 (backward loop)',short:'CO1',glyph:'∪',cls:'tex'},
   kfb:{label:'kfb (inc)',short:'kfb',glyph:'V',cls:'inc'},
   yo:{label:'yarn over',short:'yo',glyph:'O',cls:'inc'},
@@ -660,7 +660,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
         else if(sym==='steek'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.12,0,7);g.fill()}
         else if(S.span){const K=keyFor(c,sym);drawCable(g,px-(S.span-1)*cs,y,S.span*cs,cs,S,lum(col)>.5,K&&K.term)}
         else if(sym==='p'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.13,0,7);g.fill()}
-        else if(BADGE[S.cls]){if(cs>=14){g.fillStyle=BADGE[S.cls];rrect(g,px+cs*.15,y+cs*.15,cs*.7,cs*.7,cs*.16);g.fill();g.fillStyle='#fff';g.font=`800 ${Math.round(cs*.5)}px ${FONT}`;g.fillText(S.glyph,px+cs/2,y+cs/2+1)}else{g.fillStyle=BADGE[S.cls];g.fillRect(px+cs*.25,y+cs*.25,cs*.5,cs*.5)}}}
+        else if(BADGE[S.cls]){if(cs>=14){g.fillStyle=BADGE[S.cls];rrect(g,px+cs*.15,y+cs*.15,cs*.7,cs*.7,cs*.16);g.fill();g.fillStyle='#fff';g.font=`800 ${Math.round(cs*(S.glyph.length>1?.36:.5))}px ${FONT}`;g.fillText(S.glyph,px+cs/2,y+cs/2+1)}else{g.fillStyle=BADGE[S.cls];g.fillRect(px+cs*.25,y+cs*.25,cs*.5,cs*.5)}}}
       if(c.repeatEvery>0&&x>0&&((c.cols-x-(c.repeatOffset||0))%c.repeatEvery===0)){g.strokeStyle=dark?'#fff':'#000';g.lineWidth=2.5;g.beginPath();g.moveTo(px,y);g.lineTo(px,y+cs);g.stroke()}}
     if(c.rowRepeat>0&&r>1&&(r-1)%c.rowRepeat===0){g.strokeStyle='#000';g.lineWidth=2.5;g.beginPath();g.moveTo(L.x0,y+cs);g.lineTo(L.x0+c.cols*cs,y+cs);g.stroke()}
     for(let x=c0;x<c1;x++){const px=L.x0+x*cs;
