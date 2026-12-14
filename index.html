@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1754';
+const BUILD='2026-12-14.1757';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -774,10 +774,12 @@ const act={
   'wrow-jump'(el){const s=P().steps.find(x=>x.id===ui.stepId);s.rowIdx=+el.dataset.i;save();render()},
   'show-pattern'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat){toast('Section not found');return}const st=p.steps.find(x=>normName(x.title)===normName(pat.name));
     openSheet(`<h2>${esc(pat.name)}</h2><div class="steps">${pat.rows.map(r=>`<div class="step" style="cursor:default"><div class="b"><div class="ptext" style="font-size:15px;white-space:normal">${renderPattern(r,p).replace(/<a class="refl"[^>]*>|<\/a>/g,'')}</div></div></div>`).join('')}</div>
-    <div class="row spread" style="margin-top:14px"><span class="hint">Rows as defined in the pattern. Close to return to where you were.</span><span class="row">${(()=>{const ex=p.charts.find(c=>c.fromSection===pat.name);return ex?`<button class="btn" data-act="open-chart" data-id="${ex.id}">Open chart</button>`:`<button class="btn" data-act="chart-from-section" data-name="${esc(pat.name)}">Make a chart</button>`})()}${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
+    <div class="row spread" style="margin-top:14px"><span class="hint">Rows as defined in the pattern. Close to return to where you were.</span><span class="row">${(()=>{const ex=p.charts.find(c=>c.fromSection===pat.name);return ex?`<button class="btn" data-act="open-chart" data-id="${ex.id}">Open chart</button><button class="btn ghost" data-act="chart-from-section" data-name="${esc(pat.name)}">Remake</button>`:`<button class="btn" data-act="chart-from-section" data-name="${esc(pat.name)}">Make a chart</button>`})()}${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
   /* draw a chart from a written section: width from the first stated stitch count, else 20; rows parsed like the written-rows importer */
   'chart-from-section'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat)return;
-    const m=pat.rows.join(' ').match(/(\d+)\s*sts/);let cols=m?+m[1]:20;if(cols>80)cols=20;
+    const old=p.charts.find(c=>c.fromSection===pat.name);if(old){p.charts=p.charts.filter(c=>c!==old);p.steps.forEach(x=>{x.chartIds=(x.chartIds||[]).filter(id=>id!==old.id);if(x.chartId===old.id)x.chartId=x.chartIds[0]||''})}
+    /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
+    const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.min(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
     const res=writtenToChart(text,cols);if(!res.rows.length){toast('Could not read these rows as a chart');return}
     const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.note='Drawn from the written rows at '+cols+' sts. Increases widen the real piece; use it to read the stitch sequence, count rows with the step list.';
