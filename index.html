@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1810';
+const BUILD='2026-12-14.1812';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -295,13 +295,14 @@ const SYMBOLS={
   t4b:{label:'T4B (twist 4 back)',short:'T4B',glyph:'',cls:'cable',span:4,dir:'B',twist:true},
   t4f:{label:'T4F (twist 4 front)',short:'T4F',glyph:'',cls:'cable',span:4,dir:'F',twist:true},
   cx:{label:'(part of cable)',short:'',glyph:'',cls:'cx'},
+  etc:{label:'repeat continues (stitches not drawn)',short:'…',glyph:'···',cls:'etc'},
   dup:{label:'duplicate stitch later (× color)',short:'×',glyph:'×',cls:'dup'},
   steek:{label:'steek stitch',short:'steek',glyph:'·',cls:'steek'},
   cut:{label:'steek cut line',short:'cut',glyph:'',cls:'cut'},
   ns:{label:'no stitch',short:'',glyph:'',cls:'ns'}
 };
 const SYM_CODE={'':'.',p:'p',k2tog:'/',ssk:'\\',cdd:'^',m1l:'l',m1r:'r',kfb:'v',yo:'o',sl:'-',bo:'_',ns:'#',dup:'x',steek:':',cut:'!',
-  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3'};
+  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3',etc:'~'};
 const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','kfb','co']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
 const CODE_SYM=Object.fromEntries(Object.entries(SYM_CODE).map(([k,v])=>[v,k]));
 const B36='0123456789abcdefghijklmnopqrstuvwxyz';
@@ -561,7 +562,7 @@ function dirRTL(c,row){return c.inRound?true:((row%2===1)===!!c.rsFirst)}
 function cellAt(c,row,i){const x=dirRTL(c,row)?(c.cols-1-i):i;return c.cells[row-1][x]}
 function isNs(cell){return cell&&cell[1]==='ns'}
 function normalizeProg(c,row,st){while(row<=c.rows){while(st<c.cols&&isNs(cellAt(c,row,st)))st++;if(st<c.cols)break;row++;st=0}return {row,st}}
-function rowStats(c,row){if(row>c.rows)return {done:0,total:0};let total=0,done=0;for(let i=0;i<c.cols;i++){const cell=cellAt(c,row,i);if(isNs(cell))continue;total++;if(i<c.prog.st)done++}return {done,total}}
+function rowStats(c,row){if(row>c.rows)return {done:0,total:0};let total=0,done=0;for(let i=0;i<c.cols;i++){const cell=cellAt(c,row,i);if(isNs(cell))continue;total++;if(i<c.prog.st)done++}return {done,total,real:c.rowCounts?c.rowCounts[row-1]:total}}
 /* groups of a row in chart coordinates (x ascending). A cable head sits at the rightmost cell of its span, continuations (cx) to its left. */
 function rowGroups(c,row){const cells=c.cells[row-1];const out=[];let x=0;
   while(x<c.cols){const cell=cells[x];const sym=cell[1];
@@ -578,7 +579,7 @@ function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c
 function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1;return clamp(Math.round((r*c.rows*c.cols+(c.prog.row-1)*c.cols+c.prog.st)/(R*c.rows*c.cols)*100),0,100)}
 function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> of ${c.repeats}`:''}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
-  return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)} · st <b>${rs.done}</b>/${rs.total} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
+  return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
@@ -594,7 +595,7 @@ function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cell
   return out}
 /* yarns needed on this row (so they are carried from the start of the round), what is new vs the last row, what can be dropped, and a peek at the next row */
 function rowCount(c,row){if(row<1||row>c.rows)return null;let n=0,inc=0,dec=0;c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;n++;const S=SYMBOLS[x[1]];if(S&&S.cls==='inc')inc++;if(S&&S.cls==='dec')dec++});return {n,inc,dec}}
-function countHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowCount(c,row),prev=rowCount(c,row-1);const d=prev?cur.n-prev.n:0;
+function countHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowCount(c,row),prev=rowCount(c,row-1);if(c.rowCounts){cur.n=c.rowCounts[row-1]||cur.n;if(prev)prev.n=c.rowCounts[row-2]||prev.n}const d=prev?cur.n-prev.n:0;
   return `<span class="y" style="${d||cur.inc||cur.dec?'border-color:var(--warn);color:#8a5a00':''}"><em style="color:inherit">${cur.n} sts</em>${d?` · ${d>0?'+':''}${d} vs last row`:''}${cur.inc?` · ${cur.inc} inc`:''}${cur.dec?` · ${cur.dec} dec`:''}</span>`}
 function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)}
   const prevK=new Set(prev.map(y=>y.k)),curK=new Set(cur.map(y=>y.k));
@@ -658,6 +659,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
       if(kim){const S=SYMBOLS[sym];const sp=S.span||1;drawGlyph(g,kim,px-(sp-1)*cs,y,sp*cs,cs)}
       else if(sym&&sym!=='cut'){const S=SYMBOLS[sym];
         if(sym==='dup'){const dc=(c.palette[cell[2]||0]||{hex:'#000'}).hex;g.fillStyle=dc;g.font=`800 ${Math.round(cs*.95)}px ${FONT}`;g.fillText('×',px+cs/2,y+cs/2+cs*.04)}
+        else if(sym==='etc'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.45)':'rgba(255,255,255,.7)';g.font=`800 ${Math.round(cs*.55)}px ${FONT}`;g.fillText('···',px+cs/2,y+cs/2+1)}
         else if(sym==='steek'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.12,0,7);g.fill()}
         else if(S.span){const K=keyFor(c,sym);drawCable(g,px-(S.span-1)*cs,y,S.span*cs,cs,S,lum(col)>.5,K&&K.term)}
         else if(sym==='p'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.13,0,7);g.fill()}
@@ -694,7 +696,7 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
   const multi=c.palette.length>1&&new Set(c.cells.flat().filter(x=>x[1]!=='ns').map(x=>x[0])).size>1;
   return rowSeq(c,row).filter(r=>r.s!=='ns').map(r=>{const end=r.end;const cls=end<=st?'done':(r.start<=st?'cur':'');const col=c.palette[r.c]||{hex:'#ccc',name:'?'};const sym=SYMBOLS[r.s]||SYMBOLS[''];
     const left=cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'';
-    let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;
+    let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;else if(r.s==='etc')label='··· repeat across';
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
     const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
     return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
@@ -785,11 +787,11 @@ const act={
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
     const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
-    let res=writtenToChart(text,400);if(!res.rows.length){toast('Could not read these rows as a chart');return}cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols);
+    COMPACT=false;let full=writtenToChart(text,400);if(!full.rows.length){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols);COMPACT=false;
     const yn=[...new Set(res.yarns.filter(Boolean))];const PALY={MC:'#F6F1EA',CC1:'#D9A62B',CC2:'#2B2B2B',CC3:'#8EC5E8',CC4:'#C85A54'};
     const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
     if(yn.length){c.rowYarn=res.yarns.map(y=>Math.max(0,yn.indexOf(y)));res.rows.forEach((row,i)=>row.forEach(x=>{if(x[1]!=='ns')x[0]=c.rowYarn[i]}))}
-    c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.note='Drawn from the written rows at '+cols+' sts. Increases widen the real piece; use it to read the stitch sequence, count rows with the step list.';
+    c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.compact=true;c.rowCounts=realCounts;c.note='Drawn from the written rows. ··· means the repeat continues across; the stitch count shown is the real one from the pattern.';
     p.charts.push(c);const st=p.steps.find(x=>normName(x.title)===normName(pat.name));if(st){st.chartIds=[...(st.chartIds||(st.chartId?[st.chartId]:[])),c.id];st.chartId=st.chartId||c.id}
     p.steps.forEach(x=>{if(x===st)return;if(normName(x.text).includes(normName(pat.name))&&!(x.chartIds||[]).includes(c.id)){x.chartIds=[...(x.chartIds||(x.chartId?[x.chartId]:[])),c.id];x.chartId=x.chartId||c.id}});
     save();closeSheet();if(res.errors.length)toast(res.errors.length+' row(s) did not parse cleanly');ui.edit=false;if(st)go({view:'work',stepId:st.id,chartId:c.id,workMode:'chart'});else go({view:'chart',chartId:c.id})},
@@ -923,10 +925,11 @@ function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(i
 const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
 function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
 function nonInc(items){return items.reduce((a,it)=>a+(it.rep?nonInc(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||((it.sym&&isInc(it.sym))?0:(it.n||0)))),0)}
+let COMPACT=false;
 function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||(lastWidth?lastWidth+incsIn(items):chartCols);const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
   for(const it of items){if(it.err)throw it.err;
-    if(it.rep){let times=it.times;if(!times){const w=nonInc(it.rep);const after=it.toLast?0:nonInc(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;times=w?Math.floor((existing-sofar-after-(it.toLast||0))/w):0}for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
-    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);for(let k=0;k<n;k++)out.push([0,it.sym])}
+    if(it.rep){let times=it.times;if(!times){const w=nonInc(it.rep);const after=it.toLast?0:nonInc(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;times=w?Math.floor((existing-sofar-after-(it.toLast||0))/w):0}if(COMPACT&&times>4){for(let k=0;k<2;k++)out.push(...expand(it.rep,cols,prevRow));out.push([0,'etc']);out.push(...expand(it.rep,cols,prevRow))}else for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
+    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);if(COMPACT&&n>7){for(let k=0;k<3;k++)out.push([0,it.sym]);out.push([0,'etc']);for(let k=0;k<3;k++)out.push([0,it.sym])}else for(let k=0;k<n;k++)out.push([0,it.sym])}
     else if(it.asis){const after=widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[cols-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
     else if(it.span){for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
     else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
