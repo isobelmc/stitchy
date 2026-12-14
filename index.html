@@ -166,7 +166,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 @media (min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
 /* chart box */
 .cb-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
-.wm>.chartbar{flex:none}
+.wm>.chartbar{flex:none}.wm>.content{flex:1;min-height:0;overflow:auto}
 .chartbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none;overflow:auto}
 .chartbar .st{flex:1;min-width:0;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);letter-spacing:.04em}
 .chartbar .st b{color:var(--ink);font-weight:700}
@@ -224,7 +224,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1808';
+const BUILD='2026-12-14.1810';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -496,14 +496,15 @@ function expandRefs(p,line){const out=[];let last=0;let any=false;for(const m of
     const rowsIn=patternRows(pat,a,b);if(!rowsIn.length){any=false;continue}
     const pre=line.slice(last,m.index).trim().replace(/\b(?:next|then),?\s*$/i,'').trim();if(pre)out.push({text:pre,kind:'note'});rowsIn.forEach(r=>out.push({text:r,kind:'row',from:pat.name}));last=m.index+m[0].length}
   if(!any)return null;const tail=line.slice(last).trim();if(tail)out.push({text:tail,kind:'note'});return out}
-function stepRows(s){const p=P();const lines=splitRows(s.text).split(/\n/).map(l=>l.trim()).filter(Boolean);const rows=[],notes=[];
-  lines.forEach(l=>{const ex=expandRefs(p,l);if(ex){ex.forEach(it=>{if(it.kind==='row')rows.push({text:it.text,from:it.from});else if(ROWDEF.test(it.text))rows.push({text:it.text});else notes.push(it.text)});return}
-    if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l))rows.push({text:l});else notes.push(l)});
-  return rows.length>=2?{rows,notes}:null}
+function tidyNote(t){t=t.replace(/^[;,.\s]+/,'').replace(/\s+$/,'');const m=t.match(/^(\d+)\s*sts\.?\s*(.*)$/i);if(m)t='You should have '+m[1]+' sts.'+(m[2]?' '+m[2]:'');t=t.replace(/^(.)/,c=>c.toUpperCase());return t.replace(/,$/,'')}
+function stepRows(s){const p=P();const lines=splitRows(s.text).split(/\n/).map(l=>l.trim()).filter(Boolean);const items=[];
+  lines.forEach(l=>{const ex=expandRefs(p,l);if(ex){ex.forEach(it=>{if(it.kind==='row')items.push({kind:'row',text:it.text,from:it.from});else if(ROWDEF.test(it.text))items.push({kind:'row',text:it.text});else{const n=tidyNote(it.text);if(n)items.push({kind:'note',text:n})}});return}
+    if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l))items.push({kind:'row',text:l});else items.push({kind:'note',text:l})});
+  const rows=items.filter(x=>x.kind==='row');return rows.length>=2?{rows,items,notes:[]}:null}
 function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
   return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
-  ${R.notes.length?`<div class="hint">${R.notes.map(n=>renderPattern(n,p)).join('<br>')}</div>`:''}
-  <div class="steps">${R.rows.map((r,k)=>`<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${r.from&&(k===0||R.rows[k-1].from!==r.from)?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`).join('')}</div>
+  <div class="steps">${(()=>{let k=-1,lastFrom=null;return R.items.map(it=>{if(it.kind==='note'){lastFrom=null;const isCount=/^You should have/.test(it.text);return `<div class="mu" style="padding:4px 6px;font-size:13px;${isCount?'font-family:var(--mono);color:var(--ink);font-weight:600;border-left:3px solid var(--warn);':''}">${renderPattern(it.text,p)}</div>`}
+    k++;const r=it;const head=r.from&&r.from!==lastFrom;lastFrom=r.from||null;return `<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${head?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`}).join('')})()}</div>
   ${cn?`<div class="counter mini" style="max-width:360px"><div class="name"><span>${esc(cn.name)}</span></div><div class="num">${cn.count}</div></div>`:''}</div>`}
 function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
   const s=p.steps[i];
