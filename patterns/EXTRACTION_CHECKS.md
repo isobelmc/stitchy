@@ -57,5 +57,23 @@ The list every pattern goes through, in order, whether it is converted here by h
 | V&A "off-duty" jumper (1940s) | retyped vintage text, no charts, UK notation | none | pass | 9 (PDF line wraps and page numbers broke rows; rows and headings must start their own line before joining), 7 (`m.1`, `sl.1, k.1, p.s.s.o.`, `cast off`, `1st row` need the notation normalizer), 15 (`k.3 tog.` not colored as a decrease until k3tog was added) |
 | Berroco Jenny | written-only garter, five picked-up sections | none | pass (counter only) | 8 (`Center Square:` heading sat on the same line as its text), 26 (row counts like `knit 19 rows` are not yet turned into a counter target) |
 | Knitty Pyropa | HTML page, lace chart as a 650 px image with the key inside the image and a red repeat box | 1 lace chart | not built yet | 17 (key glyphs must be cut from the chart image itself), 19 (red box is raster, not vector) |
+| Chantal Sweater V-neck | Moreca Knit, slash sizes `a/b/c/d/e/f/g` | none | steps pass; size filter needs the slash regex | 5 (slash style), 9 (stitch breakdown lines) |
+| The Classic Tee | Darling Jadore, comma list with one bracketed size, prefixed row labels | none | steps pass; no row checkboxes; size filter needs the comma-list regex | 5 (comma-list style), 9 (prefixed row labels `Neck Rnds 1-5:`), 8 (heading after body) |
+| Dagmar Sweater | PetiteKnit, same charts as the jacket | 5 raster charts, combined shoulder image, repeat boxes | pass | 19 (box count from arithmetic), 24 (link matching), 23 (uncharted increases) |
+| Ester (Skappel Oslo) | Norwegian, sizes as `214S 254M 270L`, vector dot charts | 4 colorwork dot grids, per-size start arrows | pass | 5 (letter-suffixed size style), 6 (missing L count in PDF) |
+| Groovy Tank | Emma Jaeger, multi-group sizes `a (b, c, d) (e, f, g) (h, i, j)` | none | steps pass; size filter needs the multi-group regex | 5 (multi-group style), 9 (footer lines) |
+| Home Camisole | Caidree, comma list with alternate sizes bracketed | none | steps pass; size filter needs the comma-list regex | 5 (comma-list style) |
+| LASSE Hat | Paula_m, written only, per-size decrease blocks | none | pass | 8 (mid-paragraph headings), 10 (size branches as blocks), 9 (headers and footers) |
+| Levitate Wrap | MFT Knitwear, 8 alternating sizes | none | pass | 9 (short imperative lines) |
+| Lillehammer '94 | House of Yarn, vector symbol charts, 5 colours, Norwegian size lines | 6 diagrams in 2 drawings, size lines, 30-st and 8-st repeats | pass | 16 (vector paths, rotation, box edges), 19 (bracket rows from thick lines; 113 vs 115 rows), 22 (sleeve width changes), 9 (standalone headings) |
+| Loon Sweater | cm knits, per-size raster colourwork charts, comma-list sizes | 9 charts (one per size) with repeat box and increase letters | pass | 16 (uneven pitch, faint lines, stair steps), 17 (R/L glyphs), 5 (comma-list sizes), 4 (footer) |
+| Moby Sweater Man | PetiteKnit, key images, raster charts in two size families | 15 chart images, partial-page splits, repeat boxes, short rows as no-stitch | pass | 17 (key border crop, chart-cut cable templates), 16 (ktbl vs purl, phantom column), 20 (10-st cable glyph), 18 (WS first), 24 (size families) |
+| Norma Blouse | MFT Knitwear, 9 alternating sizes ending on a bare number, 3-colour stripes | none | steps pass; size filter needs the trailing-number fix; `1st rnd` needs the normaliser | 5 (odd-count alternating), 7 (`1st rnd`), 13 (per-size start round) |
+| Olga Sweater | PetiteKnit, written only, stripes and short rows | none | pass | 9 (row label and body on separate lines), 8 (step titles) |
+| Sophie Hood | PetiteKnit, written only, one section | none | pass | 8 (single heading), 9 (paragraph merges) |
+| A Thousand and One Suns Cowl | zaneteknits, one size, CMYK raster chart with numbering | 1 two-colour chart, repeat twice | pass | 1 (CMYK), 16 (lines under grey blocks), 8 (sentence boundaries), 19 (repeat count in text only) |
+| Zipper Sweater Light Man | PetiteKnit, written only, raglan | none | pass | 9 (row label joins), 26 (stitch distributions stay prose) |
+| sirena | Cookie the Knitter, vector cable/lace charts with repeat boxes, 8 sizes | built, not verified (batch stopped on rate limit) | check in app before knitting | 28 |
+| porcelain | leKnit, 25 small raster chart images with highlight marks, 6 sizes | built, not verified (batch stopped on rate limit) | check in app before knitting | 28 |
 
-Types still untested: lace charts (Pyropa pending); scanned PDFs; Ravelry-style multi-size charts with per-size columns; patterns in metric only; top-down raglan yokes with stitch tables; crochet.
+Types still untested: scanned PDFs; crochet. Everything else above has at least one converted example.
