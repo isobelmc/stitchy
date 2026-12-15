@@ -241,7 +241,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-15.0847';
+const BUILD='2026-12-15.0849';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -350,7 +350,11 @@ function gaugeSts(p){const m=(p.gauge||'').match(/(\d+(?:[.,]\d+)?)\s*sts/i);ret
 /* yards per stitch: a stitch is about 3 times its width in yarn; width = 4 in / gauge */
 function ydsPerStitch(p){return (4/gaugeSts(p))*3/36}
 function yardage(p){const t=yarnTotals(p);const yps=ydsPerStitch(p);return t.map(y=>{const yarn=yarnOf(p,y.name);return {...y,label:yarnLabel(p,y.name),estYd:Math.round(y.total*yps*1.15),usedYd:Math.round(y.done*yps*1.15),haveYd:yarn?+yarn.yards||0:0}})}
-function migrate(p){p.charts.forEach(hydrate);if(p.intro===undefined)p.intro='';syncYarns(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
+function autoFill(p){const txt=(p.intro||'')+'\n'+(p.pattern||'')+'\n'+(p.yarn||'');
+  if(!p.weight){const m=txt.match(/\b(lace|light fingering|fingering|sock|sport|dk|double knitting|worsted|aran|bulky|chunky|super bulky)\b/i);if(m)p.weight=m[1].replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Dk$/,'DK')}
+  if(!p.needles){const ms=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*mm(?:\s*\[?\s*(US\s*#?\d+(?:\.5)?)\s*\]?)?/gi)].map(m=>m[1].replace(',','.')+' mm'+(m[2]?' ['+m[2].replace(/\s+/g,' ')+']':''));const u=[...new Set(ms)];if(u.length)p.needles=u.slice(0,3).join(', ')}
+  if(!p.gauge){const m=txt.match(/(\d+)\s*sts?\s*(?:x|×|and)\s*(\d+)\s*(?:rows|rnds|rounds)[^.\n]{0,40}/i);if(m)p.gauge=m[0].trim()}}
+function migrate(p){p.charts.forEach(hydrate);if(p.intro===undefined)p.intro='';syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
 function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
@@ -450,7 +454,7 @@ function render(){
   $$('canvas.thumb').forEach(drawThumb);
 }
 function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
-  const row=Math.min(c.prog.row,c.rows);const rs=rowStats(c,row);return `<span class="st">${esc(c.name.split(' (')[0]).toUpperCase()} · ROW <b>${String(row).padStart(3,'0')}</b>/${String(c.rows).padStart(3,'0')} · ST <b>${String(rs.done).padStart(3,'0')}</b>/${String(rs.total).padStart(3,'0')}${(c.repeats||1)>1?` · REP ${c.repeat||1}/${c.repeats}`:''}</span>`}
+  const row=Math.min(c.prog.row,c.rows);const rs=rowStats(c,row);return `<span class="st" data-act="open-chart" data-id="${c.id}" style="cursor:pointer" title="Open this chart">${esc(c.name.split(' (')[0]).toUpperCase()} · ROW <b>${String(row).padStart(3,'0')}</b>/${String(c.rows).padStart(3,'0')} · ST <b>${String(rs.done).padStart(3,'0')}</b>/${String(rs.total).padStart(3,'0')}${(c.repeats||1)>1?` · REP ${c.repeat||1}/${c.repeats}`:''}</span>`}
 function navHtml(){const p=P();
   const it=(k,l)=>`<a class="${ui.view===k||(k==='settings'&&ui.view==='settings')?'on':''}" data-act="nav" data-v="${k}">${l}</a>`;
   return `<header class="topbar"><span class="brand">Stitchy</span>
@@ -482,6 +486,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
   `<div class="card details"><div class="dgrid">
     <label><span class="eyebrow">Status</span><select data-field="status">${['planned','knitting','finished','frogged'].map(x=>`<option ${p.status===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label><span class="eyebrow">Size</span><input data-field="sizeName" value="${esc(sizeName(p))}" placeholder="M" ${p.sizes?'readonly':''}></label>
+    <label><span class="eyebrow">Yarn weight</span><input data-field="weight" value="${esc(p.weight||'')}" placeholder="fingering"></label>
     <label><span class="eyebrow">Needles</span><input data-field="needles" value="${esc(p.needles)}"></label>
     <label><span class="eyebrow">Gauge</span><input data-field="gauge" value="${esc(p.gauge)}" placeholder="20 sts x 28 rows = 4 in"></label>
     <label><span class="eyebrow">Source</span><input data-field="source" value="${esc(p.source)}"></label>
