@@ -46,6 +46,20 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .topbar .util a{padding:6px 8px;color:var(--mu);cursor:pointer;display:flex;align-items:center;gap:4px;text-transform:uppercase}
 .topbar .util a.on{color:var(--ink)}
 @media (max-width:980px){.topbar .st{display:none}.topbar .tabs a{padding:6px 7px}.topbar .proj{max-width:150px}}
+/* ---------- phone ---------- */
+@media (max-width:620px){
+  .topbar{gap:6px;padding-left:10px;padding-right:10px;font-size:10px}.topbar .brand{display:none}.topbar .proj{max-width:120px;padding:4px 7px}.topbar .proj small{display:none}.topbar .tabs a{padding:6px 6px}.topbar .util a{padding:6px 5px}
+  .top{padding:8px 12px;min-height:44px;gap:8px}.top h1{font-size:14px}.top h1 small{display:none}.top .btn{padding:7px 10px;font-size:13px}
+  .content{padding:12px}.grid2{grid-template-columns:minmax(0,1fr)}.card{padding:12px}
+  .tbl th:nth-child(4),.tbl td:nth-child(4),.tbl th:nth-child(6),.tbl td:nth-child(6){display:none}.tbl td{padding:10px 6px}
+.work .sp{max-height:30dvh;padding:10px 12px}.work .sp h2{font-size:16px}.work .sp .ptext{font-size:14px}.work .sp .acts .btn{padding:8px 10px;font-size:13px}
+  .chartbar{padding:6px 8px;gap:4px}.chartbar .btn{padding:6px 7px;font-size:12px}.chartbar .st{font-size:10px}
+  .knitfoot{padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}.knitbar .btn{padding:11px 6px;font-size:13px}.readout .run{font-size:11px;padding:4px 7px 4px 5px}
+  .zoom .hint{display:none}.rowcolors{font-size:12px}
+  .counter .num{font-size:44px}.counters{grid-template-columns:minmax(0,1fr)}
+  .modal{padding:16px;border-radius:8px}.two{grid-template-columns:minmax(0,1fr)}
+  .ptext{font-size:15px}
+}
 /* ---------- nav (unused) ---------- */
 .zen .nav,.zen .top,.zen .work .sp,.zen .rowcolors,.zen .readout{display:none!important}
 .zen .work{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
@@ -224,7 +238,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-14.1812';
+const BUILD='2026-12-15.0829';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -514,7 +528,7 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
   const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">Step ${i+1} of ${p.steps.length}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
     <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
-    <div class="f" style="margin:4px 0 0"><label>My notes</label><textarea data-note="${s.id}" style="min-height:44px;font-size:13px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></div>
+    <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
     ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
     <div class="acts">${(ch&&hasRows)?`<button class="btn" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
@@ -616,7 +630,7 @@ function editFoot(c){return `<div class="editfoot">
   <div class="zoom"><input type="range" min="4" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
 
 const CH={lay:null,raf:0};const PAD=8,DH=24;
-function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;return clamp(Math.floor((w-2*PAD-2*40)/16),18,52)}
+function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;const n=w<520?12:16;return clamp(Math.floor((w-2*PAD-2*34)/n),16,52)}
 function chartColorsUsed(c){const u=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1]!=='ns'&&x[1]!=='cut')u.add(x[0])}));return u.size}
 function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);
   const between={};
@@ -702,7 +716,7 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
     return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
 function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
   const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
-  if(db.settings.focus&&!ui.edit){left=rtl?(cx-10*L.cs-L.labW-PAD):(cx-5*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
+  if(db.settings.focus&&!ui.edit){const ahead=CH.vw<520?7:10,behind=CH.vw<520?3:5;left=rtl?(cx-ahead*L.cs-L.labW-PAD):(cx-behind*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
 
