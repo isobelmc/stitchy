@@ -54,3 +54,6 @@ Built with `webtest/build_webtest.py`; the four files are in `webtest/` (not com
 - **Berroco Jenny** (PDF). Written garter, no rows numbered, so steps carry a row counter only. Headings (`Center Square:`) share a line with their text; the heading list is given by hand.
 - **Knitty Pyropa** (HTML). Chart is a small raster with the key inside the image and a red repeat box; not converted yet. Needs key glyphs cut from the image and the red box read from pixels.
 - DROPS and Purl Soho could not be fetched (403 / Cloudflare); try saving the PDF from a browser.
+
+## Size-aware charts (2026-12-15)
+Every chart whose shape, repeat count, row range or markers depend on size now carries `bySize: {sizeIdx: {packed, cols, rows, repeats, repeat, repeatFrom, repeatEvery, repeatOffset, rowRepeat, markers, note, ...}}` with one entry per size in `p.sizes`. The app (`applySize`) swaps the active copy in on import and whenever the size changes on the Project page, keeping progress. Rule for conversion scripts: write every size, and write every size-dependent field in every entry (a field missing from an entry is kept from the previous size). Written steps need nothing: they keep all size groups verbatim and are filtered at display time. So a project is extracted once and can be knitted in any size.
