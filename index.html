@@ -241,7 +241,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-15.0901';
+const BUILD='2026-12-15.0902';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -342,7 +342,8 @@ function stepCharts(p,s){const ids=(s.chartIds&&s.chartIds.length)?s.chartIds:(s
 function autoLinkCharts(p){p.steps.forEach(s=>{if((s.chartIds&&s.chartIds.length)||s.chartId)return;const t=s.text.toLowerCase()+' '+s.title.toLowerCase();const hits=p.charts.filter(c=>{const n=c.name.split(' (')[0].toLowerCase();return n.length>3&&t.includes(n)}).map(c=>c.id);if(hits.length){s.chartIds=hits;s.chartId=hits[0]}})}
 /* project yarns: role = the name the charts use (MC, CC1, 'light blue'); name/hex are the knitter's real yarn; yards = what they have */
 function syncYarns(p){p.yarns=p.yarns||[];const roles=new Set();p.charts.forEach(c=>c.palette.forEach(pl=>roles.add(pl.name)));
-  roles.forEach(r=>{if(!p.yarns.find(y=>y.role===r)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===r);p.yarns.push({role:r,name:'',hex:pl?pl.hex:'#cccccc',yards:0})}});
+  /* roles the text names but no chart uses (MC in a shawl whose charts are CC1 and CC2) */const txt=(p.intro||'')+' '+(p.pattern||'');for(const m of txt.matchAll(/\b(MC|CC\d?)\b/g)){const r=m[1];if(![...roles].some(x=>x.toUpperCase().startsWith(r)))roles.add(r)}
+  roles.forEach(r=>{if(!p.yarns.find(y=>y.role===r)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===r);p.yarns.push({role:r,name:'',hex:pl?pl.hex:(r==='MC'?'#BDBDBD':'#cccccc'),yards:0})}});
   p.yarns.forEach(y=>p.charts.forEach(c=>c.palette.forEach(pl=>{if(pl.name===y.role)pl.hex=y.hex})))}
 function yarnOf(p,role){return (p.yarns||[]).find(y=>y.role===role)}
 function yarnLabel(p,role){const y=yarnOf(p,role);return y&&y.name?y.name:role}
@@ -478,7 +479,7 @@ function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStit
     let d=r;if(rowNo<c.prog.row)d++;else if(rowNo===c.prog.row){const i=rtl?(c.cols-1-xi):xi;if(i<c.prog.st)d++}e.done+=d;tot.set(name,e)})})});return [...tot.values()].sort((a,b)=>b.total-a.total)}
 /* stitches knitted in written (chart-less) steps: each row counts its stated stitch count, or the last known count;
    "Work 38 rows in garter st" counts 38 rows; the yarn is whatever "with CC1" named last (default: the first yarn) */
-function writtenStitches(p){const out=new Map();let count=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
+function writtenStitches(p){const out=new Map();let count=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles.find(r=>r.toUpperCase().startsWith('MC'))||roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
   const add=(n,done)=>{const e=out.get(yarn)||{total:0,done:0};e.total+=n;if(done)e.done+=n;out.set(yarn,e)};
   p.steps.forEach(st=>{if(stepCharts(p,st).length)return;const co=st.text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(st.text);
     const R=stepRows(st);const rowsDone=st.done?Infinity:(st.rowIdx||0);
