@@ -28,6 +28,10 @@ RANGE = {}
 for i, s in enumerate(SIZES):
     a, b = col_of(SIDE[s][0]), col_of(SIDE[s][1]); assert b - a == FRONT[i], (s, a, b); RANGE[s] = (a, b)
 R_II = (row_of(41.7), row_of(451.4)); R_BG = (row_of(451.4), row_of(478.7)); R_I = (row_of(478.7), nrow)
+# Diagram II prints in Colours 1 and 2 only (checked against the rendered page); the PDF also carries hidden oval/ring objects there that never print
+for r in range(R_II[0], R_II[1]):
+    for c in range(ncol):
+        if disp[r][c] in (3, 4, 5): disp[r][c] = 1
 assert R_BG[1] - R_BG[0] == 6, R_BG
 def body_rows(r0, r1, size):
     a, b = RANGE[size]; out = []
