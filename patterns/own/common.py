@@ -16,7 +16,9 @@ def clean_text(path, drop=(), headings=(), footer=None):
     t = re.sub(r'\n\d{1,2} ?\n', '\n', t)                 # bare page numbers
     for d in drop: t = t.replace(d, '')
     t = re.sub(r'[ \t]+\n', '\n', t)
-    for h in headings: t = re.sub(r'(?m)^(' + re.escape(h) + r')', r'\n\n\1', t)
+    for h in headings:
+        t = re.sub(r'(?m)^(' + re.escape(h) + r')[ \t]*\n', r'\1\n\n', t)   # a heading alone on its line keeps its break
+        t = re.sub(r'(?m)^(' + re.escape(h) + r')', r'\n\n\1', t)
     t = re.sub(r'(?m)^(' + ROWSTART + r')', r'\n\1', t)
     t = re.sub(r'(?<!\n)\n(?!\n)', ' ', t)
     t = re.sub(r'[ \t]+', ' ', t)
@@ -24,7 +26,7 @@ def clean_text(path, drop=(), headings=(), footer=None):
     t = re.sub(r'\n{3,}', '\n\n', t)
     return t.strip()
 
-def steps_from_sections(text, headings, chart_for=None, counter=None, all_matches=False):
+def steps_from_sections(text, headings, chart_for=None, counter=None, all_matches=False, strip=True):
     """split the pattern text at the heading phrases; a heading may map to a chart id (or list) via chart_for"""
     idx = []
     for h in headings:
@@ -36,7 +38,7 @@ def steps_from_sections(text, headings, chart_for=None, counter=None, all_matche
     for i, (pos, h) in enumerate(idx):
         end = idx[i + 1][0] if i + 1 < len(idx) else len(text)
         body = text[pos:end].strip()
-        body = re.sub(r'(?i)^' + re.escape(h) + r'[:.]?\s*', '', body).strip()
+        if strip: body = re.sub(r'(?i)^' + re.escape(h) + r'[:.]?\s*', '', body).strip()
         ch = (chart_for or {}).get(h, '')
         st = dict(id=uid(), title=h.strip(':').title() if h.isupper() else h.strip(':'), text=body, chartId=ch if isinstance(ch, str) else ch[0], counterId=counter or '', done=False)
         if isinstance(ch, list): st['chartIds'] = ch

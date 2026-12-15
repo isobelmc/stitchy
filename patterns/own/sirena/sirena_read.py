@@ -6,6 +6,11 @@ import numpy as np
 from PIL import Image
 import pdfchart as P
 KEY = json.load(open('sirena_key.json'))
+_d0 = P.dilate
+def _d3(m):
+    for _ in range(3): m = _d0(m)   # long thin cable strokes need a fatter mask for a stable IoU
+    return m
+P.dilate = _d3
 SH = {'12RC': '>', '12LC': '<', '21RC': ')', '21LC': '(', '21RpC': ']', '21LpC': '[', '212LC': 'W', '22LC': 'L', '22RC': 'R', '33RC': '3', '33LC': 'E', '44RC': '4', '44LC': 'F', 'M1L': 'l', 'M1pL': 'm', 'M1R': 'r', 'M1pR': 'n', 'CO': 'o', 'DS': 'D', 'p': '-', '': '.', 'cx': '=', 'ns': '#', '?': '?'}
 def lattice(dark, pitch0, axis):
     """real grid lines along `axis`: local maxima of the dark profile, then pitch and phase fitted by least squares
@@ -31,7 +36,7 @@ def lattice(dark, pitch0, axis):
         pos, idx = pos[ok], idx[ok]; A = A[ok]
     lines = [phase + k * pitch for k in range(int(idx.min()), int(idx.max()) + 1)]
     # bold black edges (repeat boxes, chart borders) are not grey: extend while the next cell band still holds content
-    content = CONTENT[axis]
+    pass
     for _ in range(3):
         lo, hi = lines[0] - pitch, lines[-1] + pitch
         if lo >= 0 and BOLD[axis](int(lo)) > 0.3: lines.insert(0, lo)

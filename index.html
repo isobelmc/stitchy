@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0949';
+const BUILD='2026-12-15.0956';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -272,7 +272,7 @@ const I={
 };
 const HOW={m1l:'lift the bar from front to back, knit through the back loop (leans left)',m1r:'lift the bar from back to front, knit through the front loop (leans right)',k2tog:'knit 2 together (leans right)',ssk:'slip, slip, knit the 2 together (leans left)',cdd:'slip 2 as if to k2tog, k1, pass the 2 over (centered)',
   c2b:'sl 1 to cn, hold in back, k1, k1 from cn (leans right)',c2f:'sl 1 to cn, hold in front, k1, k1 from cn (leans left)',c3b:'sl 1 to cn, hold in back, k2, k1 from cn',c3f:'sl 2 to cn, hold in front, k1, k2 from cn',c4b:'sl 2 to cn, hold in back, k2, k2 from cn (leans right)',c4f:'sl 2 to cn, hold in front, k2, k2 from cn (leans left)',
-  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',m1rp:'lift the bar from back to front, purl it (leans right)',m1lp:'lift the bar from front to back, purl through the back loop (leans left)',co:'cast on 1 new stitch with a backward loop',mb:'make bobble as the pattern describes'};
+  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',c10b:'sl 5 to cn, hold in back, k5, k5 from cn',c10f:'sl 5 to cn, hold in front, k5, k5 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',m1rp:'lift the bar from back to front, purl it (leans right)',m1lp:'lift the bar from front to back, purl through the back loop (leans left)',co:'cast on 1 new stitch with a backward loop',mb:'make bobble as the pattern describes'};
 /* ws = what the symbol means when worked on a wrong side row (flat knitting); span = cells a cable covers */
 const SYMBOLS={
   '':{label:'knit',short:'k',glyph:'',cls:'',ws:'p'},
@@ -308,6 +308,8 @@ const SYMBOLS={
   c6f:{label:'C6F',short:'C6F',glyph:'',cls:'cable',span:6,dir:'F'},
   c8b:{label:'C8B',short:'C8B',glyph:'',cls:'cable',span:8,dir:'B'},
   c8f:{label:'C8F',short:'C8F',glyph:'',cls:'cable',span:8,dir:'F'},
+  c10b:{label:'C10B',short:'C10B',glyph:'',cls:'cable',span:10,dir:'B'},
+  c10f:{label:'C10F',short:'C10F',glyph:'',cls:'cable',span:10,dir:'F'},
   t3b:{label:'T3B (twist 3 back)',short:'T3B',glyph:'',cls:'cable',span:3,dir:'B',twist:true},
   t3f:{label:'T3F (twist 3 front)',short:'T3F',glyph:'',cls:'cable',span:3,dir:'F',twist:true},
   t4b:{label:'T4B (twist 4 back)',short:'T4B',glyph:'',cls:'cable',span:4,dir:'B',twist:true},
@@ -320,8 +322,8 @@ const SYMBOLS={
   ns:{label:'no stitch',short:'',glyph:'',cls:'ns'}
 };
 const SYM_CODE={'':'.',p:'p',k2tog:'/',ssk:'\\',cdd:'^',m1l:'l',m1r:'r',kfb:'v',yo:'o',sl:'-',bo:'_',ns:'#',dup:'x',steek:':',cut:'!',
-  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3',etc:'~'};
-const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','kfb','co']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
+  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3',etc:'~',c10b:'4',c10f:'5'};
+const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','kfb','co']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','c10b','c10f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
 const CODE_SYM=Object.fromEntries(Object.entries(SYM_CODE).map(([k,v])=>[v,k]));
 const B36='0123456789abcdefghijklmnopqrstuvwxyz';
 const TEXT_CHARS={'/':'k2tog','\\':'ssk','^':'cdd','o':'yo','O':'yo','-':'sl','_':'bo','#':'ns','.':'p','x':'dup','×':'dup',':':'steek','!':'cut'};
@@ -344,7 +346,7 @@ function dehydrateDb(){return JSON.stringify(db,(k,val)=>{if(k==='charts'&&Array
 /* ---------- data ---------- */
 const KEY='stitchy.v1';
 let db;
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:'',lastBackup:0,sessions:0},j.settings||{});return j}}catch(e){}return {projects:[sampleProject(),sampleCable()],settings:{focus:true,runs:true,theme:'',lastBackup:0,sessions:0}}}
+function load(raw){try{const j=JSON.parse(raw!==undefined?raw:localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:'',lastBackup:0,sessions:0},j.settings||{});return j}}catch(e){}return {projects:[sampleProject(),sampleCable()],settings:{focus:true,runs:true,theme:'',lastBackup:0,sessions:0}}}
 function stepCharts(p,s){const ids=(s.chartIds&&s.chartIds.length)?s.chartIds:(s.chartId?[s.chartId]:[]);return ids.map(id=>p.charts.find(c=>c.id===id)).filter(Boolean)}
 function autoLinkCharts(p){p.steps.forEach(s=>{if((s.chartIds&&s.chartIds.length)||s.chartId)return;const t=s.text.toLowerCase()+' '+s.title.toLowerCase();const hits=p.charts.filter(c=>{const n=c.name.split(' (')[0].toLowerCase();return n.length>3&&t.includes(n)}).map(c=>c.id);if(hits.length){s.chartIds=hits;s.chartId=hits[0]}})}
 /* project yarns: role = the name the charts use (MC, CC1, 'light blue'); name/hex are the knitter's real yarn; yards = what they have */
@@ -363,7 +365,9 @@ function autoFill(p){const txt=(p.intro||'')+'\n'+(p.pattern||'')+'\n'+(p.yarn||
   if(!p.needles){const ms=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*mm(?:\s*\[?\s*(US\s*#?\d+(?:\.5)?)\s*\]?)?/gi)].map(m=>m[1].replace(',','.')+' mm'+(m[2]?' ['+m[2].replace(/\s+/g,' ')+']':''));const u=[...new Set(ms)];if(u.length)p.needles=u.slice(0,3).join(', ')}
   if(!p.gauge){const m=txt.match(/(\d+)\s*sts?\s*(?:x|×|and)\s*(\d+)\s*(?:rows|rnds|rounds)[^.\n]{0,40}/i);if(m)p.gauge=m[0].trim()}}
 function migrate(p){p.charts.forEach(hydrate);applySize(p);if(p.intro===undefined)p.intro='';syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
-function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
+let saveT=null;function save(){const txt=dehydrateDb();dbPut(txt);try{localStorage.setItem(KEY,txt)}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}}
+function dbPut(txt){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('db','readwrite');t.objectStore('db').put(txt,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){toast('Could not save to storage')}},150)}
+async function dbGet(){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction('db').objectStore('db').get(KEY);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}catch(e){return null}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
   yarn:'',needles:'',gauge:'',source:'',credit:'',link:'',notes:'',pattern:'',created:new Date().toISOString().slice(0,10),
@@ -815,13 +819,13 @@ function v(id){const el=document.getElementById(id);return el?(el.type==='checkb
 /* ---------- actions ---------- */
 const act={
   nav(el){const vv=el.dataset.v;ui.edit=false;if(vv==='projects')ui.pid=null;go({view:vv})},
-  'app-settings'(){const S=db.settings;const used=(localStorage.getItem(KEY)||'').length;openSheet(`<h2>Settings</h2>
+  'app-settings'(){const S=db.settings;const used=dehydrateDb().length;openSheet(`<h2>Settings</h2>
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Restore a backup<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
     <p class="hint">Build ${BUILD}. The app updates itself when a newer build is published.</p>
-    <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
+    <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} (projects live in the app's own database; PDFs are stored separately).</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
   'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
@@ -1072,7 +1076,7 @@ function applyTheme(){}
 
 /* ---------- PDF storage (IndexedDB) ---------- */
 const PDFS={};
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('stitchy',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('stitchy',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('pdf'))d.createObjectStore('pdf');if(!d.objectStoreNames.contains('db'))d.createObjectStore('db')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfLib=null;const PDFDOCS={};
 function loadPdfjs(){if(pdfLib)return Promise.resolve(pdfLib);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(pdfLib)};sc.onerror=()=>rej(new Error('pdf.js failed to load'));document.head.appendChild(sc)})}
 async function pdfMount(box){const pid=box.dataset.pid;const url=PDFS[pid];if(!url)return;
@@ -1110,7 +1114,7 @@ let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 document.addEventListener('keydown',e=>{if(!C()||ui.edit||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key===' '){act['st-plus']();e.preventDefault()}if(e.key==='ArrowLeft')act['st-undo']();if(e.key==='Enter')act['row-done']()});
-db=load();db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();pdfLoadAll();
+(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();pdfLoadAll()})();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
 (function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
