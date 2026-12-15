@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0908';
+const BUILD='2026-12-15.0913';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -435,7 +435,7 @@ function renderPattern(text,p){
   html=mapText(html,t=>t.replace(new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾])?\\s*'+UNIT+')','gi'),'<b class="meas">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(at the same time)\b/gi,'<mark class="warn">$1</mark>'));
   html=mapText(html,t=>t.replace(/\b(rep(?:eat)?\b[^.;\n]{0,80}?\b(?:\d+|once|twice|three)\s*(?:more\s*)?times?)/gi,'<b class="rep">$1</b>'));
-  html=mapText(html,t=>t.replace(/\b(k2tog|p2tog|ssk|ssp|skp|sk2p|s2kp|cdd|dec(?:rease)?s?)\b/gi,'<b class="dec">$1</b>'));
+  html=mapText(html,t=>t.replace(/\b(k2tog|k3tog|p2tog|p3tog|ssk|sssk|ssp|skp|sk2p|s2kp|cdd|dec(?:rease)?s?)\b/gi,'<b class="dec">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(m1l|m1r|m1|kfb|pfb|yo|inc(?:rease)?s?)\b/gi,'<b class="inc">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(bind off|cast on|BO|CO|PM|SM|place marker)\b/g,'<b class="key">$1</b>'));
   try{const sp=stitchPatterns(p);for(const k of Object.keys(sp)){const name=sp[k].name;if(name.length<5)continue;const words=name.split(/[\s,]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/tch/gi,'t?ch'));const re=new RegExp('\\b'+words.join('[\\s,]*')+'\\b','gi');html=mapText(html,t=>t.replace(re,m=>`<a class="refl" data-act="show-pattern" data-name="${esc(name)}">${m}</a>`))}}catch(e){}
@@ -548,7 +548,7 @@ function normalizeNotation(t){return t
   .replace(/\b([kp])\.?\s*(\d+)\s*tog\.?/gi,'$1$2tog')
   .replace(/\bm\.?\s*1\b\.?/gi,'yo')
   .replace(/\b([kp])\.\s*(\d+)/gi,'$1$2')
-  .replace(/\bcast off\b/gi,'bind off').replace(/\bsts?\./gi,'sts').replace(/\binc\.(?=\s*(?:\d|,|$))/gi,'inc').replace(/\bdec\.(?=\s*(?:\d|,|$))/gi,'dec')}
+  .replace(/\bcast off\b/gi,'bind off').replace(/\bst\.(?=\s*(?:on|remains?))/gi,'st').replace(/\bsts?\./gi,'sts').replace(/\binc\.(?=\s*(?:\d|,|$))/gi,'inc').replace(/\bdec\.(?=\s*(?:\d|,|$))/gi,'dec')}
 const ROWDEF=/(?:rows?|rnds?|rounds?)\s*\d+(?:\s*(?:[,&]|and)\s*\d+)*\s*(?:\([^)]*\))?\s*:|next\s+(?:row|rnd|round)\s*(?:\([^)]*\))?\s*:/i;
 function splitRows(text){text=normalizeNotation(text);return text.replace(new RegExp('(?:(?<=[.;:!?)])\\s+|\\s{2,}|\\s+(?=next\\s+(?:row|rnd|round)\\b))(?='+ROWDEF.source+')','gi'),'\n').replace(/([.;:!?])\s+(?=(?:rows?|rnds?|rounds?)\s*\d+\s*(?:\(|:))/gi,'$1\n')}
 const normName=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
