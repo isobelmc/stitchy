@@ -44,7 +44,7 @@ def steps_from_sections(text, headings, chart_for=None, counter=None):
 
 def project(name, color, intro, pattern, steps, charts, yarns, **kw):
     p = dict(id=name.lower().replace(' ', '-'), name=name, color=color, status='planned', sizes=kw.get('sizes', ''), sizeIdx=0, showAllSizes=False,
-             yarn='', needles=kw.get('needles', ''), gauge=kw.get('gauge', ''), source=kw.get('source', ''), notes=kw.get('notes', ''), intro=intro, pattern=pattern,
+             yarn='', credit=kw.get('credit', ''), link=kw.get('link', ''), needles=kw.get('needles', ''), gauge=kw.get('gauge', ''), source=kw.get('source', ''), notes=kw.get('notes', ''), intro=intro, pattern=pattern,
              created=time.strftime('%Y-%m-%d'), steps=steps, charts=charts, counters=[dict(id=uid(), name='Rows', count=0, target=0, linkTo='')], yarns=yarns)
     for s in p['steps']:
         if not s['counterId']: s['counterId'] = p['counters'][0]['id']
@@ -71,7 +71,7 @@ b9_steps = [dict(id=uid(), title='Cast on', text='With C1, cast on 87 sts.', cha
             dict(id=uid(), title='Bind off', text='Bind off purlwise on the next RS row.', chartId='', counterId='', done=False),
             dict(id=uid(), title='Finishing', text='Weave in all ends and block as desired.', chartId='', counterId='', done=False)]
 pb9 = project('Berroco Cable Craze Block 9', '#6B2E3A', b9_intro, b9_pat, b9_steps, [b9], [{'role': 'C1', 'name': '', 'hex': '#6B2E3A', 'yards': 0}],
-              source='Berroco Design Team, Cable Craze Blanket Block Nine (free pattern)', gauge='', notes='Vector-drawn PDF chart read by rasterizing the page and matching the key glyphs.')
+              source='Berroco Design Team, Cable Craze Blanket Block Nine (free pattern)', credit='Cable Craze Blanket: Block Nine by the Berroco Design Team, Berroco (free pattern, personal use only)', link='https://www.berroco.com/patterns/cable-craze-blanket-block-nine', gauge='', notes='Vector-drawn PDF chart read by rasterizing the page and matching the key glyphs.')
 json.dump({'projects': [pb9]}, open('berroco-block9.stitchy.json', 'w'), separators=(',', ':'))
 
 # ---------- V&A "off-duty" jumper, 1940s ----------
@@ -81,7 +81,7 @@ cut = t.find('To work the back')
 vam_intro, vam_pat = t[:cut].strip(), t[cut:].strip()
 vam_steps = steps_from_sections(vam_pat, heads)
 pvam = project('Off-duty jumper (1940s)', '#587291', vam_intro, vam_pat, vam_steps, [], [{'role': 'MC', 'name': "Copley's Excelsior 2-ply Shetland", 'hex': '#A8B8C8', 'yards': 0}],
-               source='V&A, 1940s knitting patterns (free)', needles='No. 13 and No. 11 (UK), 2.25 mm and 3 mm', gauge='one 10-st pattern repeat to 1.25 in with No. 11 needles',
+               source='V&A, 1940s knitting patterns (free)', credit='"When you are off-duty" jumper, 1940s pattern republished by the Victoria and Albert Museum (free, personal use only)', link='https://www.vam.ac.uk/articles/1940s-knitting-patterns', needles='No. 13 and No. 11 (UK), 2.25 mm and 3 mm', gauge='one 10-st pattern repeat to 1.25 in with No. 11 needles',
                notes='Written-only vintage pattern. Rows are "1st row", "3rd row"; m.1 = yarn over; sl.1, k.1, p.s.s.o. = skp. The app normalizes this notation.')
 json.dump({'projects': [pvam]}, open('vam-jumper.stitchy.json', 'w'), separators=(',', ':'))
 
@@ -93,7 +93,7 @@ j_intro, j_pat = t[:cut].strip(), t[cut:].strip()
 j_steps = steps_from_sections(j_pat, jh)
 j_steps[-1]['text'] = 'Weave in ends.'   # drop the diagram labels that follow
 pj = project('Berroco Jenny potholder', '#C8724F', j_intro, j_pat, j_steps, [], [{'role': 'MC', 'name': '', 'hex': '#A67C52', 'yards': 0}, {'role': 'CC', 'name': '', 'hex': '#7B6BA8', 'yards': 0}],
-             source='Berroco Jenny (free pattern)', notes='Written-only garter stitch piece, five sections picked up in turn.')
+             source='Berroco Jenny (free pattern)', credit='Jenny by Amy Christoffers, Berroco (free pattern, personal use only)', link='https://www.berroco.com/patterns/jenny', notes='Written-only garter stitch piece, five sections picked up in turn.')
 json.dump({'projects': [pj]}, open('jenny.stitchy.json', 'w'), separators=(',', ':'))
 for f in ['berroco-block9', 'vam-jumper', 'jenny']:
     print(f, round(os.path.getsize(f + '.stitchy.json') / 1024), 'KB')

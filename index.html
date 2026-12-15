@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0913';
+const BUILD='2026-12-15.0918';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -360,7 +360,7 @@ function migrate(p){p.charts.forEach(hydrate);if(p.intro===undefined)p.intro='';
 function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
-  yarn:'',needles:'',gauge:'',source:'',notes:'',pattern:'',created:new Date().toISOString().slice(0,10),
+  yarn:'',needles:'',gauge:'',source:'',credit:'',link:'',notes:'',pattern:'',created:new Date().toISOString().slice(0,10),
   steps:[],charts:[],counters:[{id:uid(),name:'Rows',count:0,target:0,linkTo:''}]}}
 function newChart(name,cols,rows){const ch={id:uid(),name:name||'Chart',cols:cols||20,rows:rows||20,inRound:true,rsFirst:true,topDown:false,repeatEvery:0,showPct:true,
   palette:[{name:'MC',hex:'#F6F1EA'},{name:'CC1',hex:'#5B6CFF'},{name:'CC2',hex:'#FF8FAB'}],markers:[],prog:{row:1,st:0},cells:[]};
@@ -510,6 +510,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     <label><span class="eyebrow">Gauge</span><input data-field="gauge" value="${esc(p.gauge)}" placeholder="20 sts x 28 rows = 4 in"></label>
     <label><span class="eyebrow">Source</span><input data-field="source" value="${esc(p.source)}"></label>
     <label><span class="eyebrow">Started</span><input type="date" data-field="created" value="${esc(p.created)}"></label></div>
+    <div class="credit" style="margin-top:12px"><div class="row" style="gap:10px;align-items:center"><span class="eyebrow">Pattern credit</span><input data-field="credit" value="${esc(p.credit||'')}" placeholder="Pattern name by Designer, Publisher (free for personal use)" style="flex:1;min-width:220px"><input data-field="link" value="${esc(p.link||'')}" placeholder="https://" style="flex:1;min-width:160px"></div>${p.credit?`<div class="mu" style="margin-top:6px">${esc(p.credit)}${p.link?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}. The pattern itself stays the designer's; this project only tracks your work on it.</div>`:''}</div>
     <div class="row" style="margin-top:12px;gap:14px;align-items:flex-start"><span class="eyebrow" style="padding-top:8px">Yarns</span>${yd.length?yd.map(yarnChip).join(''):(p.yarns||[]).map(y=>`<div class="ychip"><i style="background:${y.hex}"></i><b>${esc(y.name||y.role)}</b></div>`).join('')}<button class="btn" data-act="edit-yarns" style="margin-left:auto">Edit yarns</button></div>
     <div class="hint" style="margin-top:6px">Yardage estimated from the charts and the written rows with your gauge (about 3 times the stitch width per stitch, plus 15 percent).</div></div>
   <div class="card" style="margin-top:14px"><div class="row" style="gap:14px"><div class="ring" style="--p:${pct(p)}"><b>${pct(p)}%</b></div><div style="flex:1;min-width:200px"><div class="eyebrow">Current step · ${d} of ${t} done</div><div style="font-weight:700;font-size:18px">${next?esc(next.title):(t?'All steps done':'No steps yet')}</div></div>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">Work on it</button>`:''}</div>${paceHtml(p)}
