@@ -483,7 +483,7 @@ function writtenStitches(p){const out=new Map();let count=0;const roles=(p.yarns
   const add=(n,done)=>{const e=out.get(yarn)||{total:0,done:0};e.total+=n;if(done)e.done+=n;out.set(yarn,e)};
   p.steps.forEach(st=>{if(stepCharts(p,st).length)return;const co=st.text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(st.text);
     const R=stepRows(st);const rowsDone=st.done?Infinity:(st.rowIdx||0);
-    if(R){R.rows.forEach((r,i)=>{pickYarn(r.text);const m=r.text.match(/;\s*(\d+)\s*sts/i);if(m)count=+m[1];const c=count||(m?+m[1]:0);if(c)add(c,i<rowsDone)})}
+    if(R){let i=0;R.items.forEach(it=>{pickYarn(it.text);if(it.kind!=='row')return;const m=it.text.match(/;\s*(\d+)\s*sts/i);if(m)count=+m[1];const c=count||(m?+m[1]:0);if(c)add(c,i<rowsDone);i++})}
     const blocks=[...st.text.matchAll(/\b(?:work|knit)\s+(\d+)\s+rows?\b/gi)];blocks.forEach(m=>{if(count)add(count*+m[1],st.done)});
     const tail=st.text.match(/;\s*(\d+)\s*sts\.?\s*$/i);if(tail)count=+tail[1]});
   return out}
