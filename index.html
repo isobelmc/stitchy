@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0930';
+const BUILD='2026-12-15.0944';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -425,18 +425,19 @@ function renderPattern(text,p){
   html=html.replace(/==(.+?)==/g,'<mark>$1</mark>');
   const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
   const idx=clamp(p.sizeIdx||0,0,Math.max(0,sizes.length-1));
-  const grp=new RegExp('('+NUM+')\\s*[\\(\\[]\\s*('+NUMD+'(?:\\s*[,;/]\\s*'+NUMD+')*)\\s*[\\)\\]](\\s*'+UNIT+')?','g');
-  /* alternating style used by Scandinavian patterns: 35 (37) 39 (41) 43 (45) ... */
-  const alt=new RegExp('('+NUMD+')(?:\\s*\\(\\s*'+NUMD+'\\s*\\)\\s*'+NUMD+'(?:-'+NUM+')?)+\\s*\\(\\s*'+NUMD+'\\s*\\)(\\s*'+UNIT+')?','g');
-  html=html.replace(alt,(m,first,unit)=>{const vals=m.replace(unit||'','').match(new RegExp(NUMD+'(?:-'+NUM+')?','g'));if(!vals||vals.length<4)return m;
-    const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;const u=unit||'';
-    if(p.showAllSizes||mismatch||!sizes.length){return `<span class="szg${mismatch?' warn':''}">${vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`).join(' ')}${u?`<b class="meas">${u}</b>`:''}</span>`}
-    return `<span class="szg"><b class="mine">${vals[i]}${u}</b></span>`});
-  html=html.replace(grp,(m,first,rest,unit)=>{
-    const vals=[first,...rest.split(/\s*[,;/]\s*/)];const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;const u=unit||'';
-    if(p.showAllSizes||mismatch||!sizes.length){const all=vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`);
-      return `<span class="szg${mismatch?' warn':''}">${all[0]} (${all.slice(1).join(', ')})${u?`<b class="meas">${u}</b>`:''}</span>`}
-    return `<span class="szg"><b class="mine">${vals[i]}${u}</b></span>`});
+  /* one size-group emitter for every style: alternating 35 (37) 39 (41) 43, bracket groups 176 (208, 240) (300, 328), slashes 91/93/95, comma lists 70, (76), 86, (96) */
+  const szOut=(vals,u,showAll)=>{const mismatch=sizes.length>0&&vals.length!==sizes.length;const i=idx<vals.length?idx:0;
+    if(p.showAllSizes||mismatch||!sizes.length)return `<span class="szg${mismatch?' warn':''}">${showAll(vals.map((v,k)=>k===i?`<b class="mine">${v}</b>`:`<span class="other">${v}</span>`))}${u?`<b class="meas">${u}</b>`:''}</span>`;
+    return `<span class="szg"><b class="mine">${vals[i]}${u}</b></span>`};
+  const alt=new RegExp('('+NUMD+')(?:\\s*\\(\\s*'+NUMD+'\\s*\\)\\s*'+NUMD+'(?:-'+NUM+')?)+\\s*\\(\\s*'+NUMD+'\\s*\\)(?:\\s+'+NUMD+'(?=\\s*(?:[a-z\\[]|$)))?(\\s*'+UNIT+')?','g');
+  html=html.replace(alt,(m,first,unit)=>{const u=unit||'';const vals=m.slice(0,m.length-u.length).match(new RegExp(NUMD+'(?:-'+NUM+')?','g'));if(!vals||vals.length<4)return m;return szOut(vals,u,a=>a.join(' '))});
+  const grp=new RegExp('(?<![\\w-])('+NUMD+')((?:\\s*[\\(\\[]\\s*'+NUMD+'(?:\\s*[,;/]\\s*'+NUMD+')*\\s*[\\)\\]])+)(\\s*'+UNIT+')?','g');
+  html=html.replace(grp,(m,first,rest,unit)=>{const groups=rest.match(/[\(\[][^\)\]]*[\)\]]/g).map(g=>g.slice(1,-1).trim().split(/\s*[,;/]\s*/));const vals=[first,...groups.flat()];
+    return szOut(vals,unit||'',a=>{let k=1;return a[0]+groups.map(g=>' ('+a.slice(k,k+=g.length).join(', ')+')').join('')})});
+  const slash=new RegExp('(?<![\\w/.])('+NUM+'(?:\\s*/\\s*'+NUM+'){2,})(?![\\d/])(\\s*'+UNIT+')?','g');
+  html=html.replace(slash,(m,list,unit)=>{const vals=list.split(/\s*\/\s*/);if(sizes.length&&vals.length!==sizes.length)return m;return szOut(vals,unit||'',a=>a.join(' / '))});
+  const clist=new RegExp('(?<![\\w(.])\\(?'+NUMD+'(?:'+UNIT+')?\\)?(?:\\s*,\\s*\\(?'+NUMD+'(?:'+UNIT+')?\\)?){4,}(?:\\s*'+UNIT+')?','g');
+  html=html.replace(clist,m=>{const u=(m.match(new RegExp(UNIT+'\\s*$'))||[''])[0];const vals=m.slice(0,m.length-u.length).split(/\s*,\s*/).map(v=>v.replace(/[()]/g,'').trim());if(sizes.length&&vals.length!==sizes.length)return m;return szOut(vals,u,a=>a.join(', '))});
   html=mapText(html,t=>t.replace(/\b((?:until|till)\b[^.;\n]*)/gi,'<span class="until">$1</span>'));
   html=mapText(html,t=>t.replace(new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾])?\\s*'+UNIT+')','gi'),'<b class="meas">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(at the same time)\b/gi,'<mark class="warn">$1</mark>'));
@@ -550,13 +551,15 @@ function patternWithPosition(p){const cur=p.steps.find(s=>!s.done);const ch=p.ch
 /* ---- named stitch patterns (Hurdle Pattern, Slip Stitch Ribbon ...) and references to them ---- */
 /* vintage and UK notation -> the forms the parser knows: "1st row" -> "Row 1", "k.2 tog." -> k2tog, "m.1" -> yo, "sl.1, k.1, p.s.s.o." -> skp, "cast off" -> bind off */
 function normalizeNotation(t){return t
+  .replace(/\b(\d+)(?:st|nd|rd|th)\s*[–-]\s*(\d+)(?:st|nd|rd|th)\s+(rnds?|rounds?)\b/gi,'Rounds $1-$2').replace(/\b(\d+)(?:st|nd|rd|th)\s*[–-]\s*(\d+)(?:st|nd|rd|th)\s+rows?\b/gi,'Rows $1-$2')
+  .replace(/\b(\d+)(?:st|nd|rd|th)\s+(?:rnds?|rounds?)\b/gi,'Round $1')
   .replace(/\b(\d+)(?:st|nd|rd|th)\s+rows?\b/gi,'Row $1')
   .replace(/\bsl\.?\s*1,?\s*k\.?\s*1,?\s*p\.?s\.?s\.?o\.?/gi,'skp')
   .replace(/\b([kp])\.?\s*(\d+)\s*tog\.?/gi,'$1$2tog')
   .replace(/\bm\.?\s*1\b\.?/gi,'yo')
   .replace(/\b([kp])\.\s*(\d+)/gi,'$1$2')
-  .replace(/\bcast off\b/gi,'bind off').replace(/\bst\.(?=\s*(?:on|remains?))/gi,'st').replace(/\bsts?\./gi,'sts').replace(/\binc\.(?=\s*(?:\d|,|$))/gi,'inc').replace(/\bdec\.(?=\s*(?:\d|,|$))/gi,'dec')}
-const ROWDEF=/(?:rows?|rnds?|rounds?)\s*\d+(?:\s*(?:[,&]|and)\s*\d+)*\s*(?:\([^)]*\))?\s*:|next\s+(?:row|rnd|round)\s*(?:\([^)]*\))?\s*:/i;
+  .replace(/\bcast off\b/gi,'bind off').replace(/\bst\.(?=\s*(?:on|remains?))/gi,'st').replace(/\bsts?\.(?=\s*(?:[a-z(,;]|$))/g,'sts').replace(/\binc\.(?=\s*(?:\d|,|$))/gi,'inc').replace(/\bdec\.(?=\s*(?:\d|,|$))/gi,'dec')}
+const ROWDEF=/(?:[A-Z][a-z]+\s+){0,2}(?:rows?|rnds?|rounds?)\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:[,&]|and)\s*\d+)*\s*(?:\([^)]*\))?\s*:|next\s+(?:row|rnd|round)\s*(?:\([^)]*\))?\s*:/i;
 function splitRows(text){text=normalizeNotation(text);return text.replace(new RegExp('(?:(?<=[.;:!?)])\\s+|\\s{2,}|\\s+(?=next\\s+(?:row|rnd|round)\\b))(?='+ROWDEF.source+')','gi'),'\n').replace(/([.;:!?])\s+(?=(?:rows?|rnds?|rounds?)\s*\d+\s*(?:\(|:))/gi,'$1\n')}
 const normName=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function stitchPatterns(p){if(p._sp&&p._spKey===p.pattern.length+'|'+p.steps.length)return p._sp;const out={};const pat=normalizeNotation(p.pattern||'');
@@ -579,7 +582,7 @@ function expandRefs(p,line){const out=[];let last=0;let any=false;for(const m of
 function tidyNote(t){t=t.replace(/^[;,.\s]+/,'').replace(/\s+$/,'');const m=t.match(/^(\d+)\s*sts\.?\s*(.*)$/i);if(m)t='You should have '+m[1]+' sts.'+(m[2]?' '+m[2]:'');t=t.replace(/^(.)/,c=>c.toUpperCase());return t.replace(/,$/,'')}
 function stepRows(s){const p=P();const lines=splitRows(s.text).split(/\n/).map(l=>l.trim()).filter(Boolean);const items=[];
   lines.forEach(l=>{const ex=expandRefs(p,l);if(ex){ex.forEach(it=>{if(it.kind==='row')items.push({kind:'row',text:it.text,from:it.from});else if(ROWDEF.test(it.text))items.push({kind:'row',text:it.text});else{const n=tidyNote(it.text);if(n)items.push({kind:'note',text:n})}});return}
-    if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l))items.push({kind:'row',text:l});else items.push({kind:'note',text:l})});
+    if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l)||ROWDEF.test(l.slice(0,60)))items.push({kind:'row',text:l});else items.push({kind:'note',text:l})});
   const rows=items.filter(x=>x.kind==='row');return rows.length>=2?{rows,items,notes:[]}:null}
 function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
   return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
