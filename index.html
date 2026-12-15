@@ -241,7 +241,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-15.0902';
+const BUILD='2026-12-15.0907';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -540,13 +540,21 @@ function patternWithPosition(p){const cur=p.steps.find(s=>!s.done);const ch=p.ch
 
 /* written-row steps: lines that start with Row / Rows / Next row / Round become a trackable list */
 /* ---- named stitch patterns (Hurdle Pattern, Slip Stitch Ribbon ...) and references to them ---- */
+/* vintage and UK notation -> the forms the parser knows: "1st row" -> "Row 1", "k.2 tog." -> k2tog, "m.1" -> yo, "sl.1, k.1, p.s.s.o." -> skp, "cast off" -> bind off */
+function normalizeNotation(t){return t
+  .replace(/\b(\d+)(?:st|nd|rd|th)\s+rows?\b/gi,'Row $1')
+  .replace(/\bsl\.?\s*1,?\s*k\.?\s*1,?\s*p\.?s\.?s\.?o\.?/gi,'skp')
+  .replace(/\b([kp])\.?\s*(\d+)\s*tog\.?/gi,'$1$2tog')
+  .replace(/\bm\.?\s*1\b\.?/gi,'yo')
+  .replace(/\b([kp])\.\s*(\d+)/gi,'$1$2')
+  .replace(/\bcast off\b/gi,'bind off').replace(/\bsts?\./gi,'sts').replace(/\binc\.(?=\s*(?:\d|,|$))/gi,'inc').replace(/\bdec\.(?=\s*(?:\d|,|$))/gi,'dec')}
 const ROWDEF=/(?:rows?|rnds?|rounds?)\s*\d+(?:\s*(?:[,&]|and)\s*\d+)*\s*(?:\([^)]*\))?\s*:|next\s+(?:row|rnd|round)\s*(?:\([^)]*\))?\s*:/i;
-function splitRows(text){return text.replace(new RegExp('(?:(?<=[.;:!?)])\\s+|\\s{2,}|\\s+(?=next\\s+(?:row|rnd|round)\\b))(?='+ROWDEF.source+')','gi'),'\n').replace(/([.;:!?])\s+(?=(?:rows?|rnds?|rounds?)\s*\d+\s*(?:\(|:))/gi,'$1\n')}
+function splitRows(text){text=normalizeNotation(text);return text.replace(new RegExp('(?:(?<=[.;:!?)])\\s+|\\s{2,}|\\s+(?=next\\s+(?:row|rnd|round)\\b))(?='+ROWDEF.source+')','gi'),'\n').replace(/([.;:!?])\s+(?=(?:rows?|rnds?|rounds?)\s*\d+\s*(?:\(|:))/gi,'$1\n')}
 const normName=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
-function stitchPatterns(p){if(p._sp&&p._spKey===p.pattern.length+'|'+p.steps.length)return p._sp;const out={};
+function stitchPatterns(p){if(p._sp&&p._spKey===p.pattern.length+'|'+p.steps.length)return p._sp;const out={};const pat=normalizeNotation(p.pattern||'');
   const addBlock=(title,body)=>{const lines=splitRows(body).split(/\n/).map(l=>l.trim()).filter(l=>ROWDEF.test(l.replace(/^(.*?)(?=rows?|rnds?|rounds?|next)/i,'')));if(lines.length>=2&&title)out[normName(title)]={name:title,rows:lines}};
-  p.pattern.split(/\n\s*\n/).forEach(b=>{const t=b.trim();const m=t.match(ROWDEF);if(!m||m.index===0)return;const title=t.slice(0,m.index).trim().replace(/[:.]$/,'');if(title.length>3&&title.length<60&&!/\b(next|work|then)\b/i.test(title))addBlock(title,t.slice(m.index))});
-  p.steps.forEach(st=>{const t=st.text;const m=t.match(ROWDEF);if(m&&m.index<=2)addBlock(st.title,t)});
+  pat.split(/\n\s*\n/).forEach(b=>{const t=b.trim();const m=t.match(ROWDEF);if(!m||m.index===0)return;const title=t.slice(0,m.index).trim().replace(/[:.]$/,'');if(title.length>3&&title.length<60&&!/\b(next|work|then)\b/i.test(title))addBlock(title,t.slice(m.index))});
+  p.steps.forEach(st=>{const t=normalizeNotation(st.text);const m=t.match(ROWDEF);if(m&&m.index<=2)addBlock(st.title,t)});
   p._sp=out;p._spKey=p.pattern.length+'|'+p.steps.length;return out}
 function editDist(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let prev=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
 function findPattern(p,name){const sp=stitchPatterns(p);const k=normName(name);if(sp[k])return sp[k];let best=null,bd=9;for(const x of Object.keys(sp)){const d=editDist(k,x);if(d<bd){bd=d;best=x}}return bd<=2?sp[best]:null}
@@ -971,7 +979,7 @@ function chartSettings(){const c=C();
   <button class="btn" data-act="add-marker">Add marker</button><div style="height:16px"></div>
   <div class="row spread"><span class="row"><button class="btn" data-act="reset-chart">Reset progress</button><button class="btn bad" data-act="delete-chart">Delete</button></span><button class="btn pri" data-act="save-chart">Save</button></div>`)}
 /* ---------- written rows -> cells ---------- */
-const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k(\d+)?$|^knit\s*(\d+)?$/,''],[/^p(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
+const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k(\d+)?$|^knit\s*(\d+)?$/,''],[/^p(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^skp$|^skpo$/,'ssk'],[/^k\s*plain$/,''],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
   [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$|^m1pl$/,'m1lp'],[/^m1rp$|^m1pr$/,'m1rp'],[/^co\s*1$|^cast on 1$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
   [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
 function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
@@ -1007,7 +1015,7 @@ function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||(las
     else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
   return out}
 /* text -> rows (chart coordinates, row 1 first). Row text is in knitting order; RS rows are reversed into chart order (right to left). */
-function writtenToChart(text,cols,key,realWidths){const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
+function writtenToChart(text,cols,key,realWidths){text=normalizeNotation(text);const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
   for(const line of lines){const m=line.match(/^(?:rows?|rounds?|rnds?|r)\s*([\d,\s&and\-–]+?)\s*(?:\(([^)]*)\))?\s*(?:and\s+all\s+(ws|rs|even|odd)\s+rows?)?\s*[:.]\s*(.+)$/i)||line.match(/^(all)\s+(?:(ws|rs|even|odd)\s+)?rows?\s*[:.]\s*(.+)$/i);
     if(!m){errors.push('Skipped: '+line);continue}
     let nums=[],cls=null,body;
