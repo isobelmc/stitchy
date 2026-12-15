@@ -43,7 +43,7 @@ def read(pg, x_range=None, y_range=None):
             if grid[r][c] is None: grid[r][c]=1
         else: grid[r][c]=k
     for (r,c),n in xc.items():
-        if n>=2 and grid[r][c] in (None,1): grid[r][c]=2
+        if n>=2: grid[r][c]=2        # an X always wins: the PDF carries hidden oval/ring objects over X cells that never print
     thick_x=[v[0] for v in vl if v[1]>=0.6]; thick_y=[h[0] for h in hl if h[1]>=0.6]
     return grid, X, Y, merge(thick_x) if thick_x else [], merge(thick_y) if thick_y else [], p
 def show(grid, rows=None, cols=None):

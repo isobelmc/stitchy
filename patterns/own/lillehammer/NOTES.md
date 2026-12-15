@@ -9,3 +9,6 @@
 **Time**: about 45 minutes.
 
 | Lillehammer '94 | House of Yarn, vector symbol charts, 5 colours, Norwegian size lines | 6 diagrams in 2 drawings, size lines, 30-st and 8-st repeats | pass | 16 (vector paths, rotation, box edges), 19 (bracket rows from thick lines; 113 vs 115 rows), 22 (sleeve width changes), 9 (standalone headings) |
+
+
+**Fix 2026-12-15 (user spotted red/green cells in Diagram II):** the PDF carries oval and ring objects inside Diagram II that never print (some off the page, some stacked on X or white cells). Reader now lets an X win over any other glyph, and the builder forces Diagram II to Colours 1 and 2, which is what the printed page shows. Lesson for the pipeline: always validate the extracted chart against the rendered page, not the vector objects (check 30).
