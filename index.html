@@ -241,7 +241,8 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <div id="app"></div>
 <script>
 'use strict';
-const BUILD='2026-12-15.0907';
+const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
+const BUILD='2026-12-15.0908';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -472,7 +473,7 @@ function projectsView(){
   `<table class="tbl">
 <thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Position</th><th>Steps</th><th>Charts</th><th></th></tr></thead><tbody>${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const next=p.steps.find(s=>!s.done);const c=p.charts.find(x=>x.prog.row>1||x.prog.st>0);
     return `<tr data-act="open-project" data-id="${p.id}"><td><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="width:10px;height:10px;border-radius:2px;background:${p.color};flex:none"></span><b>${esc(p.name)}</b></span></td><td><span class="tag ${p.status}">${p.status}</span></td><td class="m">${p.sizes?esc(sizeName(p)):'—'}</td><td class="m">${c?esc(c.name.split(' (')[0])+' r'+Math.min(c.prog.row,c.rows):(next?esc(next.title):'—')}</td><td class="m">${String(d).padStart(2,'0')}/${String(t).padStart(2,'0')}</td><td class="m">${p.charts.length}</td><td><div class="bar" style="width:80px;margin:0"><i style="width:${pct(p)}%"></i></div></td></tr>`}).join('')}</tbody></table>
-  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="new-project">${I.plus}New project</button><button class="btn" data-act="app-settings">Import file</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="new-project">${I.plus}New project</button><button class="btn" data-act="new-project">Import a pattern</button></div>
   ${backupDue()?`<div class="card" style="margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--warn)"><div style="flex:1;min-width:200px"><b>Back up your projects</b><div class="mu">${db.settings.lastBackup?'Last backup '+new Date(db.settings.lastBackup).toLocaleDateString():'Never backed up'}. Everything lives on this device only; the file goes to Files, then AirDrop it to the Mac.</div></div><button class="btn pri" data-act="export-all">Export backup</button><button class="btn ghost" data-act="backup-later">Later</button></div>`:''}`]}
 
 function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
@@ -647,7 +648,7 @@ function rowSeq(c,row){const g=rowGroups(c,row);const rtl=dirRTL(c,row);const se
 function keyFor(c,sym){return (c.key||[]).find(k=>k.sym===sym)}
 function parseKey(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s*=\s*([A-Za-z0-9]+)\s*(?:[|:]\s*(.*))?$/);if(!m)return null;const sym=m[2].toLowerCase();if(!(sym in SYMBOLS)||sym==='cx')return null;return {term:m[1].trim(),sym,desc:(m[3]||'').trim()}}).filter(Boolean)}
 function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c,row)))return K.term;const S=SYMBOLS[sym]||SYMBOLS[''];if(!c.inRound&&!dirRTL(c,row)&&c.wsFlip!==false&&S.ws!==undefined)return SYMBOLS[S.ws].short||'k';return S.short||'k'}
-function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1;return clamp(Math.round((r*c.rows*c.cols+(c.prog.row-1)*c.cols+c.prog.st)/(R*c.rows*c.cols)*100),0,100)}
+function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1,f=(c.repeatFrom||1)-1;const per=c.rows-f;const total=c.rows+(R-1)*per;const done=(r?c.rows+(r-1)*per+Math.max(0,c.prog.row-1-f):c.prog.row-1);return clamp(Math.round((done*c.cols+c.prog.st)/(total*c.cols)*100),0,100)}
 function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> of ${c.repeats}`:''}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
   return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
@@ -776,7 +777,7 @@ function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll'
   if(db.settings.focus&&!ui.edit){const ahead=CH.vw<520?7:10,behind=CH.vw<520?3:5;left=rtl?(cx-ahead*L.cs-L.labW-PAD):(cx-behind*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function logRow(n=1){const p=P();if(!p)return;p.log=p.log||[];const t=Date.now();for(let i=0;i<n;i++)p.log.push(t);if(p.log.length>3000)p.log=p.log.slice(-3000)}
-function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
+function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
 
 /* ---------- edit painting ---------- */
 let painting=false,undoStack=[];
@@ -807,8 +808,7 @@ const act={
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
-    <div class="row" style="margin:10px 0"><span class="hint">Patterns on this site:</span>${['ski-sweater.enc','dagmar.enc','anthe.enc'].map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','')}</button>`).join('')}</div>
-    <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Import<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
+    <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Restore a backup<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
     <p class="hint">Build ${BUILD}. The app updates itself when a newer build is published.</p>
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} of about 5 MB.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
@@ -825,7 +825,9 @@ const act={
   'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb());db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
   'backup-later'(){db.settings.sessions=0;db.settings.lastBackup=db.settings.lastBackup||Date.now()-5*864e5;save();render()},
   'copy-all'(){navigator.clipboard.writeText(dehydrateDb()).then(()=>toast('Copied'),()=>toast('Clipboard blocked'))},
-  'new-project'(){openSheet(`<h2>New project</h2><div class="f"><label>Name</label><input id="pn" placeholder="Ski sweater"></div><div class="f"><label>Sizes in the pattern (optional)</label><input id="ps" placeholder="XS, S, M, L"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-project">Create</button></div>`)},
+  'new-project'(){openSheet(`<h2>New project</h2>
+    <div class="eyebrow" style="margin-bottom:8px">Patterns already converted for you</div><div class="row" style="margin-bottom:16px">${HOSTED.map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','').replace(/-/g,' ')}</button>`).join('')}<label class="btn">From a file<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label></div>
+    <div class="eyebrow" style="margin-bottom:8px">Or start blank</div><div class="f"><label>Name</label><input id="pn" placeholder="Ski sweater"></div><div class="f"><label>Sizes in the pattern (optional)</label><input id="ps" placeholder="XS, S, M, L"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-project">Create blank project</button></div>`);$('#importFile').addEventListener('change',importFile)},
   'create-project'(){const p=newProject(v('pn').trim());p.sizes=v('ps').trim();db.projects.unshift(p);save();closeSheet();go({view:'pat',pid:p.id,patEdit:true})},
   'open-project'(el){go({view:'over',pid:el.dataset.id,stepId:null})},
   pcolor(el){P().color=el.dataset.c;save();render()},
@@ -906,7 +908,7 @@ const act={
   'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
   'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
   'chart-settings'(){chartSettings()},
-  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.repeats=Math.max(1,+v('creps')||1);c.repeat=clamp(+v('crepn')||1,1,c.repeats);c.key=parseKey(v('ckey'));
+  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.repeats=Math.max(1,+v('creps')||1);c.repeat=clamp(+v('crepn')||1,1,c.repeats);c.repeatFrom=clamp(+v('crfrom')||1,1,c.rows);c.key=parseKey(v('ckey'));
     const oldNames=c.palette.map(p=>p.name);const newPal=$$('#yarns .pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.palette=newPal;newPal.forEach((pl,i)=>{const y=yarnOf(P(),oldNames[i]);if(y){y.role=pl.name;y.hex=pl.hex}});if(v('yall')){P().charts.forEach(o=>{if(o===c)return;o.palette=o.palette.map(p=>{const i=oldNames.indexOf(p.name);return i>=0&&newPal[i]?{...p,...newPal[i]}:p})})}c.showPct=v('cpct');
     c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
@@ -969,6 +971,7 @@ function chartSettings(){const c=C();
   <label class="switch"><span>Show 25 / 50 / 75% lines</span><input type="checkbox" id="cpct" ${c.showPct?'checked':''}></label>
   <div class="two"><div class="f"><label>Stitch repeat (0 = off) · offset from right</label><div class="row" style="flex-wrap:nowrap"><input id="crep" type="number" value="${c.repeatEvery}"><input id="croff" type="number" value="${c.repeatOffset||0}"></div></div><div class="f"><label>Row repeat (0 = off)</label><input id="crrep" type="number" value="${c.rowRepeat||0}"></div></div>
   <div class="two"><div class="f"><label>Work this chart how many times</label><input id="creps" type="number" value="${c.repeats||1}"></div><div class="f"><label>Currently on repeat</label><input id="crepn" type="number" value="${c.repeat||1}"></div></div>
+  <div class="f"><label>Repeats start again from row (1 = whole chart; e.g. 12 when the pattern says "rep rows 12 to 21")</label><input id="crfrom" type="number" value="${c.repeatFrom||1}"></div>
   <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
   <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
   <div class="eyebrow" style="margin:6px 0 8px">Yarns</div><p class="hint">Rename each yarn to the one you are actually using and pick its real color, so the chart and the yarn strip match your project.</p>
