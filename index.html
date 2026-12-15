@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0918';
+const BUILD='2026-12-15.0930';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -333,6 +333,12 @@ const EXTRA_HEX=['#8EE0BF','#FFE08A','#9BD3FF','#FFB899','#B9A7FF','#3A2E39','#4
 function packChart(c){return c.cells.map(r=>r.map(x=>B36[x[0]]+SYM_CODE[x[1]||'']+(x[1]==='dup'?B36[x[2]||0]:'')).join(''))}
 function unpackRow(s,cols){const out=[];let i=0;while(i<s.length&&out.length<cols){const col=B36.indexOf(s[i]);const sym=CODE_SYM[s[i+1]]||'';i+=2;if(sym==='dup'){out.push([col,sym,B36.indexOf(s[i])]);i++}else out.push([col,sym])}while(out.length<cols)out.push([0,'ns']);return out}
 function hydrate(ch){if(ch.packed&&!ch.cells){ch.cells=ch.packed.map(r=>unpackRow(r,ch.cols));delete ch.packed}return ch}
+const SIZE_FIELDS=['cols','rows','repeats','repeat','repeatFrom','repeatEvery','repeatOffset','rowRepeat','markers','note','inRound','rsFirst','topDown','wsFlip'];
+function applySize(p){const idx=p.sizeIdx||0;(p.charts||[]).forEach(c=>{const bs=c.bySize;if(!bs)return;const v=bs[idx]||bs[String(idx)];if(!v||c.sizeApplied===idx)return;
+  SIZE_FIELDS.forEach(k=>{if(v[k]!==undefined)c[k]=JSON.parse(JSON.stringify(v[k]))});
+  if(v.packed){c.cells=v.packed.map(r=>unpackRow(r,c.cols))}
+  c.rows=c.cells.length;c.cols=c.cells[0]?c.cells[0].length:c.cols;c.sizeApplied=idx;
+  if(c.prog){c.prog.row=clamp(c.prog.row,1,c.rows+1);c.prog.st=clamp(c.prog.st,0,c.cols)}})}
 function dehydrateDb(){return JSON.stringify(db,(k,val)=>{if(k==='charts'&&Array.isArray(val))return val.map(c=>{const {cells,...rest}=c;return {...rest,packed:packChart(c)}});return val})}
 
 /* ---------- data ---------- */
@@ -356,7 +362,7 @@ function autoFill(p){const txt=(p.intro||'')+'\n'+(p.pattern||'')+'\n'+(p.yarn||
   if(!p.weight){const m=txt.match(/\b(lace|light fingering|fingering|sock|sport|dk|double knitting|worsted|aran|bulky|chunky|super bulky)\b/i);if(m)p.weight=m[1].replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Dk$/,'DK')}
   if(!p.needles){const ms=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*mm(?:\s*\[?\s*(US\s*#?\d+(?:\.5)?)\s*\]?)?/gi)].map(m=>m[1].replace(',','.')+' mm'+(m[2]?' ['+m[2].replace(/\s+/g,' ')+']':''));const u=[...new Set(ms)];if(u.length)p.needles=u.slice(0,3).join(', ')}
   if(!p.gauge){const m=txt.match(/(\d+)\s*sts?\s*(?:x|×|and)\s*(\d+)\s*(?:rows|rnds|rounds)[^.\n]{0,40}/i);if(m)p.gauge=m[0].trim()}}
-function migrate(p){p.charts.forEach(hydrate);if(p.intro===undefined)p.intro='';syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
+function migrate(p){p.charts.forEach(hydrate);applySize(p);if(p.intro===undefined)p.intro='';syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
 function save(){try{localStorage.setItem(KEY,dehydrateDb())}catch(e){toast('Storage full, could not save')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
@@ -972,6 +978,7 @@ function chartSettings(){const c=C();
   <label class="switch"><span>Show 25 / 50 / 75% lines</span><input type="checkbox" id="cpct" ${c.showPct?'checked':''}></label>
   <div class="two"><div class="f"><label>Stitch repeat (0 = off) · offset from right</label><div class="row" style="flex-wrap:nowrap"><input id="crep" type="number" value="${c.repeatEvery}"><input id="croff" type="number" value="${c.repeatOffset||0}"></div></div><div class="f"><label>Row repeat (0 = off)</label><input id="crrep" type="number" value="${c.rowRepeat||0}"></div></div>
   <div class="two"><div class="f"><label>Work this chart how many times</label><input id="creps" type="number" value="${c.repeats||1}"></div><div class="f"><label>Currently on repeat</label><input id="crepn" type="number" value="${c.repeat||1}"></div></div>
+  ${c.bySize?`<div class="hint" style="margin-bottom:10px">This chart has a version for each size (${Object.keys(c.bySize).length} sizes). It follows the size set on the Project page; the repeat counts and rows below are the ones for ${esc(sizeName(P())||'the current size')}.</div>`:''}
   <div class="f"><label>Repeats start again from row (1 = whole chart; e.g. 12 when the pattern says "rep rows 12 to 21")</label><input id="crfrom" type="number" value="${c.repeatFrom||1}"></div>
   <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
   <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
@@ -1071,7 +1078,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset.act==='zoo
   if(el.dataset.note){const s=P().steps.find(x=>x.id===el.dataset.note);if(s){s.note=el.value;save()}return}
   if(el.dataset.sid){const s=P().steps.find(x=>x.id===el.dataset.sid);if(s){if(el.classList.contains('stitle'))s.title=el.value;else s.text=el.value;save()}return}
   if(el.dataset.field&&ui.view==='over'){const p=P();const k=el.dataset.field;if(k==='sizeName'){if(!p.sizes){p.sizes=el.value;p.sizeIdx=0}}else p[k]=el.value;save();return}
-  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;save();
+  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;if(k==='sizeIdx')applySize(p);save();
     if(k==='sizes'||k==='sizeIdx'||k==='showAllSizes'){const sel=$('select[data-field=sizeIdx]');const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
       if(k==='sizes'){sel.innerHTML=sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}
       $('.card.ptext').innerHTML=renderPattern(PREVIEW,p)}
