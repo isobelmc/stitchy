@@ -109,7 +109,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .bar i{display:block;height:100%;background:var(--acc)}
 .mu{color:var(--mu);font-size:13px}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:14px}
-.patsplit{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media (min-width:900px){.patsplit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.patleft iframe{width:100%;height:calc(100dvh - 160px);border:1px solid var(--line);border-radius:4px;background:#fff}.sedit{padding:10px;margin-bottom:8px}.sedit.done{opacity:.6}.sedit .stitle{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;font-weight:700;font-size:15px;padding:4px 2px}.sedit .stext{width:100%;border:1px solid var(--line);border-radius:4px;background:var(--sf2);padding:8px;font-size:13px;min-height:70px;resize:vertical;margin-top:6px;-webkit-user-select:text}
+.patsplit{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media (min-width:900px){.patsplit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.patleft iframe{width:100%;height:calc(100dvh - 160px);border:1px solid var(--line);border-radius:4px;background:#fff}.pdfpages{height:calc(100dvh - 160px);overflow:auto;border:1px solid var(--line);border-radius:4px;background:#e9e9ec;padding:8px;-webkit-overflow-scrolling:touch}.pdfpages canvas{display:block;width:100%;height:auto;background:#fff;margin:0 auto 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.pdfpages .pg{font:11px var(--mono);color:var(--mu);text-align:right;margin:-4px 2px 10px}.sedit{padding:10px;margin-bottom:8px}.sedit.done{opacity:.6}.sedit .stitle{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;font-weight:700;font-size:15px;padding:4px 2px}.sedit .stext{width:100%;border:1px solid var(--line);border-radius:4px;background:var(--sf2);padding:8px;font-size:13px;min-height:70px;resize:vertical;margin-top:6px;-webkit-user-select:text}
 .details .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.details label{display:flex;flex-direction:column;gap:4px}.details input,.details select{border:1px solid var(--line2);background:var(--sf2);border-radius:var(--r);padding:7px 9px;font-size:14px;width:100%;appearance:none;-webkit-appearance:none}.details input[readonly]{background:transparent;border-color:transparent;padding-left:0}
 .ychip{display:flex;gap:8px;align-items:flex-start;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:6px;background:var(--sf2)}.ychip i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none;margin-top:2px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ink)}.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl tr[data-act]{cursor:pointer}.tbl td.m{font-family:var(--mono);font-size:12px}
@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc'];
-const BUILD='2026-12-15.0944';
+const BUILD='2026-12-15.0949';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -460,6 +460,7 @@ function render(){
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
   app.innerHTML=navHtml()+`<section class="main"><header class="top">${title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
   if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
+  if($('#pdfPages'))pdfMount($('#pdfPages'));
   $$('canvas.thumb').forEach(drawThumb);
 }
 function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
@@ -535,7 +536,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}`]}
 function patView(){const p=P();const hasPdf=!!PDFS[p.id];
   return [`<h1>${esc(p.name)}<small>Pattern</small></h1><label class="btn">${hasPdf?'Replace PDF':'Attach PDF'}<input type="file" accept="application/pdf,.pdf" id="pdfFile" style="display:none"></label>${hasPdf?`<button class="btn" data-act="open-pdf">Open PDF</button>`:''}<button class="btn ${ui.patEdit?'on':''}" data-act="pat-edit">${I.edit}${ui.patEdit?'Done':'Edit text'}</button><button class="btn" data-act="pat-split">Split into steps</button>`,
-  `<div class="patsplit"><div class="patleft">${hasPdf?`<iframe id="pdfFrame" src="${PDFS[p.id]}#view=FitH" title="pattern PDF"></iframe>`:
+  `<div class="patsplit"><div class="patleft">${hasPdf?`<div class="pdfpages" id="pdfPages" data-pid="${p.id}"><div class="mu" style="padding:14px">Loading pages…</div></div>`:
     (ui.patEdit?`<div class="f"><label>Intro (cover, sizes, materials, techniques; not steps)</label><textarea id="introtxt" style="min-height:120px;font-size:13px">${esc(p.intro||'')}</textarea></div><div class="f"><label>Raw pattern text</label><textarea id="pattxt" style="min-height:50dvh;font-size:14px" placeholder="Paste the whole pattern here. Blank lines separate steps; a short first line becomes the step title.">${esc(p.pattern)}</textarea></div>`:
     (p.pattern?`${p.intro?`<details class="card" style="margin-bottom:12px"><summary class="eyebrow" style="cursor:pointer">Intro, sizes, materials and techniques</summary><div class="ptext" style="font-size:14px;margin-top:8px">${renderPattern(p.intro,p)}</div></details>`:''}<div class="card"><div class="ptext" style="font-size:15px">${patternWithPosition(p)}</div>${LEGEND_TXT}</div>`:`<div class="empty">No pattern text yet. Attach the PDF, or tap Edit text and paste it in.</div>`))}</div>
   <div class="patright"><div class="row spread" style="margin-bottom:8px"><span class="eyebrow">Steps, as translated · edit freely</span><button class="btn" data-act="new-step">${I.plus}Add step</button></div>
@@ -1072,7 +1073,16 @@ function applyTheme(){}
 /* ---------- PDF storage (IndexedDB) ---------- */
 const PDFS={};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('stitchy',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function pdfPut(pid,blob){const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(blob,pid);t.oncomplete=res;t.onerror=()=>rej(t.error)});PDFS[pid]=URL.createObjectURL(blob)}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfLib=null;const PDFDOCS={};
+function loadPdfjs(){if(pdfLib)return Promise.resolve(pdfLib);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(pdfLib)};sc.onerror=()=>rej(new Error('pdf.js failed to load'));document.head.appendChild(sc)})}
+async function pdfMount(box){const pid=box.dataset.pid;const url=PDFS[pid];if(!url)return;
+  try{const lib=await loadPdfjs();const doc=PDFDOCS[pid]||(PDFDOCS[pid]=await lib.getDocument(url).promise);if(!box.isConnected)return;box.innerHTML='';
+    const w=box.clientWidth-16;const dpr=Math.min(window.devicePixelRatio||1,2);
+    for(let n=1;n<=doc.numPages;n++){if(!box.isConnected||box.dataset.pid!==pid)return;const page=await doc.getPage(n);const v0=page.getViewport({scale:1});const scale=w/v0.width;const vp=page.getViewport({scale:scale*dpr});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.width=w+'px';box.appendChild(cv);const lab=document.createElement('div');lab.className='pg';lab.textContent=`page ${n} of ${doc.numPages}`;box.appendChild(lab);
+      await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
+  catch(e){box.innerHTML=`<div class="mu" style="padding:14px">Could not draw the PDF here (${esc(e.message||e)}). Use Open PDF instead.</div>`}}
+async function pdfPut(pid,blob){delete PDFDOCS[pid];const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(blob,pid);t.oncomplete=res;t.onerror=()=>rej(t.error)});PDFS[pid]=URL.createObjectURL(blob)}
 async function pdfLoadAll(){try{const d=await idb();const t=d.transaction('pdf');const st=t.objectStore('pdf');const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result)});for(const k of keys){const b=await new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result)});if(b)PDFS[k]=URL.createObjectURL(b)}if(ui.view==='pat')render()}catch(e){}}
 document.addEventListener('change',e=>{if(e.target.id==='pdfFile'){const f=e.target.files[0];if(!f)return;pdfPut(P().id,f).then(()=>{toast('PDF attached');render()}).catch(()=>toast('Could not store the PDF'))}});
 /* ---------- events ---------- */
