@@ -15,6 +15,8 @@ def read(pg, x_range=None, y_range=None):
     hl=[]; vl=[]; glyphs=[]
     for x in p.get_drawings():
         r=x['rect']; w=x.get('width') or 0; items=''.join(i[0] for i in x['items']); typ=x['type']
+        if typ=='s' and items=='re' and 20<r.width<200 and 20<r.height<200:          # a stroked box: its four edges are grid lines too
+            hl.append((r.y0, w, r.x0, r.x1)); hl.append((r.y1, w, r.x0, r.x1)); vl.append((r.x0, w, r.y0, r.y1)); vl.append((r.x1, w, r.y0, r.y1)); continue
         if typ=='s' and items=='l' and (r.width>40 or r.height>40):
             if r.height<1: hl.append(((r.y0+r.y1)/2, w, r.x0, r.x1))
             elif r.width<1: vl.append(((r.x0+r.x1)/2, w, r.y0, r.y1))
