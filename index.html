@@ -242,7 +242,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-16.1320';
+const BUILD='2026-12-16.1459';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -693,17 +693,27 @@ function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur
   return h}
 function knitFoot(c){return `<div class="knitfoot"><div class="rowcolors" id="rowcolors">${rowColorsHtml(c)}</div><div class="readout" id="readout"></div>
   <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button>${ui.view==='work'&&ui.zen?`<button class="btn ok" data-act="step-done">${I.check}Step</button>`:''}</div>
-  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><input type="range" min="4" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump</span></div></div>`}
+  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump · pinch to zoom</span></div></div>`}
 function backSpotHtml(c){const b=c.lastProg;if(!b||(b.row===c.prog.row&&b.st===c.prog.st))return '';return `<button class="btn" style="padding:5px 10px;font-size:12px" data-act="back-spot">Back to row ${b.row}, st ${b.st}</button>`}
 function editFoot(c){return `<div class="editfoot">
   <div class="swatches">${c.palette.map((p,i)=>`<button class="sw ${ui.brush.color===i?'on':''}" style="background:${p.hex};color:${lum(p.hex)>.5?'#111':'#fff'}" data-act="brush-color" data-i="${i}">${esc(p.name)}</button>`).join('')}<button class="sw" style="background:var(--sf3);color:var(--ink)" data-act="edit-palette">Edit</button></div>
   <div class="syms">${SYM_GROUPS.map(([gname,keys])=>`<span class="hint" style="align-self:center;flex:none;margin:0 2px 0 6px">${gname}</span>`+keys.map(k=>{const s=SYMBOLS[k];return `<button class="${ui.brush.sym===k?'on':''}" data-act="brush-sym" data-s="${k}">${s.span?s.short:(s.glyph||(k==='ns'?'░':k==='cut'?'▮':'k'))+' '+s.label.split(' (')[0]}</button>`}).join('')).join('')}</div>
   <div class="tools"><button class="${ui.tool==='paint'?'on':''}" data-act="tool" data-t="paint">Paint</button><button class="${ui.tool==='row'?'on':''}" data-act="tool" data-t="row">Fill row</button><button class="${ui.tool==='col'?'on':''}" data-act="tool" data-t="col">Fill column</button><button class="${ui.tool==='pan'?'on':''}" data-act="tool" data-t="pan">Scroll</button>
   <button data-act="undo-edit">Undo</button><button data-act="resize" data-k="rows" data-d="1">+ row</button><button data-act="resize" data-k="rows" data-d="-1">− row</button><button data-act="resize" data-k="cols" data-d="1">+ st</button><button data-act="resize" data-k="cols" data-d="-1">− st</button></div>
-  <div class="zoom"><input type="range" min="4" max="64" value="${ui.cs}" data-act="zoom"><span class="hint">× uses the selected swatch as its duplicate-stitch color</span></div></div>`}
+  <div class="zoom"><span class="hint">pinch to zoom · × uses the selected swatch as its duplicate-stitch color</span></div></div>`}
 
 const CH={lay:null,raf:0};const PAD=8,DH=24;
 function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWidth;const n=w<520?12:16;return clamp(Math.floor((w-2*PAD-2*34)/n),16,52)}
+/* cell size that fits the chart width (Fit) or the whole chart (pinch zoom never goes below it) */
+function fitCs(widthOnly){const c=C(),sc=$('#scroll');if(!c||!sc)return ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;
+  const nDiv=(c.showPct?[25,50,75].filter(p=>{const r=Math.round(c.rows*p/100);return r>0&&r<c.rows}).length:0)+c.markers.filter(m=>m.row>1&&m.row<=c.rows).length;
+  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const w=(sc.clientWidth-2*PAD-2*labW)/c.cols;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
+  return clamp(Math.floor(cs*10)/10,1,64)}
+/* zoom to cell size cs, keeping chart point (ax cells across, fy fraction down) under viewport point (mx,my) */
+function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=clamp(cs,Math.min(fitCs(),ui.cs),64);
+  if(db.settings.focus&&!ui.edit){db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on')}
+  ui.cs=cs;layout();const L=CH.lay;sc.scrollLeft=L.x0+ax*L.cs-mx;sc.scrollTop=fy*L.H-my;requestDraw()}
+function anchorAt(mx,my){const sc=$('#scroll'),L=CH.lay;return {ax:(sc.scrollLeft+mx-L.x0)/L.cs,fy:(sc.scrollTop+my)/L.H}}
 function chartColorsUsed(c){const u=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1]!=='ns'&&x[1]!=='cut')u.add(x[0])}));return u.size}
 function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);
   const between={};
@@ -739,9 +749,9 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
   const showRuns=db.settings.runs&&cs>=14;
   for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cells=c.cells[r-1];const rowDone=r<row,cur=r===row;const rrtl=dirRTL(c,r);
     for(let x=c0;x<Math.min(c.cols,c1+8);x++){const cell=cells[x];const px=L.x0+x*cs;const sym=cell[1];
-      if(sym==='ns'){g.fillStyle=dark?'#161920':'#E6E8EE';g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);g.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.beginPath();g.moveTo(px,y+cs);g.lineTo(px+cs,y);g.stroke();continue}
+      if(sym==='ns'){g.fillStyle=dark?'#161920':'#E6E8EE';g.fillRect(px,y,cs,cs);if(cs<5)continue;g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);g.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.beginPath();g.moveTo(px,y+cs);g.lineTo(px+cs,y);g.stroke();continue}
       const col=sym==='cut'?'#E06666':(c.palette[cell[0]]||{hex:'#ccc'}).hex;
-      g.fillStyle=col;g.fillRect(px,y,cs,cs);g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);
+      g.fillStyle=col;g.fillRect(px,y,cs,cs);if(cs>=5){g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1)}
       const KI=sym&&sym!=='cut'&&sym!=='cx'?keyFor(c,sym):null;const kim=KI&&KI.img?glyphImg(KI.img):null;
       if(kim){const S=SYMBOLS[sym];const sp=S.span||1;drawGlyph(g,kim,px-(sp-1)*cs,y,sp*cs,cs)}
       else if(sym&&sym!=='cut'){const S=SYMBOLS[sym];
@@ -756,7 +766,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     for(let x=c0;x<c1;x++){const px=L.x0+x*cs;
       let done=false,now=false;if(rowDone)done=true;else if(cur){done=rrtl?(x>=c.cols-st):(x<st);now=rrtl?(x===c.cols-st-1):(x===st)}
       if(done){g.fillStyle=dark?'rgba(8,10,14,.62)':'rgba(255,255,255,.66)';g.fillRect(px,y,cs,cs);g.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.4)';g.beginPath();g.arc(px+cs/2,y+cs/2,Math.max(1.5,cs*.09),0,7);g.fill()}
-      if(now){const lw=Math.max(2,cs*.1);g.lineWidth=lw;g.strokeStyle='#000';g.strokeRect(px+lw/2,y+lw/2,cs-lw,cs-lw);g.lineWidth=lw*.5;g.strokeStyle='#fff';g.strokeRect(px+lw*1.25,y+lw*1.25,cs-lw*2.5,cs-lw*2.5)}}
+      if(now&&cs<8){g.fillStyle='#C2187A';g.fillRect(px-1,y-1,cs+2,cs+2)}else if(now){const lw=Math.max(2,cs*.1);g.lineWidth=lw;g.strokeStyle='#000';g.strokeRect(px+lw/2,y+lw/2,cs-lw,cs-lw);g.lineWidth=lw*.5;g.strokeStyle='#fff';g.strokeRect(px+lw*1.25,y+lw*1.25,cs-lw*2.5,cs-lw*2.5)}}
     /* run counts: one label per run of 4+ same-color stitches; on the current row it shows what is left */
     if(showRuns&&!rowDone){for(const gr of rowGroups(c,r)){const x=gr.x0,e=gr.x1,n=gr.n;
       if(!gr.cable&&gr.s!=='ns'&&gr.s!=='cut'&&n>=4&&e>c0&&x<c1){let label=n,active=false,a=x,b=e;
@@ -770,11 +780,11 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+c.cols*cs-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
   const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
   g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
-  const rstep=cs<10?(cs<6?10:5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#C2187A':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
+  const rstep=cs<10?(cs<6?(cs<2.5?20:10):5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#C2187A':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
     const numW=L.labW-L.dotW;if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+numW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`;
     if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle=yv.work?'#C2187A':'rgba(0,0,0,.35)';g.lineWidth=yv.work?2:1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
-  const step=cs<16?(cs<8?10:5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
+  const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
 }
 function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
 function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();const col=Math.floor((x-L.x0)/L.cs);if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
@@ -833,8 +843,8 @@ const act={
   how(el){toast(el.dataset.how)},
   't-zones'(){ui.zones=!ui.zones;render()},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
-  fit(){const c=C();const sc=$('#scroll');db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
-    ui.cs=clamp(Math.floor((sc.clientWidth-2*PAD-2*30)/c.cols),4,52);persistUi();$$('input[data-act=zoom]').forEach(z=>z.value=ui.cs);layout();scrollToCurrent(false);requestDraw()},
+  fit(){const sc=$('#scroll');if(!sc)return;db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
+    ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
   'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb());db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
@@ -911,8 +921,6 @@ const act={
   'open-chart-edit'(el){ui.edit=true;go({view:'chart',chartId:el.dataset.id})},
   'edit-toggle'(){ui.edit=!ui.edit;undoStack=[];render()},
   legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
-  zoom(el){ui.cs=+el.value;persistUi();if(db.settings.focus&&!ui.edit){db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on')}
-    const sc=$('#scroll');const fy=(sc.scrollTop+CH.vh/2)/CH.lay.H,fx=(sc.scrollLeft+CH.vw/2)/CH.lay.W;layout();sc.scrollTop=fy*CH.lay.H-CH.vh/2;sc.scrollLeft=fx*CH.lay.W-CH.vw/2;requestDraw()},
   'st-plus'(){const c=C();if(c.prog.row>c.rows)return;let {row,st}=c.prog;const n=normalizeProg(c,row,st+1);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
   /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change */
   'run-plus'(){const c=C();if(c.prog.row>c.rows)return;const {row,st}=c.prog;const g=rowSeq(c,row).find(r=>st>=r.start&&st<r.end);const i=g?g.end:st+1;
@@ -1091,7 +1099,7 @@ async function pdfLoadAll(){try{const d=await idb();const t=d.transaction('pdf')
 document.addEventListener('change',e=>{if(e.target.id==='pdfFile'){const f=e.target.files[0];if(!f)return;pdfPut(P().id,f).then(()=>{toast('PDF attached');render()}).catch(()=>toast('Could not store the PDF'))}});
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const cp=e.target.closest('[data-chartpick]');if(cp){cp.classList.toggle('pri');return}const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='INPUT'&&el.type==='range')return;const fn=act[el.dataset.act];if(fn){fn(el,e)}});
-document.addEventListener('input',e=>{const el=e.target;if(el.dataset.act==='zoom'){act.zoom(el);return}
+document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.note){const s=P().steps.find(x=>x.id===el.dataset.note);if(s){s.note=el.value;save()}return}
   if(el.dataset.sid){const s=P().steps.find(x=>x.id===el.dataset.sid);if(s){if(el.classList.contains('stitle'))s.title=el.value;else s.text=el.value;save()}return}
   if(el.dataset.field&&ui.view==='over'){const p=P();const k=el.dataset.field;if(k==='sizeName'){if(!p.sizes){p.sizes=el.value;p.sizeIdx=0}}else p[k]=el.value;save();return}
@@ -1100,6 +1108,18 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset.act==='zoo
       if(k==='sizes'){sel.innerHTML=sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}
       $('.card.ptext').innerHTML=renderPattern(PREVIEW,p)}
     if(k==='name'){$('.top h1').firstChild.textContent=p.name;const b=$('.nav .proj b');if(b)b.textContent=p.name}}});
+/* pinch to zoom (two fingers), ctrl + wheel / trackpad pinch on a Mac */
+let pinch=null;const mid2=(t,r)=>({x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top}),dist2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+document.addEventListener('touchstart',e=>{const sc=e.target.closest&&e.target.closest('#scroll');if(!sc||e.touches.length!==2||!CH.lay)return;
+  tapStart=null;clearTimeout(pressTimer);if(painting){painting=false;act['undo-edit']()}
+  const r=sc.getBoundingClientRect(),m=mid2(e.touches,r);pinch={d:dist2(e.touches),cs:CH.lay.cs,...anchorAt(m.x,m.y),raf:0};e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!pinch)return;if(e.touches.length!==2){pinch=null;return}e.preventDefault();const t=[...e.touches].map(x=>({clientX:x.clientX,clientY:x.clientY}));
+  if(pinch.raf)return;pinch.raf=requestAnimationFrame(()=>{if(!pinch)return;pinch.raf=0;const sc=$('#scroll');const r=sc.getBoundingClientRect(),m=mid2(t,r);zoomTo(pinch.cs*dist2(t)/pinch.d,pinch.ax,pinch.fy,m.x,m.y)})},{passive:false});
+document.addEventListener('touchend',e=>{if(pinch&&e.touches.length<2){pinch=null;persistUi()}});
+document.addEventListener('touchcancel',()=>{pinch=null});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#scroll'))e.preventDefault()},{passive:false}));
+document.addEventListener('wheel',e=>{if(!e.ctrlKey)return;const sc=e.target.closest&&e.target.closest('#scroll');if(!sc||!CH.lay)return;e.preventDefault();
+  const r=sc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,a=anchorAt(mx,my);zoomTo(CH.lay.cs*Math.exp(-e.deltaY*.01),a.ax,a.fy,mx,my);persistUi()},{passive:false});
 /* knit mode: tap anywhere on the chart = +1 stitch, long press a cell = jump progress to it */
 let tapStart=null,pressTimer=0;
 document.addEventListener('pointerdown',e=>{if(!C()||ui.edit||!e.isPrimary||e.button>0||!e.target.closest('#scroll')||e.target.closest('.zones'))return;tapStart={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};
