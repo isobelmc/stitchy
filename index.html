@@ -138,6 +138,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .ptext mark{background:var(--acc);color:#fff;border-radius:4px;padding:0 4px}
 .ptext mark.warn{background:var(--warn);color:#fff;font-weight:800;text-transform:uppercase;font-size:.8em;letter-spacing:.05em}
 .ptext .pl.cur{background:var(--sf2);box-shadow:-10px 0 0 var(--sf2),10px 0 0 var(--sf2)}.ptext .pl.currow{background:var(--hi);box-shadow:-10px 0 0 var(--hi),10px 0 0 var(--hi);font-weight:600}
+.ptext .techl{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
 .ptext .refl{color:var(--acc);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .ptext b.rep{color:var(--vio)}.ptext b.dec{color:var(--bad)}.ptext b.inc{color:var(--ok)}.ptext b.key{color:var(--acc)}
 .legend-txt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin-top:12px}
@@ -242,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-16.1459';
+const BUILD='2026-12-18.0948';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -416,7 +417,7 @@ let ui={zen:false,view:'projects',pid:null,chartId:null,stepId:null,edit:false,b
 try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
 function P(){return db.projects.find(p=>p.id===ui.pid)}
 function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
-function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs}))}catch(e){}}
+function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs,repView:!!ui.repView}))}catch(e){}}
 function go(patch){Object.assign(ui,patch);persistUi();render()}
 
 /* ---------- pattern text rendering ---------- */
@@ -427,6 +428,7 @@ const NUMD='(?:'+NUM+'|-|–|—)';
 function renderPattern(text,p){
   let html=esc(text);
   html=html.replace(/==(.+?)==/g,'<mark>$1</mark>');
+  try{html=linkTechniques(html)}catch(e){}
   const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
   const idx=clamp(p.sizeIdx||0,0,Math.max(0,sizes.length-1));
   /* one size-group emitter for every style: alternating 35 (37) 39 (41) 43, bracket groups 176 (208, 240) (300, 328), slashes 91/93/95, comma lists 70, (76), 86, (96) */
@@ -529,6 +531,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     ${next?`<div class="ptext" style="font-size:15px;margin-top:10px;max-width:80ch">${renderPattern(next.text,p)}</div>${next.note?`<div class="mu" style="font-style:italic;margin-top:6px">${esc(next.note)}</div>`:''}
     ${nextCharts.length?`<div class="row" style="margin-top:10px">${nextCharts.map(c=>`<span class="tag">${esc(c.name.split(' (')[0])} · row ${Math.min(c.prog.row,c.rows)}/${c.rows}</span>`).join('')}</div>`:''}`:''}</div>
   ${p.charts.length?`<div class="eyebrow" style="margin:22px 0 10px">Charts</div><div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" data-act="preview" width="${c.cols}" height="${c.rows}" style="height:140px;cursor:zoom-in"></canvas><div class="row spread"><div><b>${esc(c.name)}</b><div class="mu">${c.prog.row>c.rows?'complete':`row ${c.prog.row} of ${c.rows} · ${chartPct(c)}%`}</div></div><span class="row"><button class="btn" data-act="preview" data-chart="${c.id}">Preview</button><button class="btn" data-act="open-chart" data-id="${c.id}">Open</button></span></div></div>`).join('')}</div>`:''}
+  ${(()=>{const ts=techsIn(p);return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px;align-items:center"><span class="eyebrow" style="margin-right:6px">Techniques</span>${ts.length?ts.map(n=>`<button class="btn" data-act="tech" data-name="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="mu">None named in this pattern yet</span>'}<button class="btn" data-act="tech-lib" style="margin-left:auto">Library</button></div></div>`})()}
   ${p.intro?`<details class="card" style="margin-top:14px"><summary class="eyebrow" style="cursor:pointer">Intro, sizes, materials and techniques (from the pattern)</summary><div class="ptext" style="font-size:14px;margin-top:8px;max-width:80ch">${renderPattern(p.intro,p)}</div></details>`:''}
   ${p.notes?`<div class="card" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">Notes</div><div class="ptext" style="font-size:15px">${esc(p.notes)}</div></div>`:''}
   ${t?`<div class="eyebrow" style="margin:22px 0 10px">Steps</div><div class="steps" style="max-width:860px">${p.steps.map((s,i)=>{const chs=stepCharts(p,s);const ch=chs[0];const cn=p.counters.find(c=>c.id===s.counterId);
@@ -660,22 +663,64 @@ function rowGroups(c,row){const cells=c.cells[row-1];const out=[];let x=0;
   return out}
 /* same groups in knitting order with start/end as stitch indexes */
 function rowSeq(c,row){const g=rowGroups(c,row);const rtl=dirRTL(c,row);const seq=rtl?[...g].reverse():g;return seq.map(r=>({...r,start:rtl?c.cols-r.x1:r.x0,end:rtl?c.cols-r.x0:r.x1}))}
+/* ---------- technique library: shared by every project; entries in db.settings.techniques override built-ins by name ---------- */
+const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent('knitting '+q);
+const NN='https://nimble-needles.com/stitches/';
+const TECH_BUILTIN=[
+ {name:'German twisted cast on',alias:['Old Norwegian cast on','twisted German cast on'],how:'A long-tail cast on with an extra twist around the thumb strand. Firm but stretchy edge, good for ribbing and hems.',links:[{label:'Nimble Needles',url:NN+'how-to-do-the-german-twisted-cast-on/'}]},
+ {name:'German twisted purl cast on',alias:[],how:'The purl version of the German twisted cast on, so each new stitch sits as a purl. Alternate it with the knit version to cast on straight into k1, p1 or k2, p2 rib.',links:[{label:'Nimble Needles',url:NN+'german-twisted-purl-cast-on/'}]},
+ {name:'Long-tail cast on',alias:[],how:'Cast on with the yarn in a slingshot over thumb and index finger: one strand makes the loop, the other the edge. Allow about 3 cm of tail per stitch.'},
+ {name:'Backward-loop cast on',alias:['e-wrap cast on','e-wrap'],how:'Twist a loop onto the right needle with your thumb for each new stitch. Quick, used to add stitches mid-round (steeks, underarms). Knit into it gently on the next round.'},
+ {name:'Three-needle bind off',alias:['3-needle bind off'],how:'Hold the two pieces right sides together on parallel needles. Knit one stitch from each needle together, twice, then pass the first over the second as in a normal bind off. Joins shoulders without sewing.'},
+ {name:'Steek',alias:['steeks'],how:'Extra stitches worked in the round where an opening will be cut later (armholes, neck, cardigan front). Usually alternating colors; reinforced on each side, then cut down the middle.'},
+ {name:'Reinforcing a steek',alias:['reinforce and cut'],how:'Before cutting, secure the stitch columns either side of the cut line with a crochet slip stitch chain or a short machine stitch. Sticky wools like Shetland need less.'},
+ {name:'Ladderback jacquard',alias:['ladder back jacquard'],how:'A way to work 3 or more colors in a round without long floats: the colors not in use are caught in the same column every few stitches, which builds a neat "ladder" on the inside.'},
+ {name:'Catching floats',alias:['catch floats','catch the floats','trap floats'],how:'On long runs of one color, twist the unused strand around the working yarn every 5 to 7 stitches so the float on the back stays short. Stagger the catches from round to round so they do not show through.'},
+ {name:'Pick up and knit',alias:['pick up'],how:'Put the needle through the edge (one full stitch in, or between the steek and the first chart stitch), wrap the yarn and pull a loop through. About 3 stitches for every 4 rows on a vertical edge.'},
+ {name:'Duplicate stitch',alias:['Swiss darning'],how:'Embroider over a knit stitch with a tapestry needle, tracing its V, to add a single spot of color after the knitting is done.'},
+ {name:'Kitchener stitch',alias:['grafting'],how:'Graft two sets of live stitches with a tapestry needle so the join looks like a knitted row. Front: knit off, purl on. Back: purl off, knit on.'},
+ {name:'Tubular cast on',alias:[],how:'A rib cast on that rolls around the edge with no visible line, very elastic. Worked with waste yarn or the Italian method, then two slipped-stitch rows.'},
+ {name:'Jogless join',alias:[],how:'On the second round of a new color, lift the stitch below the first stitch onto the left needle and knit it together with the first stitch, so stripes line up.'}
+];
+function techLib(){const by=new Map(TECH_BUILTIN.map(t=>[t.name.toLowerCase(),{...t,builtin:true}]));(db.settings.techniques||[]).forEach(t=>{const k=t.name.toLowerCase();const b=by.get(k);by.set(k,{...(b||{}),...t,builtin:!!b,edited:!!b})});return [...by.values()].filter(t=>!t.hidden).sort((a,b)=>a.name.localeCompare(b.name))}
+const techKey=s=>s.toLowerCase().replace(/[\s-]+/g,' ').trim();
+let TECH_RE=null,TECH_SIG='';
+function techMatcher(){const lib=techLib();const sig=JSON.stringify(db.settings.techniques||[]);if(TECH_RE&&sig===TECH_SIG)return TECH_RE;const map=new Map();lib.forEach(t=>[t.name,...(t.alias||[])].forEach(a=>{if(a&&a.trim().length>=4)map.set(techKey(a),t.name)}));
+  const terms=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s-]+'));
+  TECH_SIG=sig;TECH_RE=terms.length?{re:new RegExp('(?<![\\w-])(?:'+terms.join('|')+')(?![\\w-])','gi'),map}:null;return TECH_RE}
+function linkTechniques(html){const m=techMatcher();if(!m)return html;return mapText(html,t=>t.replace(m.re,w=>{const n=m.map.get(techKey(w));return n?`<a class="techl" data-act="tech" data-name="${esc(n)}">${w}</a>`:w}))}
+function techsIn(p){const m=techMatcher();if(!m)return [];const txt=[p.intro,p.pattern,...p.steps.map(s=>s.title+' '+s.text)].join('\n');const out=new Set();for(const w of txt.match(m.re)||[]){const n=m.map.get(techKey(w));if(n)out.add(n)}return [...out]}
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+function techSheet(name){const t=techLib().find(x=>x.name===name);if(!t)return;openSheet(`<h2>${esc(t.name)}</h2>${(t.alias||[]).length?`<p class="hint">Also called ${t.alias.map(esc).join(', ')}</p>`:''}
+  <p style="font-size:15px;line-height:1.55;max-width:60ch">${esc(t.how||'')}</p>
+  <div class="row" style="gap:8px;margin:14px 0">${(t.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a class="btn pri" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||hostOf(l.url))} ↗</a>`).join('')}<a class="btn" href="${YT(t.name)}" target="_blank" rel="noopener">Find a video ↗</a></div>
+  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="tech-lib">All techniques</button><button class="btn" data-act="tech-edit" data-name="${esc(t.name)}">Edit</button></div>`)}
+function techLibSheet(){const lib=techLib();const p=P();const here=p?new Set(techsIn(p)):new Set();openSheet(`<h2>Technique library</h2><p class="hint">Shared by every project. Technique names in pattern text become links to these guides.</p>
+  <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${lib.map(t=>`<button class="card" style="padding:10px 12px;text-align:left" data-act="tech" data-name="${esc(t.name)}"><b>${esc(t.name)}</b>${here.has(t.name)?' <span class="tag">in this pattern</span>':''}<div class="mu" style="font-size:12px">${(t.links||[]).length?(t.links||[]).map(l=>esc(l.label||hostOf(l.url))).join(' · '):'no link yet'}${t.edited?' · edited':''}${t.builtin?'':' · yours'}</div></button>`).join('')}</div>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="tech-edit" data-name="">Add technique</button></div>`)}
+function techEditSheet(name){const t=name?techLib().find(x=>x.name===name):{name:'',alias:[],how:'',links:[]};if(!t)return;openSheet(`<h2>${name?'Edit technique':'Add technique'}</h2><input type="hidden" id="torig" value="${esc(name)}">
+  <div class="f"><label>Name</label><input id="tname" value="${esc(t.name)}" placeholder="e.g. Italian cast on"></div>
+  <div class="f"><label>Also called (comma separated; these are linked too)</label><input id="talias" value="${esc((t.alias||[]).join(', '))}"></div>
+  <div class="f"><label>How to</label><textarea id="thow" style="min-height:90px">${esc(t.how||'')}</textarea></div>
+  <div class="f"><label>Links, one per line (a label first is optional: Nimble Needles | https://...)</label><textarea id="tlinks" style="min-height:70px;font-size:13px">${esc((t.links||[]).map(l=>(l.label?l.label+' | ':'')+l.url).join('\n'))}</textarea></div>
+  <div class="row" style="justify-content:space-between">${name?`<button class="btn" data-act="tech-del">${t.builtin?(t.edited?'Reset to default':'Hide'):'Delete'}</button>`:'<span></span>'}<button class="btn pri" data-act="tech-save">Save</button></div>`)}
 function keyFor(c,sym){return (c.key||[]).find(k=>k.sym===sym)}
 function parseKey(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s*=\s*([A-Za-z0-9]+)\s*(?:[|:]\s*(.*))?$/);if(!m)return null;const sym=m[2].toLowerCase();if(!(sym in SYMBOLS)||sym==='cx')return null;return {term:m[1].trim(),sym,desc:(m[3]||'').trim()}}).filter(Boolean)}
 function symShort(c,row,sym){const K=keyFor(c,sym);if(K&&!(!c.inRound&&!dirRTL(c,row)))return K.term;const S=SYMBOLS[sym]||SYMBOLS[''];if(!c.inRound&&!dirRTL(c,row)&&c.wsFlip!==false&&S.ws!==undefined)return SYMBOLS[S.ws].short||'k';return S.short||'k'}
 function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1,f=(c.repeatFrom||1)-1;const per=c.rows-f;const total=c.rows+(R-1)*per;const done=(r?c.rows+(r-1)*per+Math.max(0,c.prog.row-1-f):c.prog.row-1);return clamp(Math.round((done*c.cols+c.prog.st)/(total*c.cols)*100),0,100)}
 function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> of ${c.repeats}`:''}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
-  return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
+  return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)}${stRepLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half undo, right half next">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button><button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half undo, right half next">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${ui.repView?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${ui.zones&&!ui.edit?`<div class="zones"><div data-act="st-undo" data-hold="st-undo"><span>Undo</span></div><div data-act="run-plus"><span>Next</span></div></div>`:''}</div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
-  return c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
+  return (lbjCols(c)?`<div><i style="background:#fff;position:relative"><b style="position:absolute;left:50%;top:15%;bottom:15%;width:4px;margin-left:-2px;border-radius:2px;background:#E9E9E7;outline:1.25px solid #000"></b></i><span><b>LBJ stitch</b> an extra ladderback jacquard stitch between these two chart stitches, every ${c.lbj.every} sts from row ${c.lbj.from||1}. Not a chart column and not in the stitch counts. The mark shows the yarn to knit it in.</span></div>`:'')+c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
 function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
   const pr=P();let out=[...m.entries()].map(([k,n])=>{const pl=c.palette[k]||{hex:'#ccc',name:'?'};return {k,n,p:{hex:pl.hex,name:pr?yarnLabel(pr,pl.name):pl.name}}});
   if(c.rowYarn){const y=c.rowYarn[row-1];if(y!==undefined){const w=out.find(o=>o.k===y)||{k:y,n:0,p:c.palette[y]};out=[{...w,work:true},...out.filter(o=>o.k!==y).map(o=>({...o,slip:true}))]}}
@@ -684,10 +729,21 @@ function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cell
 function rowCount(c,row){if(row<1||row>c.rows)return null;let n=0,inc=0,dec=0;c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;n++;const S=SYMBOLS[x[1]];if(S&&S.cls==='inc')inc++;if(S&&S.cls==='dec')dec++});return {n,inc,dec}}
 function countHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowCount(c,row),prev=rowCount(c,row-1);if(c.rowCounts){cur.n=c.rowCounts[row-1]||cur.n;if(prev)prev.n=c.rowCounts[row-2]||prev.n}const d=prev?cur.n-prev.n:0;
   return `<span class="y" style="${d||cur.inc||cur.dec?'border-color:var(--warn);color:#8a5a00':''}"><em style="color:inherit">${cur.n} sts</em>${d?` · ${d>0?'+':''}${d} vs last row`:''}${cur.inc?` · ${cur.inc} inc`:''}${cur.dec?` · ${cur.dec} dec`:''}</span>`}
-function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)}
+/* ladderback jacquard: c.lbj={every,from}. An extra LBJ stitch sits after every `every` real stitches of row `from` (cast on with a backward loop there),
+   in fixed chart columns, so it is drawn as a mark on the grid line and never as a column. Each row's LBJ yarn: the least used color in the row
+   other than the main one, ties to the highest contrast with the main color; a one-color row keeps the previous row's yarn (or the next one's, before any colorwork). */
+function lbjCols(c){const L=c.lbj;if(!L||!(L.every>0))return null;const key=L.every+'|'+L.from+'|'+c.cols;if(c._lbjK===key)return c._lbjC;const r=clamp(L.from||1,1,c.rows);const cells=c.cells[r-1];const rtl=dirRTL(c,r);const out=[];let n=0;
+  for(let i=0;i<c.cols;i++){const x=rtl?c.cols-1-i:i;const s=cells[x][1];if(s==='ns'||s==='cut')continue;n++;if(n%L.every===0&&(c.inRound||n<rowCount(c,r).n))out.push(rtl?x:x+1)}
+  Object.defineProperty(c,'_lbjK',{value:key,writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'_lbjC',{value:out,writable:true,configurable:true,enumerable:false});return out}
+function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return null;const f0=c.lbj.from||1;const order=[];for(let r=row;r>=f0;r--)order.push(r);for(let r=row+1;r<=c.rows;r++)order.push(r);for(const r of order){const m=new Map();c.cells[r-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;m.set(x[0],(m.get(x[0])||0)+1)});
+  const e=[...m.entries()].sort((a,b)=>b[1]-a[1]);if(e.length<2)continue;const main=lum((c.palette[e[0][0]]||{}).hex);const cand=e.slice(1).sort((a,b)=>a[1]-b[1]||Math.abs(lum((c.palette[b[0]]||{}).hex)-main)-Math.abs(lum((c.palette[a[0]]||{}).hex)-main));return cand[0][0]}
+  return null}
+function lbjChip(c){const row=c.prog.row;const k=lbjYarn(c,row);if(k===null)return '';const pl=c.palette[k]||{hex:'#ccc',name:'?'};const pr=P();const first=row===(c.lbj.from||1);
+  return `<span class="y" title="Ladderback jacquard stitch: one every ${c.lbj.every} sts"><i style="background:${pl.hex}"></i>LBJ · ${esc(pr?yarnLabel(pr,pl.name):pl.name)}<em>${first?'backward-loop cast on, ':''}every ${c.lbj.every} sts</em></span>`}
+function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)+lbjChip(c)}
   const prevK=new Set(prev.map(y=>y.k)),curK=new Set(cur.map(y=>y.k));
   const chip=(y,cls,tag)=>`<span class="y ${cls}${y.work?' new':''}"><i style="background:${y.p.hex}"></i>${esc(y.p.name)}<em>${y.work?'work with · '+y.n:y.slip?'slipped · '+y.n:(tag||y.n)}</em></span>`;
-  let h=`<span class="lbl">Row ${row}</span>`+countHtml(c)+cur.map(y=>chip(y,prevK.has(y.k)||row===1?'':'new',prevK.has(y.k)||row===1?'':'+ new · '+y.n)).join('');
+  let h=`<span class="lbl">Row ${row}</span>`+countHtml(c)+lbjChip(c)+cur.map(y=>chip(y,prevK.has(y.k)||row===1?'':'new',prevK.has(y.k)||row===1?'':'+ new · '+y.n)).join('');
   const drop=prev.filter(y=>!curK.has(y.k));if(drop.length)h+=drop.map(y=>chip(y,'drop','drop')).join('');
   if(next.length){const nn=next.filter(y=>!curK.has(y.k));h+=`<span class="sep">|</span><span class="lbl">Next</span>`+next.map(y=>chip(y,curK.has(y.k)?'':'new',curK.has(y.k)?y.n:'+ '+y.n)).join('')}
   return h}
@@ -707,7 +763,7 @@ function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWi
 /* cell size that fits the chart width (Fit) or the whole chart (pinch zoom never goes below it) */
 function fitCs(widthOnly){const c=C(),sc=$('#scroll');if(!c||!sc)return ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;
   const nDiv=(c.showPct?[25,50,75].filter(p=>{const r=Math.round(c.rows*p/100);return r>0&&r<c.rows}).length:0)+c.markers.filter(m=>m.row>1&&m.row<=c.rows).length;
-  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const w=(sc.clientWidth-2*PAD-2*labW)/c.cols;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
+  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const ri=ui.repView&&!ui.edit?repInfo(c):null;const nc=ri?ri.left+ri.rep+ri.off+3.2:c.cols;const w=(sc.clientWidth-2*PAD-2*labW)/nc;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
   return clamp(Math.floor(cs*10)/10,1,64)}
 /* zoom to cell size cs, keeping chart point (ax cells across, fy fraction down) under viewport point (mx,my) */
 function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=clamp(cs,Math.min(fitCs(),ui.cs),64);
@@ -715,6 +771,13 @@ function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=
   ui.cs=cs;layout();const L=CH.lay;sc.scrollLeft=L.x0+ax*L.cs-mx;sc.scrollTop=fy*L.H-my;requestDraw()}
 function anchorAt(mx,my){const sc=$('#scroll'),L=CH.lay;return {ax:(sc.scrollLeft+mx-L.x0)/L.cs,fy:(sc.scrollTop+my)/L.H}}
 function chartColorsUsed(c){const u=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1]!=='ns'&&x[1]!=='cut')u.add(x[0])}));return u.size}
+/* repeat view: left edge, the stitch repeat the knitter is in, right edge; the other copies fold into two gap columns */
+function repInfo(c){const rep=c.repeatEvery||0;if(rep<=0||rep>=c.cols)return null;const off=clamp(c.repeatOffset||0,0,c.cols);const K=Math.floor((c.cols-off)/rep);if(K<2)return null;return {rep,off,K,left:c.cols-off-K*rep}}
+function curStX(c){const row=Math.min(c.prog.row,c.rows);const st=clamp(c.prog.st,0,c.cols-1);return dirRTL(c,row)?c.cols-st-1:st}
+function repAt(c,ri,x){const n=c.cols-x;if(n<=ri.off)return -1;const k=Math.floor((n-ri.off-1)/ri.rep);return k>=ri.K?-2:k}
+function stRepLabel(c){const ri=repInfo(c);if(!ri||c.prog.row>c.rows)return '';const k=repAt(c,ri,curStX(c));return k<0?` · <b>${k===-1?'right':'left'} edge</b>`:` · rep <b>${k+1}</b>/${ri.K} across`}
+const XP=(L,x)=>L.x0+(L.off?L.off[x]:x*L.cs);
+function syncRepLayout(){const c=C(),L=CH.lay;if(!c||!L||!L.ri)return;const k=repAt(c,L.ri,curStX(c));const kk=k===-1?0:k===-2?L.ri.K-1:k;if(kk!==L.repK)layout()}
 function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);
   const between={};
   if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
@@ -722,8 +785,12 @@ function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():u
   const order=[];if(c.topDown){for(let r=1;r<=c.rows;r++)order.push(r)}else{for(let r=c.rows;r>=1;r--)order.push(r)}
   const rowY={};const divs=[];let y=PAD;
   order.forEach(r=>{rowY[r]=y;y+=cs;const k=c.topDown?r:r-1;const list=between[k];if(list&&(c.topDown?r<c.rows:r>1)){list.forEach(d=>{divs.push({y,...d});y+=DH})}});
-  const H=y+PAD+labH,W=PAD*2+labW*2+c.cols*cs;
-  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW,dotW};
+  const ri=ui.repView&&!ui.edit?repInfo(c):null;let off=null,vis=null,gaps=[],CW=c.cols*cs,repK=0;
+  if(ri){const k0=repAt(c,ri,curStX(c));repK=k0===-1?0:k0===-2?ri.K-1:k0;off=new Float64Array(c.cols).fill(-1);vis=[];const gw=Math.max(cs*1.6,30);let px=0;const lo=c.cols-ri.off-(repK+1)*ri.rep;
+    const put=(a,b)=>{for(let x=a;x<b;x++){off[x]=px;vis.push(x);px+=cs}};
+    put(0,ri.left);gaps.push({px,w:gw,n:ri.K-1-repK});px+=gw;put(lo,lo+ri.rep);gaps.push({px,w:gw,n:repK});px+=gw;put(c.cols-ri.off,c.cols);CW=px}
+  const H=y+PAD+labH,W=PAD*2+labW*2+CW;
+  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW,dotW,ri,off,vis,gaps,CW,repK};
   const sp=$('#spacer');sp.style.width=W+'px';sp.style.height=H+'px';sizeCanvas()}
 function sizeCanvas(){const sc=$('#scroll'),cv=$('#cv');if(!sc||!cv)return;const dpr=devicePixelRatio||1;const w=sc.clientWidth,h=sc.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';CH.dpr=dpr;CH.vw=w;CH.vh=h}
 function rowAtY(y){const L=CH.lay;for(const r of L.order){const t=L.rowY[r];if(y>=t&&y<t+L.cs)return r}return 0}
@@ -739,16 +806,17 @@ function drawCable(g,x,y,w,h,S,onLight,label){const ink=onLight?'rgba(0,0,0,.78)
   g.strokeStyle=onLight?'#fff':'#000';g.lineWidth=lw*2.2;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.strokeStyle=ink;g.lineWidth=lw;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.lineCap='butt';
   if(h>=20){g.font=`800 ${Math.round(h*.3)}px -apple-system,Inter,system-ui,sans-serif`;g.fillStyle=ink;g.textAlign='right';g.fillText(label||S.short,x+w-3,y+h-h*.2);g.textAlign='center'}}
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.lay)return;const L=CH.lay;const g=cv.getContext('2d');const dpr=CH.dpr;
+function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.lay)return;syncRepLayout();const L=CH.lay;const g=cv.getContext('2d');const dpr=CH.dpr;
   const sx=sc.scrollLeft,sy=sc.scrollTop,vw=CH.vw,vh=CH.vh;const dark=isDark();const FONT='"IBM Plex Mono",ui-monospace,Menlo,monospace';
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,vw,vh);g.translate(-sx,-sy);
   const cs=L.cs;const {row,st}=c.prog;
-  const c0=clamp(Math.floor((sx-L.x0)/cs),0,c.cols-1),c1=clamp(Math.ceil((sx+vw-L.x0)/cs),0,c.cols);
+  const c0=L.off?0:clamp(Math.floor((sx-L.x0)/cs),0,c.cols-1),c1=L.off?c.cols:clamp(Math.ceil((sx+vw-L.x0)/cs),0,c.cols);
+  const rng=(a,b)=>{const o=[];for(let x=a;x<b;x++)o.push(x);return o};const XA=L.vis||rng(c0,Math.min(c.cols,c1+8)),XB=L.vis||rng(c0,c1);
   const gridLine=dark?'rgba(255,255,255,.16)':'rgba(0,0,0,.18)';
   g.textAlign='center';g.textBaseline='middle';
   const showRuns=db.settings.runs&&cs>=14;
   for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cells=c.cells[r-1];const rowDone=r<row,cur=r===row;const rrtl=dirRTL(c,r);
-    for(let x=c0;x<Math.min(c.cols,c1+8);x++){const cell=cells[x];const px=L.x0+x*cs;const sym=cell[1];
+    for(const x of XA){const cell=cells[x];const px=XP(L,x);const sym=cell[1];
       if(sym==='ns'){g.fillStyle=dark?'#161920':'#E6E8EE';g.fillRect(px,y,cs,cs);if(cs<5)continue;g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1);g.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.beginPath();g.moveTo(px,y+cs);g.lineTo(px+cs,y);g.stroke();continue}
       const col=sym==='cut'?'#E06666':(c.palette[cell[0]]||{hex:'#ccc'}).hex;
       g.fillStyle=col;g.fillRect(px,y,cs,cs);if(cs>=5){g.strokeStyle=gridLine;g.lineWidth=1;g.strokeRect(px+.5,y+.5,cs-1,cs-1)}
@@ -762,8 +830,8 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
         else if(sym==='p'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.13,0,7);g.fill()}
         else if(BADGE[S.cls]){if(cs>=14){g.fillStyle=BADGE[S.cls];rrect(g,px+cs*.15,y+cs*.15,cs*.7,cs*.7,cs*.16);g.fill();g.fillStyle='#fff';g.font=`800 ${Math.round(cs*(S.glyph.length>1?.36:.5))}px ${FONT}`;g.fillText(S.glyph,px+cs/2,y+cs/2+1)}else{g.fillStyle=BADGE[S.cls];g.fillRect(px+cs*.25,y+cs*.25,cs*.5,cs*.5)}}}
       if(c.repeatEvery>0&&x>0&&((c.cols-x-(c.repeatOffset||0))%c.repeatEvery===0)){g.strokeStyle=dark?'#fff':'#000';g.lineWidth=2.5;g.beginPath();g.moveTo(px,y);g.lineTo(px,y+cs);g.stroke()}}
-    if(c.rowRepeat>0&&r>1&&(r-1)%c.rowRepeat===0){g.strokeStyle='#000';g.lineWidth=2.5;g.beginPath();g.moveTo(L.x0,y+cs);g.lineTo(L.x0+c.cols*cs,y+cs);g.stroke()}
-    for(let x=c0;x<c1;x++){const px=L.x0+x*cs;
+    if(c.rowRepeat>0&&r>1&&(r-1)%c.rowRepeat===0){g.strokeStyle='#000';g.lineWidth=2.5;g.beginPath();g.moveTo(L.x0,y+cs);g.lineTo(L.x0+L.CW,y+cs);g.stroke()}
+    for(const x of XB){const px=XP(L,x);
       let done=false,now=false;if(rowDone)done=true;else if(cur){done=rrtl?(x>=c.cols-st):(x<st);now=rrtl?(x===c.cols-st-1):(x===st)}
       if(done){g.fillStyle=dark?'rgba(8,10,14,.62)':'rgba(255,255,255,.66)';g.fillRect(px,y,cs,cs);g.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.4)';g.beginPath();g.arc(px+cs/2,y+cs/2,Math.max(1.5,cs*.09),0,7);g.fill()}
       if(now&&cs<8){g.fillStyle='#C2187A';g.fillRect(px-1,y-1,cs+2,cs+2)}else if(now){const lw=Math.max(2,cs*.1);g.lineWidth=lw;g.strokeStyle='#000';g.strokeRect(px+lw/2,y+lw/2,cs-lw,cs-lw);g.lineWidth=lw*.5;g.strokeStyle='#fff';g.strokeRect(px+lw*1.25,y+lw*1.25,cs-lw*2.5,cs-lw*2.5)}}
@@ -771,23 +839,31 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     if(showRuns&&!rowDone){for(const gr of rowGroups(c,r)){const x=gr.x0,e=gr.x1,n=gr.n;
       if(!gr.cable&&gr.s!=='ns'&&gr.s!=='cut'&&n>=4&&e>c0&&x<c1){let label=n,active=false,a=x,b=e;
         if(cur){if(rrtl){b=Math.min(e,c.cols-st)}else{a=Math.max(x,st)}const rem=b-a;if(rem<=0)continue;active=rem<n||(rrtl?(c.cols-st-1>=x&&c.cols-st-1<e):(st>=x&&st<e));label=rem}
-        const vis0=(sx+L.labW+PAD-L.x0)/cs,vis1=(sx+vw-L.labW-PAD-L.x0)/cs;let mid=clamp((a+b)/2,Math.max(a,vis0)+1.2,Math.min(b,vis1)-1.2);if(active){const curx=rrtl?(c.cols-st-1):st;mid=clamp(rrtl?curx-2.5:curx+3.5,a+1.2,b-1.2)}const mx=L.x0+mid*cs,my=y+cs/2;g.font=`800 ${Math.round(cs*.42)}px ${FONT}`;const tw=g.measureText(label).width+cs*.5;const th=cs*.62;
+        let mx;if(L.off){const vx=L.vis.filter(q=>q>=a&&q<b);if(vx.length<2||vx.length<b-a||XP(L,vx[vx.length-1])-XP(L,vx[0])>(vx.length-1)*cs+1)continue;const p0=XP(L,vx[0]),p1=XP(L,vx[vx.length-1])+cs;const curx=rrtl?(c.cols-st-1):st;mx=active&&L.off[curx]>=0?clamp(XP(L,curx)+cs/2+(rrtl?-2.5:3.5)*cs,p0+1.2*cs,p1-1.2*cs):(p0+p1)/2}
+        else{const vis0=(sx+L.labW+PAD-L.x0)/cs,vis1=(sx+vw-L.labW-PAD-L.x0)/cs;let mid=clamp((a+b)/2,Math.max(a,vis0)+1.2,Math.min(b,vis1)-1.2);if(active){const curx=rrtl?(c.cols-st-1):st;mid=clamp(rrtl?curx-2.5:curx+3.5,a+1.2,b-1.2)}mx=L.x0+mid*cs}const my=y+cs/2;g.font=`800 ${Math.round(cs*.42)}px ${FONT}`;const tw=g.measureText(label).width+cs*.5;const th=cs*.62;
         g.fillStyle=active?'#C2187A':'rgba(0,0,0,.72)';rrect(g,mx-tw/2,my-th/2,tw,th,th/2);g.fill();if(!active){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.stroke()}
         g.fillStyle='#fff';g.fillText(label,mx,my+1)}
       }}
-    if(cur){g.strokeStyle='#C2187A';g.lineWidth=2;g.strokeRect(L.x0+1,y+1,c.cols*cs-2,cs-2)}}
-  L.divs.forEach(d=>{if(d.y+DH<sy||d.y>sy+vh)return;const colr=d.pct?'#FFB020':'#A78BFA';g.strokeStyle=colr;g.lineWidth=d.pct?1.5:2.5;if(d.pct)g.setLineDash([6,5]);g.beginPath();g.moveTo(L.x0,d.y+DH/2);g.lineTo(L.x0+c.cols*cs,d.y+DH/2);g.stroke();g.setLineDash([]);
-    g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+c.cols*cs-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
+    const lbjC=lbjCols(c);const lk=lbjC?lbjYarn(c,r):null;if(lk!==null&&cs>=4){const hex=(c.palette[lk]||{hex:'#ccc'}).hex;const w=Math.max(3,cs*.2),h=cs*.72;
+      const rc=c.cells[r-1];const real=q=>q>=0&&q<c.cols&&rc[q][1]!=='ns';for(const bx of lbjC){const xr=bx<c.cols?bx:bx-1;if(L.off&&L.off[xr]<0)continue;if(!real(bx<c.cols?bx:bx-1)||(bx>0&&bx<c.cols&&!real(bx-1)))continue;const lx=bx<c.cols?XP(L,bx):XP(L,bx-1)+cs;if(!L.off&&(lx<sx-cs||lx>sx+vw+cs))continue;
+        g.fillStyle=hex;rrect(g,lx-w/2,y+(cs-h)/2,w,h,w/2);g.fill();g.lineWidth=1.25;g.strokeStyle=lum(hex)>.55?'rgba(0,0,0,.85)':'rgba(255,255,255,.9)';g.stroke()}}
+    if(cur){g.strokeStyle='#C2187A';g.lineWidth=2;g.strokeRect(L.x0+1,y+1,L.CW-2,cs-2)}}
+  /* folded repeats: a hatched gap column with the number of copies it stands for */
+  if(L.gaps.length){const t0=PAD,t1=L.H-PAD-L.labH;L.gaps.forEach(gp=>{const gx=L.x0+gp.px;g.fillStyle=dark?'#12151C':'#FFFFFF';g.fillRect(gx,t0,gp.w,t1-t0);if(!gp.n)return;g.fillStyle=dark?'#1C2029':'#EEF0F4';g.fillRect(gx+3,t0,gp.w-6,t1-t0);
+    g.strokeStyle=dark?'rgba(255,255,255,.18)':'rgba(0,0,0,.16)';g.setLineDash([3,4]);g.beginPath();g.moveTo(gx+gp.w/2,t0);g.lineTo(gx+gp.w/2,t1);g.stroke();g.setLineDash([]);
+    const lab='×'+gp.n;g.font=`800 ${Math.round(clamp(cs*.42,10,14))}px ${FONT}`;const tw=g.measureText(lab).width+10,th=20;const ly=clamp(sy+vh/2,t0+th,t1-th);g.fillStyle='#2A2F3A';rrect(g,gx+gp.w/2-tw/2,ly-th/2,tw,th,th/2);g.fill();g.fillStyle='#fff';g.fillText(lab,gx+gp.w/2,ly+1)})}
+  L.divs.forEach(d=>{if(d.y+DH<sy||d.y>sy+vh)return;const colr=d.pct?'#FFB020':'#A78BFA';g.strokeStyle=colr;g.lineWidth=d.pct?1.5:2.5;if(d.pct)g.setLineDash([6,5]);g.beginPath();g.moveTo(L.x0,d.y+DH/2);g.lineTo(L.x0+L.CW,d.y+DH/2);g.stroke();g.setLineDash([]);
+    g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+L.CW-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
   const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
   g.fillStyle=bg;g.fillRect(sx,sy,L.labW+PAD,vh);g.fillRect(sx+vw-L.labW-PAD,sy,L.labW+PAD,vh);
   const rstep=cs<10?(cs<6?(cs<2.5?20:10):5):1;for(const r of L.order){const y=L.rowY[r];if(y+cs<sy||y>sy+vh)continue;const cur=r===row;if(!cur&&rstep>1&&r%rstep!==0)continue;g.fillStyle=cur?'#C2187A':(r<row?(dark?'#3B4252':'#C9CFDA'):(dark?'#8B93A7':'#5B6372'));
     const numW=L.labW-L.dotW;if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+numW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`;
     if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle=yv.work?'#C2187A':'rgba(0,0,0,.35)';g.lineWidth=yv.work?2:1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
-  const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(let x=c0;x<c1;x++){const n=c.cols-x;if(step>1&&n%step!==0&&n!==1)continue;g.fillText(n,L.x0+x*cs+cs/2,sy+vh-L.labH/2)}
+  const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(const x of XB){const n=c.cols-x;if(step>1&&!L.off&&n%step!==0&&n!==1)continue;g.fillText(n,XP(L,x)+cs/2,sy+vh-L.labH/2)}
 }
 function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
-function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();const col=Math.floor((x-L.x0)/L.cs);if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
+function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();let col=Math.floor((x-L.x0)/L.cs);if(L.off){col=L.vis.find(q=>x>=XP(L,q)&&x<XP(L,q)+L.cs);if(col===undefined)return null}if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
 function updateReadout(){const c=C();const ro=$('#readout');if(ro){ro.innerHTML=readoutHtml(c);const cur=$('.run.cur',ro);if(cur)ro.scrollLeft=cur.offsetLeft-ro.clientWidth/2+cur.offsetWidth/2}const t=$('#cstat');if(t)t.innerHTML=(ui.view==='work'?`<b>${esc(c.name)}</b> · `:'')+statusHtml(c);const bs=$('#backspot');if(bs)bs.innerHTML=backSpotHtml(c);const rc=$('#rowcolors');if(rc)rc.innerHTML=rowColorsHtml(c)}
 function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class="run cur">Chart complete</span>`;
   const multi=c.palette.length>1&&new Set(c.cells.flat().filter(x=>x[1]!=='ns').map(x=>x[0])).size>1;
@@ -797,8 +873,8 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
     const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
     return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
-function scrollToCurrent(smooth){const c=C();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
-  const rtl=dirRTL(c,row);const st=c.prog.st;const cx=L.x0+(rtl?(c.cols-st-1):st)*L.cs;let left;
+function scrollToCurrent(smooth){const c=C();syncRepLayout();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
+  const rtl=dirRTL(c,row);const st=c.prog.st;const cx=XP(L,rtl?(c.cols-st-1):st);let left;
   if(db.settings.focus&&!ui.edit){const ahead=CH.vw<520?7:10,behind=CH.vw<520?3:5;left=rtl?(cx-ahead*L.cs-L.labW-PAD):(cx-behind*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function logRow(n=1){const p=P();if(!p)return;p.log=p.log||[];const t=Date.now();for(let i=0;i<n;i++)p.log.push(t);if(p.log.length>3000)p.log=p.log.slice(-3000)}
@@ -832,6 +908,7 @@ const act={
   'app-settings'(){const S=db.settings;const used=dehydrateDb().length;openSheet(`<h2>Settings</h2>
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
+    <div class="row" style="margin:12px 0"><button class="btn" data-act="tech-lib">Technique library</button></div>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Restore a backup<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
     <p class="hint">Build ${BUILD}. The app updates itself when a newer build is published.</p>
@@ -841,7 +918,19 @@ const act={
   'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
   how(el){toast(el.dataset.how)},
+  tech(el){techSheet(el.dataset.name)},
+  'tech-lib'(){techLibSheet()},
+  'tech-edit'(el){techEditSheet(el.dataset.name)},
+  'tech-save'(){const orig=v('torig');const name=v('tname').trim();if(!name){toast('Give it a name');return}const L=db.settings.techniques=db.settings.techniques||[];
+    const links=v('tlinks').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('|');const url=(i>=0?l.slice(i+1):l).trim();return {label:i>=0?l.slice(0,i).trim():'',url}}).filter(l=>safeUrl(l.url));
+    const entry={name,alias:v('talias').split(',').map(a=>a.trim()).filter(Boolean),how:v('thow').trim(),links};
+    const drop=k=>{const i=L.findIndex(x=>x.name.toLowerCase()===k.toLowerCase());if(i>=0)L.splice(i,1)};
+    if(orig&&orig.toLowerCase()!==name.toLowerCase()){drop(orig);if(TECH_BUILTIN.some(b=>b.name.toLowerCase()===orig.toLowerCase()))L.push({name:orig,hidden:true})}
+    drop(name);L.push(entry);save();techSheet(name);if(ui.view!=='chart'&&ui.view!=='work')render()},
+  'tech-del'(){const orig=v('torig');const L=db.settings.techniques=db.settings.techniques||[];const i=L.findIndex(x=>x.name.toLowerCase()===orig.toLowerCase());if(i>=0)L.splice(i,1);
+    const b=TECH_BUILTIN.find(x=>x.name.toLowerCase()===orig.toLowerCase());const wasEdited=i>=0;if(b&&!wasEdited)L.push({name:b.name,hidden:true});save();techLibSheet();if(ui.view!=='chart'&&ui.view!=='work')render()},
   't-zones'(){ui.zones=!ui.zones;render()},
+  't-rep'(){ui.repView=!ui.repView;persistUi();render()},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
   fit(){const sc=$('#scroll');if(!sc)return;db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
     ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
@@ -931,7 +1020,7 @@ const act={
   'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
   'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
   'chart-settings'(){chartSettings()},
-  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.repeats=Math.max(1,+v('creps')||1);c.repeat=clamp(+v('crepn')||1,1,c.repeats);c.repeatFrom=clamp(+v('crfrom')||1,1,c.rows);c.key=parseKey(v('ckey'));
+  'save-chart'(){const c=C();c.name=v('cn').trim()||c.name;c.inRound=v('cir');c.rsFirst=v('crs');c.topDown=v('ctd');c.wsFlip=v('cws');c.repeatEvery=clamp(+v('crep')||0,0,c.cols);c.repeatOffset=clamp(+v('croff')||0,0,c.cols);c.rowRepeat=clamp(+v('crrep')||0,0,c.rows);c.repeats=Math.max(1,+v('creps')||1);c.repeat=clamp(+v('crepn')||1,1,c.repeats);c.repeatFrom=clamp(+v('crfrom')||1,1,c.rows);{const e=clamp(+v('clbj')||0,0,c.cols);if(e>0)c.lbj={every:e,from:clamp(+v('clbjr')||1,1,c.rows)};else delete c.lbj}c.key=parseKey(v('ckey'));
     const oldNames=c.palette.map(p=>p.name);const newPal=$$('#yarns .pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.palette=newPal;newPal.forEach((pl,i)=>{const y=yarnOf(P(),oldNames[i]);if(y){y.role=pl.name;y.hex=pl.hex}});if(v('yall')){P().charts.forEach(o=>{if(o===c)return;o.palette=o.palette.map(p=>{const i=oldNames.indexOf(p.name);return i>=0&&newPal[i]?{...p,...newPal[i]}:p})})}c.showPct=v('cpct');
     c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
@@ -997,6 +1086,7 @@ function chartSettings(){const c=C();
   ${c.bySize?`<div class="hint" style="margin-bottom:10px">This chart has a version for each size (${Object.keys(c.bySize).length} sizes). It follows the size set on the Project page; the repeat counts and rows below are the ones for ${esc(sizeName(P())||'the current size')}.</div>`:''}
   <div class="f"><label>Repeats start again from row (1 = whole chart; e.g. 12 when the pattern says "rep rows 12 to 21")</label><input id="crfrom" type="number" value="${c.repeatFrom||1}"></div>
   <div class="row" style="margin:-6px 0 14px"><button class="btn" data-act="detect-repeat">Detect repeats from the grid</button></div>
+  <div class="two"><div class="f"><label>Ladderback jacquard stitch every N sts (0 = off)</label><input id="clbj" type="number" value="${(c.lbj||{}).every||0}"></div><div class="f"><label>LBJ stitches start on row</label><input id="clbjr" type="number" value="${(c.lbj||{}).from||1}"></div></div>
   <div class="two"><div class="f"><label>Jump to row / stitch</label><div class="row" style="flex-wrap:nowrap"><input id="cjump" type="number" value="${c.prog.row}"><input id="cjst" type="number" value="${c.prog.st}" placeholder="st done"></div></div></div>
   <div class="eyebrow" style="margin:6px 0 8px">Yarns</div><p class="hint">Rename each yarn to the one you are actually using and pick its real color, so the chart and the yarn strip match your project.</p>
   <div id="yarns">${c.palette.map((p,i)=>`<div class="pal-row"><input type="color" value="${p.hex}"><input type="text" value="${esc(p.name)}" placeholder="yarn name"></div>`).join('')}</div>
