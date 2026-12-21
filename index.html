@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-18.1131';
+const BUILD='2026-12-21.1420';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -417,7 +417,7 @@ let ui={zen:false,view:'projects',pid:null,chartId:null,stepId:null,edit:false,b
 try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
 function P(){return db.projects.find(p=>p.id===ui.pid)}
 function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
-function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs,repView:!!ui.repView}))}catch(e){}}
+function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs}))}catch(e){}}
 function go(patch){Object.assign(ui,patch);persistUi();render()}
 
 /* ---------- pattern text rendering ---------- */
@@ -715,7 +715,7 @@ function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.ro
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half undo, right half next">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${ui.repView?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half undo, right half next">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${repOn(c)?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat (tap to show the full chart)">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${ui.zones&&!ui.edit?`<div class="zones"><div data-act="st-undo" data-hold="st-undo"><span>Undo</span></div><div data-act="run-plus"><span>Next</span></div></div>`:''}</div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
@@ -763,7 +763,7 @@ function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWi
 /* cell size that fits the chart width (Fit) or the whole chart (pinch zoom never goes below it) */
 function fitCs(widthOnly){const c=C(),sc=$('#scroll');if(!c||!sc)return ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;
   const nDiv=(c.showPct?[25,50,75].filter(p=>{const r=Math.round(c.rows*p/100);return r>0&&r<c.rows}).length:0)+c.markers.filter(m=>m.row>1&&m.row<=c.rows).length;
-  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const ri=ui.repView&&!ui.edit?repInfo(c):null;const nc=ri?ri.left+ri.rep+ri.off+3.2:c.cols;const w=(sc.clientWidth-2*PAD-2*labW)/nc;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
+  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const ri=repOn(c)&&!ui.edit?repInfo(c):null;const nc=ri?ri.left+ri.rep+ri.off+3.2:c.cols;const w=(sc.clientWidth-2*PAD-2*labW)/nc;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
   return clamp(Math.floor(cs*10)/10,1,64)}
 /* zoom to cell size cs, keeping chart point (ax cells across, fy fraction down) under viewport point (mx,my) */
 function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=clamp(cs,Math.min(fitCs(),ui.cs),64);
@@ -772,7 +772,16 @@ function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=
 function anchorAt(mx,my){const sc=$('#scroll'),L=CH.lay;return {ax:(sc.scrollLeft+mx-L.x0)/L.cs,fy:(sc.scrollTop+my)/L.H}}
 function chartColorsUsed(c){const u=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1]!=='ns'&&x[1]!=='cut')u.add(x[0])}));return u.size}
 /* repeat view: left edge, the stitch repeat the knitter is in, right edge; the other copies fold into two gap columns */
-function repInfo(c){const rep=c.repeatEvery||0;if(rep<=0||rep>=c.cols)return null;const off=clamp(c.repeatOffset||0,0,c.cols);const K=Math.floor((c.cols-off)/rep);if(K<2)return null;return {rep,off,K,left:c.cols-off-K*rep}}
+function repInfo(c){const rep=c.repeatEvery||0;if(rep<=0||rep>=c.cols)return autoRep(c);const off=clamp(c.repeatOffset||0,0,c.cols);const K=Math.floor((c.cols-off)/rep);if(K<2)return null;return {rep,off,K,left:c.cols-off-K*rep}}
+/* auto stitch repeat: smallest period whose copies match in every row, at least 3 copies covering half the chart */
+const REPC=new WeakMap();
+function autoRep(c){if(!c.cells||!c.cells.length)return null;if(REPC.has(c.cells))return REPC.get(c.cells);const W=c.cols;
+  const rows=c.cells.map(r=>{const a=new Array(W);for(let x=0;x<W;x++){const k=r[x];a[x]=k?k[0]+'|'+(k[1]||'')+'|'+(k[2]||''):''}return a});let res=null;
+  for(let p=2;p<=Math.floor(W/3)&&!res;p++){let bs=-1,be=-1,s=-1;for(let x=0;x<=W-p;x++){let ok=x<W-p;if(ok)for(const a of rows){if(a[x]!==a[x+p]){ok=false;break}}
+      if(ok&&s<0)s=x;if(!ok&&s>=0){if(x-s>be-bs){bs=s;be=x}s=-1}}
+    if(bs<0)continue;const K=Math.floor((be-bs+p)/p);if(K>=3&&be-bs+p>=W*.5){const end=bs+K*p;res={rep:p,off:W-end,K,left:bs,auto:true}}}
+  REPC.set(c.cells,res);return res}
+function repOn(c){return c.repView!==false}
 function curStX(c){const row=Math.min(c.prog.row,c.rows);const st=clamp(c.prog.st,0,c.cols-1);return dirRTL(c,row)?c.cols-st-1:st}
 function repAt(c,ri,x){const n=c.cols-x;if(n<=ri.off)return -1;const k=Math.floor((n-ri.off-1)/ri.rep);return k>=ri.K?-2:k}
 function stRepLabel(c){const ri=repInfo(c);if(!ri||c.prog.row>c.rows)return '';const k=repAt(c,ri,curStX(c));return k<0?` · <b>${k===-1?'right':'left'} edge</b>`:` · rep <b>${k+1}</b>/${ri.K} across`}
@@ -785,7 +794,7 @@ function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():u
   const order=[];if(c.topDown){for(let r=1;r<=c.rows;r++)order.push(r)}else{for(let r=c.rows;r>=1;r--)order.push(r)}
   const rowY={};const divs=[];let y=PAD;
   order.forEach(r=>{rowY[r]=y;y+=cs;const k=c.topDown?r:r-1;const list=between[k];if(list&&(c.topDown?r<c.rows:r>1)){list.forEach(d=>{divs.push({y,...d});y+=DH})}});
-  const ri=ui.repView&&!ui.edit?repInfo(c):null;let off=null,vis=null,gaps=[],CW=c.cols*cs,repK=0;
+  const ri=repOn(c)&&!ui.edit?repInfo(c):null;let off=null,vis=null,gaps=[],CW=c.cols*cs,repK=0;
   if(ri){const k0=repAt(c,ri,curStX(c));repK=k0===-1?0:k0===-2?ri.K-1:k0;off=new Float64Array(c.cols).fill(-1);vis=[];const gw=Math.max(cs*1.6,30);let px=0;const lo=c.cols-ri.off-(repK+1)*ri.rep;
     const put=(a,b)=>{for(let x=a;x<b;x++){off[x]=px;vis.push(x);px+=cs}};
     put(0,ri.left);gaps.push({px,w:gw,n:ri.K-1-repK});px+=gw;put(lo,lo+ri.rep);gaps.push({px,w:gw,n:repK});px+=gw;put(c.cols-ri.off,c.cols);CW=px}
@@ -930,7 +939,7 @@ const act={
   'tech-del'(){const orig=v('torig');const L=db.settings.techniques=db.settings.techniques||[];const i=L.findIndex(x=>x.name.toLowerCase()===orig.toLowerCase());if(i>=0)L.splice(i,1);
     const b=TECH_BUILTIN.find(x=>x.name.toLowerCase()===orig.toLowerCase());const wasEdited=i>=0;if(b&&!wasEdited)L.push({name:b.name,hidden:true});save();techLibSheet();if(ui.view!=='chart'&&ui.view!=='work')render()},
   't-zones'(){ui.zones=!ui.zones;render()},
-  't-rep'(){ui.repView=!ui.repView;persistUi();render()},
+  't-rep'(){const c=C();c.repView=!repOn(c);save();render()},
   't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
   fit(){const sc=$('#scroll');if(!sc)return;db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
     ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
@@ -1008,7 +1017,7 @@ const act={
   'do-import-chart'(){const c=newChart(v('cn').trim()||'Imported chart',1,1);if(!chartFromText(c,v('ct'))){toast('Nothing to import');return}c.inRound=v('cir');P().charts.push(c);save();closeSheet();go({view:'chart',chartId:c.id})},
   'open-chart'(el){ui.edit=false;go({view:'chart',chartId:el.dataset.id})},
   'open-chart-edit'(el){ui.edit=true;go({view:'chart',chartId:el.dataset.id})},
-  'edit-toggle'(){ui.edit=!ui.edit;undoStack=[];render()},
+  'edit-toggle'(){ui.edit=!ui.edit;{const c=C();if(c&&c.cells)REPC.delete(c.cells)}undoStack=[];render()},
   legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
   'st-plus'(){const c=C();if(c.prog.row>c.rows)return;let {row,st}=c.prog;const n=normalizeProg(c,row,st+1);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
   /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change */
