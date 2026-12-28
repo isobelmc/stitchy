@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-28.1410';
+const BUILD='2026-12-28.1425';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -741,6 +741,8 @@ function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return n
 /* split runs where an LBJ stitch falls inside them, so counts read up to the LBJ stitch and after it (x ascending) */
 function lbjSplit(c,row,groups){const B=lbjCols(c);if(!B||!B.length||lbjYarn(c,row)===null)return groups;const cuts=[...B].sort((a,b)=>a-b);
   return groups.flatMap(g=>{if(g.cable||g.s==='ns'||g.s==='cut')return [g];const e=[g.x0,...cuts.filter(x=>x>g.x0&&x<g.x1),g.x1];return e.slice(1).map((x1,i)=>({...g,x0:e[i],x1,n:x1-e[i]}))})}
+/* stops for tap / page turner in knitting order: color runs, also stopping at every LBJ stitch */
+function rowStops(c,row){const rtl=dirRTL(c,row);const g=lbjSplit(c,row,rowGroups(c,row));return (rtl?[...g].reverse():g).map(r=>({...r,start:rtl?c.cols-r.x1:r.x0,end:rtl?c.cols-r.x0:r.x1}))}
 function lbjChip(c){const row=c.prog.row;const k=lbjYarn(c,row);if(k===null)return '';const pl=c.palette[k]||{hex:'#ccc',name:'?'};const pr=P();const first=row===(c.lbj.from||1);
   return `<span class="y" title="Ladderback jacquard stitch: one every ${c.lbj.every} sts"><i style="background:${pl.hex}"></i>LBJ · ${esc(pr?yarnLabel(pr,pl.name):pl.name)}<em>${first?'backward-loop cast on, ':''}every ${c.lbj.every} sts</em></span>`}
 function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)+lbjChip(c)}
@@ -1036,12 +1038,12 @@ const act={
   'edit-toggle'(){ui.edit=!ui.edit;{const c=C();if(c&&c.cells)REPC.delete(c.cells)}undoStack=[];render()},
   legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
   'st-plus'(){const c=C();if(c.prog.row>c.rows)return;let {row,st}=c.prog;const n=normalizeProg(c,row,st+1);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
-  /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change */
-  'run-plus'(){const c=C();if(c.prog.row>c.rows)return;const {row,st}=c.prog;const g=rowSeq(c,row).find(r=>st>=r.start&&st<r.end);const i=g?g.end:st+1;
+  /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change or LBJ stitch */
+  'run-plus'(){const c=C();if(c.prog.row>c.rows)return;const {row,st}=c.prog;const g=rowStops(c,row).find(r=>st>=r.start&&st<r.end);const i=g?g.end:st+1;
     const n=normalizeProg(c,row,i);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
   /* back to the start of the current run, or of the run before it when already at a start */
   'run-minus'(){const c=C();let {row,st}=c.prog;if(row>c.rows){row=c.rows;st=c.cols}
-    for(;row>=1;row--,st=c.cols){const g=rowSeq(c,row).filter(r=>r.s!=='ns'&&r.start<st).pop();if(g){setProg(row,g.start);return}}},
+    for(;row>=1;row--,st=c.cols){const g=rowStops(c,row).filter(r=>r.s!=='ns'&&r.start<st).pop();if(g){setProg(row,g.start);return}}},
   'row-done'(){const c=C();if(c.prog.row>c.rows)return;const row=c.prog.row+1;if(row>c.rows)toast('Chart complete');setProg(row,0)},
   'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};save();updateReadout();scrollToCurrent(true);requestDraw()},
   restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;c.repeat=1;setProg(1,0);toast('Back at the start')},
