@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-28.1345';
+const BUILD='2026-12-28.1355';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -715,9 +715,9 @@ function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.ro
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half undo, right half next">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${repOn(c)?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat (tap to show the full chart)">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Big tap zones: left half back a color run, right half next color run">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${repOn(c)?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat (tap to show the full chart)">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
-  <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${ui.zones&&!ui.edit?`<div class="zones"><div data-act="st-undo" data-hold="st-undo"><span>Undo</span></div><div data-act="run-plus"><span>Next</span></div></div>`:''}</div>
+  <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${ui.zones&&!ui.edit?`<div class="zones"><div data-act="run-minus" data-hold="run-minus"><span>Undo</span></div><div data-act="run-plus"><span>Next</span></div></div>`:''}</div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
   return (lbjCols(c)?`<div><i style="background:#fff;position:relative"><b style="position:absolute;left:50%;top:15%;bottom:15%;width:4px;margin-left:-2px;border-radius:2px;background:#E9E9E7;outline:1.25px solid #000"></b></i><span><b>LBJ stitch</b> an extra ladderback jacquard stitch between these two chart stitches, every ${c.lbj.every} sts from row ${c.lbj.from||1}. Not a chart column and not in the stitch counts. The mark shows the yarn to purl it in: bring all strands to the front, purl, then take them to the back.</span></div>`:'')+c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
@@ -926,6 +926,7 @@ const act={
     <div class="eyebrow" style="margin:16px 0 8px">Page turner or keyboard</div>
     <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
     <p class="hint">Pair it in the iPad's Bluetooth settings first. To set a button, tap Set, then press that button on the page turner.</p>
+    <p class="hint">Press twice quickly: forward finishes the row, back goes to the start of the row. The finish the row button always needs two presses. In one stitch mode, quick forward and back presses count as single stitches.</p>
     <div id="keyrows">${keyRowsHtml()}</div>
     <div class="row" style="margin:12px 0"><button class="btn" data-act="tech-lib">Technique library</button></div>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
@@ -1248,7 +1249,7 @@ let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 /* ---------- page turner / keyboard: these devices pair as a keyboard, so each button arrives as a key press ---------- */
-const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row']];
+const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row (press twice)']];
 const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row'};
 const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down'};
 const keyId=e=>e.key&&e.key!=='Unidentified'?e.key:e.code;
@@ -1259,7 +1260,20 @@ document.addEventListener('keydown',e=>{const k=keyId(e);if(!k||e.metaKey||e.ctr
   if(!C()||ui.edit||!$('#scroll')||$('.modal-bg')||e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select'))return;
   const a=keyAction(k);if(!a)return;e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   if(e.repeat)return; /* holding a button counts once */
-  const one=db.settings.press==='st';act[a==='row'?'row-done':a==='next'?(one?'st-plus':'run-plus'):(one?'st-undo':'run-minus')]();keepAwake()});
+  pressAct(a);keepAwake()});
+/* one press moves right away; a second quick press of the same button turns it into a whole-row move, counted from where the first press started.
+   In one-stitch mode quick presses are normal, so only the finish-the-row button uses the double press there. */
+let lastPress=null;
+function pressAct(a){const c=C(),t=Date.now(),one=db.settings.press==='st',L=lastPress;
+  if(L&&L.a===a&&t-L.t<50)return; /* switch bounce */
+  const dbl=L&&L.a===a&&L.c===c&&t-L.t<(a==='row'?1000:350);
+  if(a==='row'){if(dbl){lastPress=null;act['row-done']()}else{lastPress={a,c,t};toast('Press again to finish the row')}return}
+  if(one){lastPress={a,c,t};act[a==='next'?'st-plus':'st-undo']();return}
+  if(!dbl){lastPress={a,c,t,row:c.prog.row,st:c.prog.st,rep:c.repeat||1};act[a==='next'?'run-plus':'run-minus']();return}
+  lastPress=null;const from={row:L.row,st:L.st};
+  if(a==='next'){if(c.prog.row===L.row&&(c.repeat||1)===L.rep&&L.row<=c.rows)act['row-done']()}
+  else setProg(c.prog.row,0); /* already at the start of a row: the first press moved to the row before, so this goes to its start */
+  if((c.repeat||1)===L.rep){c.lastProg=from;save();requestDraw()}}
 /* keep the screen on while a chart is open */
 let wakeL=null,wakeBusy=false;
 async function keepAwake(){if(!navigator.wakeLock||wakeBusy)return;const want=db.settings.awake!==false&&!!$('#scroll')&&document.visibilityState==='visible';
