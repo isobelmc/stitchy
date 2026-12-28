@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-21.1420';
+const BUILD='2026-12-28.1345';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -882,14 +882,18 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
     const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
     return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
+/* scroll position that puts the line between crossed-off and remaining stitches so db.settings.donePct % of the stitch area is crossed off
+   (on the right for rows read right to left, on the left for rows read left to right) */
+function viewLeft(L,rtl,cx){const d=clamp(db.settings.donePct??25,0,50)/100,m=L.labW,w=CH.vw-2*m;return rtl?cx+L.cs-m-w*(1-d):cx-m-w*d}
 function scrollToCurrent(smooth){const c=C();syncRepLayout();const L=CH.lay;const sc=$('#scroll');if(!L||!sc)return;const row=Math.min(c.prog.row,c.rows);const y=L.rowY[row];if(y===undefined)return;
   const rtl=dirRTL(c,row);const st=c.prog.st;const cx=XP(L,rtl?(c.cols-st-1):st);let left;
-  if(db.settings.focus&&!ui.edit){const ahead=CH.vw<520?7:10,behind=CH.vw<520?3:5;left=rtl?(cx-ahead*L.cs-L.labW-PAD):(cx-behind*L.cs-L.labW-PAD)}else left=cx-CH.vw/2+L.cs/2;
+  left=ui.edit?cx-CH.vw/2+L.cs/2:viewLeft(L,rtl,cx);
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function logRow(n=1){const p=P();if(!p)return;p.log=p.log||[];const t=Date.now();for(let i=0;i<n;i++)p.log.push(t);if(p.log.length>3000)p.log=p.log.slice(-3000)}
 function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
 
 /* ---------- edit painting ---------- */
+let learnKey=null;
 let painting=false,undoStack=[];
 function snapshot(){const c=C();undoStack.push(JSON.stringify(packChart(c)));if(undoStack.length>30)undoStack.shift()}
 /* painting over any part of a cable clears the whole cable first */
@@ -908,7 +912,7 @@ window.addEventListener('resize',()=>{if(C()&&CH.lay&&$('#scroll')){layout();scr
 
 /* ---------- modal ---------- */
 function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.appendChild(bg);const f=$('input,textarea',bg);if(f&&!/color|checkbox|range|hidden|file/.test(f.type))setTimeout(()=>f.focus(),150)}
-function closeSheet(){const s=$('.modal-bg');if(s)s.remove()}
+function closeSheet(){learnKey=null;const s=$('.modal-bg');if(s)s.remove()}
 function v(id){const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):''}
 
 /* ---------- actions ---------- */
@@ -917,6 +921,12 @@ const act={
   'app-settings'(){const S=db.settings;const used=dehydrateDb().length;openSheet(`<h2>Settings</h2>
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
+    <label class="switch"><span>Keep the screen on while a chart is open</span><input type="checkbox" id="sawake" ${S.awake!==false?'checked':''}></label>
+    <div class="f" style="margin-top:12px"><label>Crossed-off stitches in view: <b id="sdonev">${S.donePct??25}%</b></label><input type="range" id="sdone" min="0" max="50" step="5" value="${S.donePct??25}" style="width:100%;padding:0;border:0;background:none;box-shadow:none" oninput="document.getElementById('sdonev').textContent=this.value+'%'"></div>
+    <div class="eyebrow" style="margin:16px 0 8px">Page turner or keyboard</div>
+    <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
+    <p class="hint">Pair it in the iPad's Bluetooth settings first. To set a button, tap Set, then press that button on the page turner.</p>
+    <div id="keyrows">${keyRowsHtml()}</div>
     <div class="row" style="margin:12px 0"><button class="btn" data-act="tech-lib">Technique library</button></div>
     <div class="eyebrow" style="margin:16px 0 8px">Backup and import</div><p class="hint">Everything lives on this device. Export a backup now and then. Import also takes projects converted from a spreadsheet with xlsx2stitchy.py.</p>
     <div class="row" style="margin:10px 0"><button class="btn pri" data-act="export-all">Export backup</button><label class="btn">Restore a backup<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label><button class="btn" data-act="copy-all">Copy to clipboard</button></div>
@@ -925,7 +935,9 @@ const act={
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
   'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
-  'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns')});save();applyTheme();closeSheet();render()},
+  'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns'),awake:v('sawake'),donePct:+v('sdone'),press:v('spress')});save();applyTheme();closeSheet();render()},
+  'key-learn'(el){learnKey=learnKey===el.dataset.k?null:el.dataset.k;el.blur();$('#keyrows').innerHTML=keyRowsHtml()},
+  'key-reset'(){db.settings.keys={};learnKey=null;save();$('#keyrows').innerHTML=keyRowsHtml()},
   how(el){toast(el.dataset.how)},
   tech(el){techSheet(el.dataset.name)},
   'tech-lib'(){techLibSheet()},
@@ -1023,6 +1035,9 @@ const act={
   /* tap on the chart: finish the current run of identical stitches (same color and symbol) and land on the next change */
   'run-plus'(){const c=C();if(c.prog.row>c.rows)return;const {row,st}=c.prog;const g=rowSeq(c,row).find(r=>st>=r.start&&st<r.end);const i=g?g.end:st+1;
     const n=normalizeProg(c,row,i);if(n.row>c.rows)toast('Chart complete');else if(n.row>row)toast('Row '+row+' done');setProg(n.row,n.st)},
+  /* back to the start of the current run, or of the run before it when already at a start */
+  'run-minus'(){const c=C();let {row,st}=c.prog;if(row>c.rows){row=c.rows;st=c.cols}
+    for(;row>=1;row--,st=c.cols){const g=rowSeq(c,row).filter(r=>r.s!=='ns'&&r.start<st).pop();if(g){setProg(row,g.start);return}}},
   'row-done'(){const c=C();if(c.prog.row>c.rows)return;const row=c.prog.row+1;if(row>c.rows)toast('Chart complete');setProg(row,0)},
   'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};save();updateReadout();scrollToCurrent(true);requestDraw()},
   restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;c.repeat=1;setProg(1,0);toast('Back at the start')},
@@ -1232,8 +1247,26 @@ document.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);tapStart
 let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
-document.addEventListener('keydown',e=>{if(!C()||ui.edit||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key===' '){act['st-plus']();e.preventDefault()}if(e.key==='ArrowLeft')act['st-undo']();if(e.key==='Enter')act['row-done']()});
-(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();pdfLoadAll()})();
+/* ---------- page turner / keyboard: these devices pair as a keyboard, so each button arrives as a key press ---------- */
+const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row']];
+const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row'};
+const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down'};
+const keyId=e=>e.key&&e.key!=='Unidentified'?e.key:e.code;
+function keyAction(k){const K=db.settings.keys||{};return K[k]||KEY_DEFAULTS[k]}
+function keyRowsHtml(){const all={...KEY_DEFAULTS,...(db.settings.keys||{})};return KEY_ACTS.map(([id,label])=>`<div class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${label}</b><br><span class="hint">${learnKey===id?'Press the button now':esc(Object.keys(all).filter(k=>all[k]===id).map(k=>KEY_NAMES[k]||k).join(', ')||'Not set')}</span></span><button class="btn ${learnKey===id?'on':''}" data-act="key-learn" data-k="${id}">${learnKey===id?'Cancel':'Set'}</button></div>`).join('')+`<button class="btn" data-act="key-reset">Reset buttons</button>`}
+document.addEventListener('keydown',e=>{const k=keyId(e);if(!k||e.metaKey||e.ctrlKey||e.altKey||/^(Shift|Control|Alt|Meta|CapsLock)$/.test(k))return;
+  if(learnKey){e.preventDefault();if(e.repeat)return;const id=learnKey;learnKey=null;db.settings.keys={...(db.settings.keys||{}),[k]:id};save();const kr=$('#keyrows');if(kr)kr.innerHTML=keyRowsHtml();toast(`${KEY_NAMES[k]||k} set`);return}
+  if(!C()||ui.edit||!$('#scroll')||$('.modal-bg')||e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select'))return;
+  const a=keyAction(k);if(!a)return;e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  if(e.repeat)return; /* holding a button counts once */
+  const one=db.settings.press==='st';act[a==='row'?'row-done':a==='next'?(one?'st-plus':'run-plus'):(one?'st-undo':'run-minus')]();keepAwake()});
+/* keep the screen on while a chart is open */
+let wakeL=null,wakeBusy=false;
+async function keepAwake(){if(!navigator.wakeLock||wakeBusy)return;const want=db.settings.awake!==false&&!!$('#scroll')&&document.visibilityState==='visible';
+  if(!want){if(wakeL){const w=wakeL;wakeL=null;w.release().catch(()=>{})}return}
+  if(wakeL&&!wakeL.released)return;wakeBusy=true;try{wakeL=await navigator.wakeLock.request('screen')}catch(e){wakeL=null}wakeBusy=false}
+document.addEventListener('click',()=>setTimeout(keepAwake,0));document.addEventListener('visibilitychange',keepAwake);
+(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll()})();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
 (function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
