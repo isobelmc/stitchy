@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-28.1355';
+const BUILD='2026-12-28.1410';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -738,6 +738,9 @@ function lbjCols(c){const L=c.lbj;if(!L||!(L.every>0))return null;const key=L.ev
 function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return null;const f0=c.lbj.from||1;const order=[];for(let r=row;r>=f0;r--)order.push(r);for(let r=row+1;r<=c.rows;r++)order.push(r);for(const r of order){const m=new Map();c.cells[r-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;m.set(x[0],(m.get(x[0])||0)+1)});
   const e=[...m.entries()].sort((a,b)=>b[1]-a[1]);if(e.length<2)continue;const main=lum((c.palette[e[0][0]]||{}).hex);const cand=e.slice(1).sort((a,b)=>a[1]-b[1]||Math.abs(lum((c.palette[b[0]]||{}).hex)-main)-Math.abs(lum((c.palette[a[0]]||{}).hex)-main));return cand[0][0]}
   return null}
+/* split runs where an LBJ stitch falls inside them, so counts read up to the LBJ stitch and after it (x ascending) */
+function lbjSplit(c,row,groups){const B=lbjCols(c);if(!B||!B.length||lbjYarn(c,row)===null)return groups;const cuts=[...B].sort((a,b)=>a-b);
+  return groups.flatMap(g=>{if(g.cable||g.s==='ns'||g.s==='cut')return [g];const e=[g.x0,...cuts.filter(x=>x>g.x0&&x<g.x1),g.x1];return e.slice(1).map((x1,i)=>({...g,x0:e[i],x1,n:x1-e[i]}))})}
 function lbjChip(c){const row=c.prog.row;const k=lbjYarn(c,row);if(k===null)return '';const pl=c.palette[k]||{hex:'#ccc',name:'?'};const pr=P();const first=row===(c.lbj.from||1);
   return `<span class="y" title="Ladderback jacquard stitch: one every ${c.lbj.every} sts"><i style="background:${pl.hex}"></i>LBJ · ${esc(pr?yarnLabel(pr,pl.name):pl.name)}<em>${first?'backward-loop cast on, ':''}every ${c.lbj.every} sts</em></span>`}
 function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)+lbjChip(c)}
@@ -844,8 +847,8 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
       let done=false,now=false;if(rowDone)done=true;else if(cur){done=rrtl?(x>=c.cols-st):(x<st);now=rrtl?(x===c.cols-st-1):(x===st)}
       if(done){g.fillStyle=dark?'rgba(8,10,14,.62)':'rgba(255,255,255,.66)';g.fillRect(px,y,cs,cs);g.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.4)';g.beginPath();g.arc(px+cs/2,y+cs/2,Math.max(1.5,cs*.09),0,7);g.fill()}
       if(now&&cs<8){g.fillStyle='#C2187A';g.fillRect(px-1,y-1,cs+2,cs+2)}else if(now){const lw=Math.max(2,cs*.1);g.lineWidth=lw;g.strokeStyle='#000';g.strokeRect(px+lw/2,y+lw/2,cs-lw,cs-lw);g.lineWidth=lw*.5;g.strokeStyle='#fff';g.strokeRect(px+lw*1.25,y+lw*1.25,cs-lw*2.5,cs-lw*2.5)}}
-    /* run counts: one label per run of 4+ same-color stitches; on the current row it shows what is left */
-    if(showRuns&&!rowDone){for(const gr of rowGroups(c,r)){const x=gr.x0,e=gr.x1,n=gr.n;
+    /* run counts: one label per run of 4+ same-color stitches, split at LBJ stitches; on the current row it shows what is left */
+    if(showRuns&&!rowDone){for(const gr of lbjSplit(c,r,rowGroups(c,r))){const x=gr.x0,e=gr.x1,n=gr.n;
       if(!gr.cable&&gr.s!=='ns'&&gr.s!=='cut'&&n>=4&&e>c0&&x<c1){let label=n,active=false,a=x,b=e;
         if(cur){if(rrtl){b=Math.min(e,c.cols-st)}else{a=Math.max(x,st)}const rem=b-a;if(rem<=0)continue;active=rem<n||(rrtl?(c.cols-st-1>=x&&c.cols-st-1<e):(st>=x&&st<e));label=rem}
         let mx;if(L.off){const vx=L.vis.filter(q=>q>=a&&q<b);if(vx.length<2||vx.length<b-a||XP(L,vx[vx.length-1])-XP(L,vx[0])>(vx.length-1)*cs+1)continue;const p0=XP(L,vx[0]),p1=XP(L,vx[vx.length-1])+cs;const curx=rrtl?(c.cols-st-1):st;mx=active&&L.off[curx]>=0?clamp(XP(L,curx)+cs/2+(rrtl?-2.5:3.5)*cs,p0+1.2*cs,p1-1.2*cs):(p0+p1)/2}
@@ -877,7 +880,7 @@ function updateReadout(){const c=C();const ro=$('#readout');if(ro){ro.innerHTML=
 function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class="run cur">Chart complete</span>`;
   const multi=c.palette.length>1&&new Set(c.cells.flat().filter(x=>x[1]!=='ns').map(x=>x[0])).size>1;
   return rowSeq(c,row).filter(r=>r.s!=='ns').map(r=>{const end=r.end;const cls=end<=st?'done':(r.start<=st?'cur':'');const col=c.palette[r.c]||{hex:'#ccc',name:'?'};const sym=SYMBOLS[r.s]||SYMBOLS[''];
-    const left=cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'';
+    const parts=lbjSplit(c,row,[r]).map(q=>q.n);if(dirRTL(c,row))parts.reverse();const left=(parts.length>1?` <em title="Stitches between LBJ stitches">(${parts.join(' | ')})</em>`:'')+(cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'');
     let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;else if(r.s==='etc')label='··· repeat across';
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=symShort(c,row,r.s);label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
     const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
