@@ -61,7 +61,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
   .ptext{font-size:15px}
 }
 /* ---------- nav (unused) ---------- */
-.zen .nav,.zen .top,.zen .work .sp,.zen .rowcolors,.zen .readout{display:none!important}
+.zen .nav,.zen .top:not(.hasback),.zen .work .sp,.zen .rowcolors,.zen .readout{display:none!important}
 .zen .work{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
 .zen .knitfoot{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nav{width:var(--nav);flex:none;background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 10px)}
@@ -179,7 +179,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .work .sp{min-width:0;background:var(--sf);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-direction:column;gap:8px;max-height:38dvh;overflow:auto}
 .work .sp h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .work .sp .ptext{font-size:16px}
-.work .sp .acts{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.work .sp .acts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:4px}.work .sp .acts .btn{justify-content:center;white-space:nowrap}.work .sp .acts .wide{grid-column:1/-1}
 .work .wm{min-height:0;min-width:0;display:flex;flex-direction:column}
 @media (min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
 /* chart box */
@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-29.1115';
+const BUILD='2026-12-29.1140';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -417,7 +417,7 @@ let ui={zen:false,view:'projects',pid:null,chartId:null,stepId:null,edit:false,b
 try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
 function P(){return db.projects.find(p=>p.id===ui.pid)}
 function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
-function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs}))}catch(e){}}
+function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs,trail:ui.trail||[],workMode:ui.workMode}))}catch(e){}}
 function go(patch){Object.assign(ui,patch);persistUi();render()}
 
 /* ---------- pattern text rendering ---------- */
@@ -463,8 +463,9 @@ function render(){
   if(ui.view==='chart'&&!C())ui.view='charts';
   const V={projects:projectsView,over:overView,pat:patView,work:workView,charts:chartsView,chart:chartView,counters:countersView,settings:settingsView};
   const [title,body,flush]=(V[ui.view]||projectsView)();
+  const bk=backBtn();
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
-  app.innerHTML=navHtml()+`<section class="main"><header class="top">${title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
+  app.innerHTML=navHtml()+`<section class="main"><header class="top ${bk?'hasback':''}">${bk}${bk?title.replace(/<button class="btn" data-act="work-rows"[\s\S]*?<\/button>/,''):title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
   /* full screen only while a chart is showing: written rows and steps without a chart have no button to leave it, so they keep the step panel */
   document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work')&&!!$('#scroll'));
   if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
@@ -608,7 +609,7 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
     ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
-    <div class="acts">${(ch&&hasRows)?`<button class="btn" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
+    <div class="acts">${(ch&&hasRows)?`<button class="btn wide" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show written rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
   const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
@@ -770,7 +771,7 @@ function focusCs(){const sc=$('#scroll');if(!sc)return ui.cs;const w=sc.clientWi
 /* cell size that fits the chart width (Fit) or the whole chart (pinch zoom never goes below it) */
 function fitCs(widthOnly){const c=C(),sc=$('#scroll');if(!c||!sc)return ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;
   const nDiv=(c.showPct?[25,50,75].filter(p=>{const r=Math.round(c.rows*p/100);return r>0&&r<c.rows}).length:0)+c.markers.filter(m=>m.row>1&&m.row<=c.rows).length;
-  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const ri=repOn(c)&&!ui.edit?repInfo(c):null;const nc=ri?ri.left+ri.rep+ri.off+3.2:c.cols;const w=(sc.clientWidth-2*PAD-2*labW)/nc;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
+  let cs=64;for(let i=0;i<4;i++){const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);const ri=repOn(c)&&!ui.edit?repInfo(c):null;const nc=ri?ri.left+ri.rep+ri.off+1:c.cols;const w=(sc.clientWidth-2*PAD-2*labW)/nc;cs=widthOnly?w:Math.min(w,(sc.clientHeight-2*PAD-labH-nDiv*DH)/c.rows)}
   return clamp(Math.floor(cs*10)/10,1,64)}
 /* zoom to cell size cs, keeping chart point (ax cells across, fy fraction down) under viewport point (mx,my) */
 function zoomTo(cs,ax,fy,mx,my){const sc=$('#scroll');if(!sc||!CH.lay)return;cs=clamp(cs,Math.min(fitCs(),ui.cs),64);
@@ -802,11 +803,11 @@ function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():u
   const rowY={};const divs=[];let y=PAD;
   order.forEach(r=>{rowY[r]=y;y+=cs;const k=c.topDown?r:r-1;const list=between[k];if(list&&(c.topDown?r<c.rows:r>1)){list.forEach(d=>{divs.push({y,...d});y+=DH})}});
   const ri=repOn(c)&&!ui.edit?repInfo(c):null;let off=null,vis=null,gaps=[],CW=c.cols*cs,repK=0;
-  if(ri){const k0=repAt(c,ri,curStX(c));repK=k0===-1?0:k0===-2?ri.K-1:k0;off=new Float64Array(c.cols).fill(-1);vis=[];const gw=Math.max(cs*1.6,30);let px=0;const lo=c.cols-ri.off-(repK+1)*ri.rep;
+  if(ri){const k0=repAt(c,ri,curStX(c));repK=k0===-1?0:k0===-2?ri.K-1:k0;off=new Float64Array(c.cols).fill(-1);vis=[];const gw=Math.max(cs*.42,14);let px=0;const lo=c.cols-ri.off-(repK+1)*ri.rep;
     const put=(a,b)=>{for(let x=a;x<b;x++){off[x]=px;vis.push(x);px+=cs}};
     put(0,ri.left);gaps.push({px,w:gw,n:ri.K-1-repK});px+=gw;put(lo,lo+ri.rep);gaps.push({px,w:gw,n:repK});px+=gw;put(c.cols-ri.off,c.cols);CW=px}
-  const H=y+PAD+labH,W=PAD*2+labW*2+CW;
-  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW,dotW,ri,off,vis,gaps,CW,repK};
+  const repH=ri?30:0;const H=y+repH+PAD+labH,W=PAD*2+labW*2+CW;
+  CH.lay={cs,labW,labH,rowY,divs,order,W,H,x0:PAD+labW,dotW,ri,off,vis,gaps,CW,repK,repH};
   const sp=$('#spacer');sp.style.width=W+'px';sp.style.height=H+'px';sizeCanvas()}
 function sizeCanvas(){const sc=$('#scroll'),cv=$('#cv');if(!sc||!cv)return;const dpr=devicePixelRatio||1;const w=sc.clientWidth,h=sc.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';CH.dpr=dpr;CH.vw=w;CH.vh=h}
 function rowAtY(y){const L=CH.lay;for(const r of L.order){const t=L.rowY[r];if(y>=t&&y<t+L.cs)return r}return 0}
@@ -864,10 +865,8 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
       const rc=c.cells[r-1];const real=q=>q>=0&&q<c.cols&&rc[q][1]!=='ns';for(const bx of lbjC){const xr=bx<c.cols?bx:bx-1;if(L.off&&L.off[xr]<0)continue;if(!real(bx<c.cols?bx:bx-1)||(bx>0&&bx<c.cols&&!real(bx-1)))continue;const lx=bx<c.cols?XP(L,bx):XP(L,bx-1)+cs;if(!L.off&&(lx<sx-cs||lx>sx+vw+cs))continue;
         g.fillStyle=hex;rrect(g,lx-w/2,y+(cs-h)/2,w,h,w/2);g.fill();g.lineWidth=1.25;g.strokeStyle=lum(hex)>.55?'rgba(0,0,0,.85)':'rgba(255,255,255,.9)';g.stroke()}}
     if(cur){g.strokeStyle='#C2187A';g.lineWidth=2;g.strokeRect(L.x0+1,y+1,L.CW-2,cs-2)}}
-  /* folded repeats: a hatched gap column with the number of copies it stands for */
-  if(L.gaps.length){const t0=PAD,t1=L.H-PAD-L.labH;L.gaps.forEach(gp=>{const gx=L.x0+gp.px;g.fillStyle=dark?'#12151C':'#FFFFFF';g.fillRect(gx,t0,gp.w,t1-t0);if(!gp.n)return;g.fillStyle=dark?'#1C2029':'#EEF0F4';g.fillRect(gx+3,t0,gp.w-6,t1-t0);
-    g.strokeStyle=dark?'rgba(255,255,255,.18)':'rgba(0,0,0,.16)';g.setLineDash([3,4]);g.beginPath();g.moveTo(gx+gp.w/2,t0);g.lineTo(gx+gp.w/2,t1);g.stroke();g.setLineDash([]);
-    const lab='×'+gp.n;g.font=`800 ${Math.round(clamp(cs*.42,10,14))}px ${FONT}`;const tw=g.measureText(lab).width+10,th=20;const ly=clamp(sy+vh/2,t0+th,t1-th);g.fillStyle='#2A2F3A';rrect(g,gx+gp.w/2-tw/2,ly-th/2,tw,th,th/2);g.fill();g.fillStyle='#fff';g.fillText(lab,gx+gp.w/2,ly+1)})}
+  /* folded repeats: clear the gaps on both sides of the one repeat that is drawn */
+  if(L.gaps.length){const t0=PAD,t1=L.H-PAD-L.labH-L.repH;g.fillStyle=dark?'#12151C':'#FFFFFF';L.gaps.forEach(gp=>{g.fillRect(L.x0+gp.px,t0-2,gp.w,t1-t0+4)});}
   L.divs.forEach(d=>{if(d.y+DH<sy||d.y>sy+vh)return;const colr=d.pct?'#FFB020':'#A78BFA';g.strokeStyle=colr;g.lineWidth=d.pct?1.5:2.5;if(d.pct)g.setLineDash([6,5]);g.beginPath();g.moveTo(L.x0,d.y+DH/2);g.lineTo(L.x0+L.CW,d.y+DH/2);g.stroke();g.setLineDash([]);
     g.font=`700 11px ${FONT}`;const tw=g.measureText(d.label).width+16;const lx=clamp(sx+vw/2-tw/2,L.x0,L.x0+L.CW-tw);g.fillStyle=colr;rrect(g,lx,d.y+3,tw,DH-6,5);g.fill();g.fillStyle='#0B0D12';g.fillText(d.label,lx+tw/2,d.y+DH/2+.5)});
   const bg=dark?'#12151C':'#FFFFFF';const labF=Math.round(clamp(cs*.45,10,13));g.font=`600 ${labF}px ${FONT}`;
@@ -877,6 +876,13 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle=yv.work?'#C2187A':'rgba(0,0,0,.35)';g.lineWidth=yv.work?2:1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
   const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(const x of XB){const n=c.cols-x;if(step>1&&!L.off&&n%step!==0&&n!==1)continue;g.fillText(n,XP(L,x)+cs/2,sy+vh-L.labH/2)}
+  /* brackets round that repeat, with how many times it is worked underneath, always in view above the stitch numbers */
+  if(L.gaps.length){const paper=dark?'#12151C':'#FFFFFF',ink=dark?'#E8EBF2':'#16191C',th=24;const end=L.H-PAD-L.labH-L.repH,floor=sy+vh-L.labH-L.repH,t0=PAD,t1=Math.min(end,floor);
+    if(end>floor){g.fillStyle=paper;g.fillRect(sx,floor,vw,L.repH)}
+    const [gl,gr]=L.gaps,bw=clamp(cs*.09,2,4),arm=gl.w*.62,lo=sx+L.labW+PAD,hi=sx+vw-L.labW-PAD;const xl=L.x0+gl.px+gl.w*.3,xr=L.x0+gr.px+gr.w*.7;g.strokeStyle=ink;g.lineWidth=bw;g.lineJoin='miter';
+    [[xl,1],[xr,-1]].forEach(([x,d])=>{if(x<lo-2||x>hi+2)return;g.beginPath();g.moveTo(x+d*arm,t0+bw/2);g.lineTo(x,t0+bw/2);g.lineTo(x,t1-bw/2);g.lineTo(x+d*arm,t1-bw/2);g.stroke()});
+    const vl=Math.max(xl,lo),vr=Math.min(xr,hi),lab='× '+L.ri.K;g.font=`800 15px ${FONT}`;const tw=g.measureText(lab).width+20;
+    if(vr-vl>16){const lx=(vl+vr)/2,ly=t1+3+th/2;g.fillStyle=ink;rrect(g,lx-tw/2,ly-th/2,tw,th,th/2);g.fill();g.fillStyle=paper;g.fillText(lab,lx,ly+1)}}
 }
 function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
 function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();let col=Math.floor((x-L.x0)/L.cs);if(L.off){col=L.vis.find(q=>x>=XP(L,q)&&x<XP(L,q)+L.cs);if(col===undefined)return null}if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
@@ -919,12 +925,16 @@ window.addEventListener('resize',()=>{if(C()&&CH.lay&&$('#scroll')){layout();scr
 
 /* ---------- modal ---------- */
 function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.appendChild(bg);const f=$('input,textarea',bg);if(f&&!/color|checkbox|range|hidden|file/.test(f.type))setTimeout(()=>f.focus(),150)}
+/* remember the current place before a pattern link leads away from it */
+function leaveTrail(){if(ui.view!=='work'&&ui.view!=='chart'&&ui.view!=='over'&&ui.view!=='pat')return;ui.trail=(ui.trail||[]).slice(-7);ui.trail.push({view:ui.view,stepId:ui.stepId,chartId:ui.chartId,workMode:ui.workMode})}
+function backBtn(){const b=(ui.trail||[])[(ui.trail||[]).length-1],p=P();if(!b||!p||!/^(work|chart)$/.test(ui.view))return '';let l='';if(b.view==='work'){const i=p.steps.findIndex(x=>x.id===b.stepId);if(i<0)return '';l=`step ${i+1}: ${p.steps[i].title}`}else if(b.view==='chart'){const c=p.charts.find(x=>x.id===b.chartId);if(!c)return '';l=c.name}else l=b.view==='pat'?'Pattern':'Overview';
+  if(l.length>34)l=l.slice(0,33).trim()+'…';return `<button class="btn pri goback" data-act="go-back">${I.back}Back to ${esc(l)}</button>`}
 function closeSheet(){learnKey=null;const s=$('.modal-bg');if(s)s.remove()}
 function v(id){const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):''}
 
 /* ---------- actions ---------- */
 const act={
-  nav(el){const vv=el.dataset.v;ui.edit=false;if(vv==='projects')ui.pid=null;go({view:vv})},
+  nav(el){const vv=el.dataset.v;ui.edit=false;if(!(el.closest('.top')&&vv==='charts'))ui.trail=[];if(vv==='projects')ui.pid=null;go({view:vv})},
   'app-settings'(){const S=db.settings;const used=dehydrateDb().length;openSheet(`<h2>Settings</h2>
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
@@ -986,7 +996,7 @@ const act={
     autoLinkCharts(p);save();ui.patEdit=false;toast(`${p.steps.length} steps${intro.length?', '+intro.length+' intro blocks':''}`);go({view:'settings'})},
   'undo-last'(){const u=UNDO.pop();if(!u)return;const p=db.projects.find(x=>x.id===u.pid);if(!p)return;p.steps=JSON.parse(u.steps);p.counters=JSON.parse(u.counters);save();toast('Undid: '+u.label);render()},
   'toggle-step'(el,e){e.stopPropagation();pushUndo('step check');const s=P().steps.find(s=>s.id===el.dataset.id);s.done=!s.done;save();render()},
-  'work-step'(el){go({view:'work',stepId:el.dataset.id})},
+  'work-step'(el){if(el.closest('.modal'))leaveTrail();closeSheet();go({view:'work',stepId:el.dataset.id})},
   'work-chart'(el){ui.edit=false;go({chartId:el.dataset.id,workMode:'chart'})},
   'work-mode'(el){go({workMode:el.dataset.m})},
   'work-rows'(el){ui.edit=false;go({view:'work',stepId:el.dataset.id,workMode:'rows'})},
@@ -996,9 +1006,11 @@ const act={
     if(d>0){i++;logRow();if(cn)cn.count++;if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else{i=Math.max(0,i-1);if(cn&&cn.count>0)cn.count--}
     s.rowIdx=i;save();render()},
   'wrow-jump'(el){const s=P().steps.find(x=>x.id===ui.stepId);s.rowIdx=+el.dataset.i;save();render()},
+  /* return to the step or chart that a pattern link was opened from */
+  'go-back'(){const b=(ui.trail||[]).pop();if(b){ui.edit=false;go(b)}},
   'show-pattern'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat){toast('Section not found');return}const st=p.steps.find(x=>normName(x.title)===normName(pat.name));
     openSheet(`<h2>${esc(pat.name)}</h2><div class="steps">${pat.rows.map(r=>`<div class="step" style="cursor:default"><div class="b"><div class="ptext" style="font-size:15px;white-space:normal">${renderPattern(r,p).replace(/<a class="refl"[^>]*>|<\/a>/g,'')}</div></div></div>`).join('')}</div>
-    <div class="row spread" style="margin-top:14px"><span class="hint">Rows as defined in the pattern. Close to return to where you were.</span><span class="row">${(()=>{const ex=p.charts.find(c=>c.fromSection===pat.name);return ex?`<button class="btn" data-act="open-chart" data-id="${ex.id}">Open chart</button><button class="btn ghost" data-act="chart-from-section" data-name="${esc(pat.name)}">Remake</button>`:`<button class="btn" data-act="chart-from-section" data-name="${esc(pat.name)}">Make a chart</button>`})()}${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
+    <div class="row spread" style="margin-top:14px"><span class="hint">Rows as written in the pattern. If you open the chart or step, a Back button brings you back here.</span><span class="row">${(()=>{const ex=p.charts.find(c=>c.fromSection===pat.name);return ex?`<button class="btn" data-act="open-chart" data-id="${ex.id}">Open chart</button><button class="btn ghost" data-act="chart-from-section" data-name="${esc(pat.name)}">Remake</button>`:`<button class="btn" data-act="chart-from-section" data-name="${esc(pat.name)}">Make a chart</button>`})()}${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
   /* draw a chart from a written section: width from the first stated stitch count, else 20; rows parsed like the written-rows importer */
   'chart-from-section'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat)return;
     const old=p.charts.find(c=>c.fromSection===pat.name);if(old){p.charts=p.charts.filter(c=>c!==old);p.steps.forEach(x=>{x.chartIds=(x.chartIds||[]).filter(id=>id!==old.id);if(x.chartId===old.id)x.chartId=x.chartIds[0]||''})}
@@ -1012,7 +1024,7 @@ const act={
     c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.compact=true;c.rowCounts=realCounts;c.note='Drawn from the written rows. ··· means the repeat continues across; the stitch count shown is the real one from the pattern.';
     p.charts.push(c);const st=p.steps.find(x=>normName(x.title)===normName(pat.name));if(st){st.chartIds=[...(st.chartIds||(st.chartId?[st.chartId]:[])),c.id];st.chartId=st.chartId||c.id}
     p.steps.forEach(x=>{if(x===st)return;if(normName(x.text).includes(normName(pat.name))&&!(x.chartIds||[]).includes(c.id)){x.chartIds=[...(x.chartIds||(x.chartId?[x.chartId]:[])),c.id];x.chartId=x.chartId||c.id}});
-    save();closeSheet();if(res.errors.length)toast(res.errors.length+' row(s) did not parse cleanly');ui.edit=false;if(st)go({view:'work',stepId:st.id,chartId:c.id,workMode:'chart'});else go({view:'chart',chartId:c.id})},
+    leaveTrail();save();closeSheet();if(res.errors.length)toast(res.errors.length+' row(s) did not parse cleanly');ui.edit=false;if(st)go({view:'work',stepId:st.id,chartId:c.id,workMode:'chart'});else go({view:'chart',chartId:c.id})},
   'close-sheet'(){closeSheet()},
   'new-step'(){stepEditor(null)},
   'edit-step'(el){stepEditor(el.dataset.id)},
@@ -1035,7 +1047,7 @@ const act={
     <div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="f"><textarea id="ct" style="font-family:ui-monospace,monospace;min-height:220px" placeholder="AABBAABB\nABBAABBA\nBBAABBAA"></textarea></div>
     <label class="switch"><span>Knit in the round</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-import-chart">Import</button></div>`)},
   'do-import-chart'(){const c=newChart(v('cn').trim()||'Imported chart',1,1);if(!chartFromText(c,v('ct'))){toast('Nothing to import');return}c.inRound=v('cir');P().charts.push(c);save();closeSheet();go({view:'chart',chartId:c.id})},
-  'open-chart'(el){ui.edit=false;go({view:'chart',chartId:el.dataset.id})},
+  'open-chart'(el){if(el.closest('.modal'))leaveTrail();closeSheet();ui.edit=false;go({view:'chart',chartId:el.dataset.id})},
   'open-chart-edit'(el){ui.edit=true;go({view:'chart',chartId:el.dataset.id})},
   'edit-toggle'(){ui.edit=!ui.edit;{const c=C();if(c&&c.cells)REPC.delete(c.cells)}undoStack=[];render()},
   legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
