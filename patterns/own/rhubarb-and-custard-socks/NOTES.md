@@ -1,0 +1,11 @@
+# Rhubarb and Custard Socks (zaneteknits), 2026-12-29
+
+**PDF**: 9 pages, 3 sizes in `a (b, c)` style, real text, no annotations. One 8 x 8 two-colour chart on page 5, drawn twice as vectors (shaded = CC, then shaded = MC). Start lines per size: st 7, 1, 3. No knitter highlights, so the default size is the sample's (2).
+
+**What worked**: the chart is read straight from the filled vector rectangles (`page.get_drawings()`), no rasterizing. The two drawings are exact inverses, which checks every cell. `bySize` draws the full round (56, 64, 72 sts) from each size's start st, `repeatEvery` 8 with an offset so the brackets match the chart's own sts 1 to 8. Text is cut by anchors; techniques are repeated in the step that uses them. The script recomputes the toe, gusset, short row, heel flap and leg counts for all sizes, and checks that the sole centre lands on st 8 and the chart restarts at st 2 after the gusset.
+
+**Failed first time**: 5 (ordinals `7th (1st, 3rd) st` are not filtered; rewritten as `st 7 (1, 3)`), 10 (heel flap rows 2 on are whole blocks per size, kept as three "size X only" steps), 14 (the PDF names a "Chart B" that does not exist; and a step titled just `Gusset` made every "gusset" a link, so it is `Gusset increases`), 23 (open-ended chart: 12 repeats as a ceiling, percentages off).
+
+**Not charted**: the gusset and heel flap (check 27, width changes every round). The chart note says which sts the gusset replaces.
+
+**App gap seen**: the Overview yardage estimate comes out at about half the pattern's own amounts, since toe, heel and cuff are not counted fully.

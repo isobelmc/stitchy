@@ -73,6 +73,7 @@ The list every pattern goes through, in order, whether it is converted here by h
 | Sophie Hood | PetiteKnit, written only, one section | none | pass | 8 (single heading), 9 (paragraph merges) |
 | A Thousand and One Suns Cowl | zaneteknits, one size, CMYK raster chart with numbering | 1 two-colour chart, repeat twice | pass | 1 (CMYK), 16 (lines under grey blocks), 8 (sentence boundaries), 19 (repeat count in text only) |
 | Zipper Sweater Light Man | PetiteKnit, written only, raglan | none | pass | 9 (row label joins), 26 (stitch distributions stay prose) |
+| Rhubarb and Custard Socks | zaneteknits, 3 sizes, toe-up socks, 8 x 8 vector chart drawn twice (inverse colours) | 1 two-colour chart, per-size start sts, one copy per sock | pass | 5 (ordinal size group), 10 (heel flap blocks per size), 14 (reference to a missing Chart B), 23 (open-ended repeat) |
 | sirena | Cookie the Knitter, vector cable/lace charts with repeat boxes, 8 sizes | built, not verified (batch stopped on rate limit) | check in app before knitting | 28 |
 | porcelain | leKnit, 25 small raster chart images with highlight marks, 6 sizes | built, not verified (batch stopped on rate limit) | check in app before knitting | 28 |
 
