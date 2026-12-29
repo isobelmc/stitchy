@@ -265,7 +265,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.1346';
+const BUILD='2026-12-29.1348';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -853,8 +853,11 @@ function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return n
 /* split runs where an LBJ stitch falls inside them, so counts read up to the LBJ stitch and after it (x ascending) */
 function lbjSplit(c,row,groups){const B=lbjCols(c);if(!B||!B.length||lbjYarn(c,row)===null)return groups;const cuts=[...B].sort((a,b)=>a-b);
   return groups.flatMap(g=>{if(g.cable||g.s==='ns'||g.s==='cut')return [g];const e=[g.x0,...cuts.filter(x=>x>g.x0&&x<g.x1),g.x1];return e.slice(1).map((x1,i)=>({...g,x0:e[i],x1,n:x1-e[i]}))})}
-/* stops for tap / page turner in knitting order: color runs, also stopping at every LBJ stitch */
-function rowStops(c,row){const rtl=dirRTL(c,row);const g=lbjSplit(c,row,rowGroups(c,row));return (rtl?[...g].reverse():g).map(r=>({...r,start:rtl?c.cols-r.x1:r.x0,end:rtl?c.cols-r.x0:r.x1}))}
+/* in Repeat view a run that crosses into the next repeat stops at the bracket, so the marker always walks to the edge before the view moves on */
+function repSplit(c,groups){if(!repOn(c)||ui.edit)return groups;const ri=repInfo(c);if(!ri)return groups;const cuts=[];for(let k=ri.K;k>=0;k--)cuts.push(c.cols-ri.off-k*ri.rep);
+  return groups.flatMap(g=>{if(g.cable||g.s==='ns'||g.s==='cut')return [g];const e=[g.x0,...cuts.filter(x=>x>g.x0&&x<g.x1),g.x1];return e.slice(1).map((x1,i)=>({...g,x0:e[i],x1,n:x1-e[i]}))})}
+/* stops for tap / page turner in knitting order: color runs, also stopping at every LBJ stitch and repeat edge */
+function rowStops(c,row){const rtl=dirRTL(c,row);const g=repSplit(c,lbjSplit(c,row,rowGroups(c,row)));return (rtl?[...g].reverse():g).map(r=>({...r,start:rtl?c.cols-r.x1:r.x0,end:rtl?c.cols-r.x0:r.x1}))}
 function lbjChip(c){const row=c.prog.row;const k=lbjYarn(c,row);if(k===null)return '';const pl=c.palette[k]||{hex:'#ccc',name:'?'};const pr=P();const first=row===(c.lbj.from||1);
   return `<span class="y" title="Ladderback jacquard stitch: one every ${c.lbj.every} sts"><i style="background:${pl.hex}"></i>LBJ · ${esc(pr?yarnLabel(pr,pl.name):pl.name)}<em>${first?'backward-loop cast on, ':''}every ${c.lbj.every} sts</em></span>`}
 function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowYarns(c,row),prev=rowYarns(c,row-1),next=rowYarns(c,row+1);if(cur.length<2&&!c.rowYarn){return `<span class="lbl">Row ${row}</span>`+countHtml(c)+lbjChip(c)}
@@ -904,7 +907,7 @@ function curStX(c){const row=Math.min(c.prog.row,c.rows);const st=clamp(c.prog.s
 function repAt(c,ri,x){const n=c.cols-x;if(n<=ri.off)return -1;const k=Math.floor((n-ri.off-1)/ri.rep);return k>=ri.K?-2:k}
 function stRepLabel(c){const ri=repInfo(c);if(!ri||c.prog.row>c.rows)return '';const k=repAt(c,ri,curStX(c));return k<0?` · <b>${k===-1?'right':'left'} edge</b>`:` · rep <b>${k+1}</b>/${ri.K} across`}
 const XP=(L,x)=>L.x0+(L.off?L.off[x]:x*L.cs);
-function syncRepLayout(){const c=C(),L=CH.lay;if(!c||!L||!L.ri)return;const k=repAt(c,L.ri,curStX(c));const kk=k===-1?0:k===-2?L.ri.K-1:k;if(kk!==L.repK)layout()}
+function syncRepLayout(){const c=C(),L=CH.lay;if(!c||!L||!L.ri)return;const k=repAt(c,L.ri,curStX(c));const kk=k===-1?0:k===-2?L.ri.K-1:k;if(kk!==L.repK){layout();CH.flash=Date.now();setTimeout(requestDraw,750)}}
 function layout(){const c=C();const cs=(db.settings.focus&&!ui.edit)?focusCs():ui.cs;const multi=chartColorsUsed(c)>1;const dotW=multi?Math.min(5,c.palette.length)*9+6:0;const labW=clamp(cs*1.2,26,44)+dotW,labH=clamp(cs*.8,14,24);
   const between={};
   if(c.showPct)[25,50,75].forEach(p=>{const r=Math.round(c.rows*p/100);if(r>0&&r<c.rows)(between[r]=between[r]||[]).push({label:p+'%',pct:true})});
@@ -992,7 +995,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     const [gl,gr]=L.gaps,bw=clamp(cs*.09,2,4),arm=gl.w*.62,lo=sx+L.labW+PAD,hi=sx+vw-L.labW-PAD;const xl=L.x0+gl.px+gl.w*.3,xr=L.x0+gr.px+gr.w*.7;g.strokeStyle=ink;g.lineWidth=bw;g.lineJoin='miter';
     [[xl,1],[xr,-1]].forEach(([x,d])=>{if(x<lo-2||x>hi+2)return;g.beginPath();g.moveTo(x+d*arm,t0+bw/2);g.lineTo(x,t0+bw/2);g.lineTo(x,t1-bw/2);g.lineTo(x+d*arm,t1-bw/2);g.stroke()});
     const vl=Math.max(xl,lo),vr=Math.min(xr,hi),lab=(L.repK>=0&&c.prog.row<=c.rows&&repAt(c,L.ri,curStX(c))>=0)?`repeat ${L.repK+1} of ${L.ri.K}`:'× '+L.ri.K;g.font=`800 15px ${FONT}`;const tw=g.measureText(lab).width+20;
-    if(vr-vl>16){const lx=(vl+vr)/2,ly=t1+3+th/2;g.fillStyle=ink;rrect(g,lx-tw/2,ly-th/2,tw,th,th/2);g.fill();g.fillStyle=paper;g.fillText(lab,lx,ly+1)}}
+    if(vr-vl>16){const lx=(vl+vr)/2,ly=t1+3+th/2;g.fillStyle=Date.now()-(CH.flash||0)<700?'#C2187A':ink;rrect(g,lx-tw/2,ly-th/2,tw,th,th/2);g.fill();g.fillStyle=paper;g.fillText(lab,lx,ly+1)}}
 }
 function chartMount(){const c=C();c.prog=normalizeProg(c,c.prog.row,c.prog.st);layout();const sc=$('#scroll');sc.addEventListener('scroll',()=>{requestDraw();if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});draw();updateReadout();setTimeout(()=>scrollToCurrent(false),20)}
 function hitCell(ev){const sc=$('#scroll');const rect=sc.getBoundingClientRect();const x=ev.clientX-rect.left+sc.scrollLeft,y=ev.clientY-rect.top+sc.scrollTop;const L=CH.lay;const c=C();let col=Math.floor((x-L.x0)/L.cs);if(L.off){col=L.vis.find(q=>x>=XP(L,q)&&x<XP(L,q)+L.cs);if(col===undefined)return null}if(col<0||col>=c.cols)return null;const r=rowAtY(y);if(!r)return null;return {r,x:col}}
