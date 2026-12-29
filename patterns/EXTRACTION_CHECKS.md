@@ -10,7 +10,7 @@ The list every pattern goes through, in order, whether it is converted here by h
 ## B. Intro versus instructions
 4. Blocks with no instruction vocabulary (CO, cast on, Row, k, p, sts, rep, pick up, bind off, join, decrease, increase, markers) go to Intro. Pass: the first instruction block starts the pattern text; cover prose, yarn tables and the abbreviation list are in Intro.
 5. Sizes: the size list is found (e.g. `XXS (XS) S (M) ...`) and the group style is detected, `a (b, c)` or alternating `a (b) c (d)`. Pass: size count equals the group length in at least 90 percent of size groups; mismatches are listed.
-6. Gauge, needles, yarn, finished measurements captured as fields.
+6. Gauge, needles, yarn, finished measurements captured as fields. The designer's yardage goes on each yarn as `need` (one amount per size), so Overview shows it instead of the app's rough estimate.
 7. Abbreviations and the designer's own definitions (M1Lk, C3B meaning k2/p1 twist, special stitches) captured as a key with "how to work it" text, each mapped to a Stitchy symbol or marked as unknown.
 
 ## C. Steps

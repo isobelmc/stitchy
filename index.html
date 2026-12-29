@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.1316';
+const BUILD='2026-12-29.1321';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -360,7 +360,9 @@ function yarnLabel(p,role){const y=yarnOf(p,role);return y&&y.name?y.name:role}
 function gaugeSts(p){const m=(p.gauge||'').match(/(\d+(?:[.,]\d+)?)\s*sts/i);return m?parseFloat(m[1].replace(',','.')):20}
 /* yards per stitch: a stitch is about 3 times its width in yarn; width = 4 in / gauge */
 function ydsPerStitch(p){return (4/gaugeSts(p))*3/36}
-function yardage(p){const t=yarnTotals(p);const yps=ydsPerStitch(p);return t.map(y=>{const yarn=yarnOf(p,y.name);return {...y,label:yarnLabel(p,y.name),estYd:Math.round(y.total*yps*1.15),usedYd:Math.round(y.done*yps*1.15),haveYd:yarn?+yarn.yards||0:0}})}
+function yardage(p){const t=yarnTotals(p);const yps=ydsPerStitch(p);return t.map(y=>{const yarn=yarnOf(p,y.name);return {...y,label:yarnLabel(p,y.name),estYd:Math.round(y.total*yps*1.15),usedYd:Math.round(y.done*yps*1.15),haveYd:yarn?+yarn.yards||0:0,needYd:needYd(p,yarn),pct:y.total?Math.min(100,Math.round(y.done/y.total*100)):0}})}
+/* the designer's yardage for my size: yarn.need is a number, or a list with one amount per size */
+function needYd(p,y){if(!y||!y.need)return 0;return +(Array.isArray(y.need)?y.need[p.sizeIdx||0]:y.need)||0}
 function autoFill(p){const txt=(p.intro||'')+'\n'+(p.pattern||'')+'\n'+(p.yarn||'');
   if(!p.weight){const m=txt.match(/\b(lace|light fingering|fingering|sock|sport|dk|double knitting|worsted|aran|bulky|chunky|super bulky)\b/i);if(m)p.weight=m[1].replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Dk$/,'DK')}
   if(!p.needles){const ms=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*mm(?:\s*\[?\s*(US\s*#?\d+(?:\.5)?)\s*\]?)?/gi)].map(m=>m[1].replace(',','.')+' mm'+(m[2]?' ['+m[2].replace(/\s+/g,' ')+']':''));const u=[...new Set(ms)];if(u.length)p.needles=u.slice(0,3).join(', ')}
@@ -495,15 +497,33 @@ function projectsView(){
 
 function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
     let d=r;if(rowNo<c.prog.row)d++;else if(rowNo===c.prog.row){const i=rtl?(c.cols-1-xi):xi;if(i<c.prog.st)d++}e.done+=d;tot.set(name,e)})})});return [...tot.values()].sort((a,b)=>b.total-a.total)}
-/* stitches knitted in written (chart-less) steps: each row counts its stated stitch count, or the last known count;
-   "Work 38 rows in garter st" counts 38 rows; the yarn is whatever "with CC1" named last (default: the first yarn) */
-function writtenStitches(p){const out=new Map();let count=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles.find(r=>r.toUpperCase().startsWith('MC'))||roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
+/* stitches knitted in written (chart-less) steps, for progress. Size groups are resolved to my size first. The stitch count follows CO,
+   "2 sts increased", "1 st decreased" and stated counts; "Repeat Rows 3-6 a further 5 times" replays those rows; blocks for another size are skipped;
+   short flap rows ("turn work") use the last "N sts between" width; the yarn is whatever "with CC1" named last (default: the first yarn).
+   A step with again:true (second sock) counts all the written work once more. */
+const plainSize=(p,text)=>{const d=document.createElement('textarea');d.innerHTML=renderPattern(text,{...p,showAllSizes:false}).replace(/<[^>]+>/g,'');return d.value};
+function otherSize(p,title){const m=(title||'').match(/\bsize\s+(.+?)\s+only\b/i);if(!m)return false;const nz=s=>s.toLowerCase().replace(/\s*(?:to|[-–])\s*/g,'-').trim();const want=nz(m[1]);const hit=(p.sizes||'').split(',').map(nz).findIndex(s=>s===want||s.startsWith(want+' '));return hit>=0&&hit!==(p.sizeIdx||0)}
+const WORDN={two:2,three:3,four:4,five:5,six:6,once:1,twice:2};
+function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles.find(r=>r.toUpperCase().startsWith('MC'))||roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
   const add=(n,done)=>{const e=out.get(yarn)||{total:0,done:0};e.total+=n;if(done)e.done+=n;out.set(yarn,e)};
-  p.steps.forEach(st=>{if(stepCharts(p,st).length)return;const co=st.text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(st.text);
-    const R=stepRows(st);const rowsDone=st.done?Infinity:(st.rowIdx||0);
-    if(R){let i=0;R.items.forEach(it=>{pickYarn(it.text);if(it.kind!=='row')return;const m=it.text.match(/;\s*(\d+)\s*sts/i);if(m)count=+m[1];const c=count||(m?+m[1]:0);if(c)add(c,i<rowsDone);i++})}
-    const blocks=[...st.text.matchAll(/\b(?:work|knit)\s+(\d+)\s+rows?\b/gi)];blocks.forEach(m=>{if(count)add(count*+m[1],st.done)});
-    const tail=st.text.match(/;\s*(\d+)\s*sts\.?\s*$/i);if(tail)count=+tail[1]});
+  const num=w=>WORDN[(w||'').toLowerCase()]||+w||0;
+  const stated=t=>{const b=t.match(/(\d+)\s*sts\s+between\b/i);if(b)flap=+b[1];const m=[...t.matchAll(/(?:^|[;.:)]\s*)(\d+)\s*sts\b(?!\s*(?:increased|decreased|between|before|on\b|in\b|x\b|&|from|remain on))/gi)].pop();return m?+m[1]:0};
+  const delta=t=>[...t.matchAll(/(\d+)\s*sts?\s+(increased|decreased)\b/gi)].reduce((a,m)=>a+(/^i/i.test(m[2])?1:-1)*m[1],0);
+  const rowG=(()=>{const m=(p.gauge||'').match(/(\d+(?:[.,]\d+)?)\s*(?:rows|rnds|rounds)/i);return m?parseFloat(m[1].replace(',','.'))/10:0})();
+  p.steps.forEach(st=>{if(otherSize(p,st.title))return;if(st.again)return;const text=plainSize(p,st.text);
+    if(stepCharts(p,st).length){const s=stated(text);if(s)count=s;return}
+    const co=text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(text);
+    const R=stepRows({...st,text});const rowsDone=st.done?Infinity:(st.rowReps?Infinity:(st.rowIdx||0));
+    if(R){let i=0;const seen=[];const knit=(r,done)=>{const w=r.turn&&flap?flap:count;if(w)add(w,done);count=Math.max(0,count+r.d);};
+      R.items.forEach(it=>{pickYarn(it.text);const s=stated(it.text);
+        if(it.kind==='row'){const h=(it.text.split(':')[0].match(/\d+/g)||[]).map(Number);const r={a:h[0]||0,b:h[1]||h[0]||0,d:delta(it.text),turn:/\bturn(?:\s+work)?\b/i.test(it.text)};if(!r.d&&s)r.d=count?s-count:0;if(!count&&s)count=s;const n=r.b>r.a&&r.b-r.a<200?r.b-r.a+1:1;const dd=r.d;for(let k=0;k<n;k++){r.d=k===n-1?dd:0;knit(r,i<rowsDone)}r.d=dd;seen.push(r);i++}
+        else{const m=it.text.match(/\brep(?:eat)?\s+(?:the\s+)?(?:last\s+(\w+)\s+(?:rows?|rnds?|rounds?)|(?:\w+\s+)?(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:[-–]|to|and|&)\s*(\d+))[^.]*?\b(\d+|two|three|four|five|six|once|twice)\s*(?:more\s+)?(times?|rows?|rnds?|rounds?)?/i);
+          if(m){const blk=m[1]?seen.slice(-num(m[1])):seen.filter(r=>r.a>=+m[2]&&r.b<=+m[3]);const byRow=/^r/i.test(m[5]||'');const total=byRow?num(m[4]):num(m[4])*blk.length;if(blk.length&&total<2000)for(let k=0;k<total;k++)knit(blk[k%blk.length],i<rowsDone)}
+          if(s)count=s}})}
+    const blocks=[...text.matchAll(/\b(?:work|knit)\s+(\d+)\s+(?:rows?|rnds?|rounds?)\b/gi)];blocks.forEach(m=>{if(count)add(count*+m[1],st.done)});
+    const cuff=text.match(/\buntil\s+(?:the\s+)?(?:cuff|rib|ribbing|hem|neckband|collar)\s+measures\s+(\d+(?:[.,]\d+)?)\s*cm/i);if(cuff&&count&&rowG)add(Math.round(count*parseFloat(cuff[1].replace(',','.'))*rowG),st.done);
+    if(!R){const s=stated(text);if(s)count=s}});
+  const ag=p.steps.filter(s=>s.again);if(ag.length)out.forEach(e=>{const t=e.total;ag.forEach(s=>{e.total+=t;if(s.done)e.done+=t})});
   return out}
 function yarnTotalsHtml(p){const t=yarnTotals(p);if(t.length<1)return '';
   return `<div class="card"><div class="eyebrow" style="margin-bottom:8px">Yarn use, stitches</div><table class="tbl" style="font-size:12px"><thead><tr><th>Yarn</th><th>Total</th><th>Done</th><th>Left</th></tr></thead><tbody>${t.map(y=>`<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><i style="width:10px;height:10px;border-radius:2px;background:${y.hex};border:1px solid rgba(0,0,0,.2)"></i>${esc(y.name)}</span></td><td class="m">${y.total.toLocaleString()}</td><td class="m">${y.done.toLocaleString()}</td><td class="m">${(y.total-y.done).toLocaleString()} · ${y.total?Math.round((y.total-y.done)/y.total*100):0}%</td></tr>`).join('')}</tbody></table><div class="hint" style="margin-top:6px">Counted from the charts in your yarn colors; written sections are not included.</div></div>`}
@@ -514,8 +534,8 @@ function pace(p){const L=(p.log||[]).slice().sort((a,b)=>a-b);if(L.length<6)retu
   const today=L.filter(t=>t>Date.now()-864e5).length;return {perHour:Math.round(perHour),left,hours:perHour?left/perHour:null,today,sessionMin:Math.round(active/6e4)}}
 function paceHtml(p){const x=pace(p);if(!x)return `<div class="mu mono" style="font-size:11px;margin-top:8px">Pace shows after a few rows are logged.</div>`;const h=x.hours;const est=h==null?'':h<1?`about ${Math.round(h*60)} min left`:h<48?`about ${Math.round(h)} h left`:`about ${Math.round(h/24)} days of knitting left`;
   return `<div class="row mono" style="font-size:11px;margin-top:8px;gap:14px;color:var(--mu)"><span><b style="color:var(--ink)">${x.perHour}</b> rows/h</span><span><b style="color:var(--ink)">${x.today}</b> rows today</span><span><b style="color:var(--ink)">${x.left}</b> rows left</span>${est?`<span style="color:var(--acc);font-weight:600">${est}</span>`:''}</div>`}
-function yarnChip(y){const pct=y.estYd?Math.min(100,Math.round(y.usedYd/y.estYd*100)):0;const short=y.haveYd&&y.haveYd<y.estYd;
-  return `<div class="ychip"><i style="background:${y.hex}"></i><div><b>${esc(y.label)}</b><div class="mu mono" style="font-size:11px">${y.usedYd} of ~${y.estYd} yd used${y.haveYd?` · have ${y.haveYd} yd${short?' <span style="color:var(--bad)">short</span>':''}`:''}</div><div class="bar" style="margin-top:4px;width:140px"><i style="width:${pct}%"></i></div></div></div>`}
+function yarnChip(y){const buy=y.needYd||y.estYd;const short=y.haveYd&&y.haveYd<buy;
+  return `<div class="ychip"><i style="background:${y.hex}"></i><div><b>${esc(y.label)}</b><div style="font-size:13px">${y.needYd?`Pattern: <b>${y.needYd} yd</b>`:`<span class="mu">Rough estimate ~${y.estYd} yd</span>`}</div><div class="mu mono" style="font-size:11px">${y.pct}% knit${y.haveYd?` · have ${y.haveYd} yd${short?' <span style="color:var(--bad)">short</span>':''}`:''}</div><div class="bar" style="margin-top:4px;width:140px"><i style="width:${y.pct}%"></i></div></div></div>`}
 function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const yd=yardage(p);
   const nextCharts=next?stepCharts(p,next):[];
   return [`<h1>${esc(p.name)}<small>Overview</small></h1>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">${I.work}Continue</button>`:''}`,
@@ -529,7 +549,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     <label><span class="eyebrow">Started</span><input type="date" data-field="created" value="${esc(p.created)}"></label></div>
     <div class="credit" style="margin-top:12px"><div class="row" style="gap:10px;align-items:center"><span class="eyebrow">Pattern credit</span><input data-field="credit" value="${esc(p.credit||'')}" placeholder="Pattern name by Designer, Publisher (free for personal use)" style="flex:1;min-width:220px"><input data-field="link" value="${esc(p.link||'')}" placeholder="https://" style="flex:1;min-width:160px"></div>${p.credit?`<div class="mu" style="margin-top:6px">${esc(p.credit)}${p.link?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}. The pattern itself stays the designer's; this project only tracks your work on it.</div>`:''}</div>
     <div class="row" style="margin-top:12px;gap:14px;align-items:flex-start"><span class="eyebrow" style="padding-top:8px">Yarns</span>${yd.length?yd.map(yarnChip).join(''):(p.yarns||[]).map(y=>`<div class="ychip"><i style="background:${y.hex}"></i><b>${esc(y.name||y.role)}</b></div>`).join('')}<button class="btn" data-act="edit-yarns" style="margin-left:auto">Edit yarns</button></div>
-    <div class="hint" style="margin-top:6px">Yardage estimated from the charts and the written rows with your gauge (about 3 times the stitch width per stitch, plus 15 percent).</div></div>
+    <div class="hint" style="margin-top:6px">${yd.some(y=>!y.needYd)?'Buy yarn from the pattern\'s own amounts. A rough estimate here can run well low; add the pattern\'s yardage under Edit yarns to show it instead.':'Pattern amounts are the designer\'s, for your size. The percentage is worked out from the charts and written rows.'}</div></div>
   <div class="card" style="margin-top:14px"><div class="row" style="gap:14px"><div class="ring" style="--p:${pct(p)}"><b>${pct(p)}%</b></div><div style="flex:1;min-width:200px"><div class="eyebrow">Current step · ${d} of ${t} done</div><div style="font-weight:700;font-size:18px">${next?esc(next.title):(t?'All steps done':'No steps yet')}</div></div>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">Work on it</button>`:''}</div>${paceHtml(p)}
     ${next?`<div class="ptext" style="font-size:15px;margin-top:10px;max-width:80ch">${renderPattern(next.text,p)}</div>${next.note?`<div class="mu" style="font-style:italic;margin-top:6px">${esc(next.note)}</div>`:''}
     ${nextCharts.length?`<div class="row" style="margin-top:10px">${nextCharts.map(c=>`<span class="tag">${esc(c.name.split(' (')[0])} · row ${Math.min(c.prog.row,c.rows)}/${c.rows}</span>`).join('')}</div>`:''}`:''}</div>
@@ -1091,11 +1111,11 @@ const act={
   cnt(el){pushUndo('counter');const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);c.count=Math.max(0,c.count+(+el.dataset.d));
     if(c.target&&c.count>=c.target){c.count=0;const l=p.counters.find(x=>x.id===c.linkTo);if(l){l.count++;toast(`${l.name} +1`)}else toast(`${c.name} reset`)}
     save();render()},
-  'edit-yarns'(){const p=P();syncYarns(p);openSheet(`<h2>Yarns</h2><p class="hint">Role is the name the pattern and charts use (MC, CC1, or a color word). Give each the yarn you are actually using, its color, and how many yards you have; every chart recolors to match.</p>
-    <div id="yarns">${p.yarns.map((y,i)=>`<div class="pal-row" data-yi="${i}"><input type="color" value="${y.hex}"><input type="text" class="yrole" value="${esc(y.role)}" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" value="${esc(y.name)}" placeholder="your yarn, e.g. Spindrift Yellow Ochre"><input type="number" class="yyd" value="${y.yards||''}" placeholder="yards" style="width:90px;flex:none"></div>`).join('')}</div>
+  'edit-yarns'(){const p=P();syncYarns(p);openSheet(`<h2>Yarns</h2><p class="hint">Role is the name the pattern and charts use (MC, CC1, or a color word). Give each the yarn you are actually using, its color, how many yards you have, and how many the pattern asks for in your size; every chart recolors to match.</p>
+    <div id="yarns">${p.yarns.map((y,i)=>`<div class="pal-row" data-yi="${i}"><input type="color" value="${y.hex}"><input type="text" class="yrole" value="${esc(y.role)}" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" value="${esc(y.name)}" placeholder="your yarn, e.g. Spindrift Yellow Ochre"><input type="number" class="yyd" value="${y.yards||''}" placeholder="have yd" title="Yards you have" style="width:90px;flex:none"><input type="number" class="yneed" value="${needYd(p,y)||''}" placeholder="needs yd" title="Yards the pattern asks for, in your size" style="width:90px;flex:none"></div>`).join('')}</div>
     <div class="row"><button class="btn" data-act="add-yarn">Add yarn</button><span style="flex:1"></span><button class="btn pri" data-act="save-yarns">Save</button></div>`)},
-  'add-yarn'(){const d=document.createElement('div');d.className='pal-row';d.innerHTML=`<input type="color" value="#B9A7FF"><input type="text" class="yrole" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" placeholder="your yarn"><input type="number" class="yyd" placeholder="yards" style="width:90px;flex:none">`;$('#yarns').appendChild(d)},
-  'save-yarns'(){const p=P();const old=p.yarns||[];const rows=$$('#yarns .pal-row');p.yarns=rows.map((r,i)=>({role:$('.yrole',r).value.trim()||('Y'+(i+1)),name:$('.yname',r).value.trim(),hex:$('input[type=color]',r).value,yards:+$('.yyd',r).value||0}));
+  'add-yarn'(){const d=document.createElement('div');d.className='pal-row';d.innerHTML=`<input type="color" value="#B9A7FF"><input type="text" class="yrole" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" placeholder="your yarn"><input type="number" class="yyd" placeholder="have yd" title="Yards you have" style="width:90px;flex:none"><input type="number" class="yneed" placeholder="needs yd" title="Yards the pattern asks for, in your size" style="width:90px;flex:none">`;$('#yarns').appendChild(d)},
+  'save-yarns'(){const p=P();const old=p.yarns||[];const rows=$$('#yarns .pal-row');p.yarns=rows.map((r,i)=>({role:$('.yrole',r).value.trim()||('Y'+(i+1)),name:$('.yname',r).value.trim(),hex:$('input[type=color]',r).value,yards:+$('.yyd',r).value||0,need:(()=>{const nv=+$('.yneed',r).value||0,o=old[i]&&old[i].need;if(!(p.sizes||'').includes(','))return nv;const a=Array.isArray(o)?[...o]:[];a[p.sizeIdx||0]=nv;return Array.from(a,x=>x||0)})()}));
     /* a renamed role renames the matching palette entries too */rows.forEach((r,i)=>{const o=old[i];const n=p.yarns[i];if(o&&o.role!==n.role)p.charts.forEach(c=>c.palette.forEach(pl=>{if(pl.name===o.role)pl.name=n.role}))});
     syncYarns(p);p.yarn=p.yarns.map(y=>y.name?`${y.role}: ${y.name}`:y.role).join(', ');save();closeSheet();render()},
   'new-counter'(){counterEditor(null)},

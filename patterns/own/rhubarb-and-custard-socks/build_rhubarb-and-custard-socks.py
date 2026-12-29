@@ -34,9 +34,9 @@ def full_round(i):
     return [[[row[8 - s], ''] for s in reversed(seq)] for row in motif]
 def note(i):
     b = BEFORE_GUSSET[i]
-    return (f'One full round of {STS[i]} sts, starting at chart st {START[i]}. The 8 rounds repeat for as long as you need; 12 repeats is only a ceiling (about 9 or 10 at gauge). '
+    return (f'One full round of {STS[i]} sts, starting at chart st {START[i]}. The 8 rounds repeat for as long as you need: about 9 or 10 times at gauge. If you need more, raise the repeats in the chart settings. '
             f'Gusset and heel: sts 1 to {b} are before marker A and sts {b + 4} to {STS[i]} are after marker B. Skip sts {b + 1} to {b + 3}, the gusset replaces them.')
-kw = lambda i: dict(inRound=True, rsFirst=True, wsFlip=False, repeatEvery=8, repeatOffset=(9 - START[i]) % 8, repeats=12, note=note(i))
+kw = lambda i: dict(inRound=True, rsFirst=True, wsFlip=False, repeatEvery=8, repeatOffset=(9 - START[i]) % 8, repeats=10, note=note(i))
 PAL = [{'name': 'MC', 'hex': MC}, {'name': 'CC', 'hex': CC}]
 def sized_chart(name):
     c = chart(name, full_round(1), [dict(x) for x in PAL], showPct=False, **kw(1))
@@ -107,6 +107,8 @@ table = '\n'.join([meas('Foot circumference', 'Foot circumference'), meas('Foot 
 demos = {'First round after the cast-on': 'mdh-demo-castonr1', "Judy's magic cast-on": 'mdh-demo-caston', 'Closing a gap with k2tog': 'cpp-sr-k2tog', 'Tubular bind-off': 'tubular-bindoff'}
 uris = {l.get('uri', '') for l in doc[3].get_links()}; assert all(any(u.endswith('/' + v) for u in uris) for v in demos.values())
 demo_t = '\n'.join(f'{k}: https://go.zaneteknits.com/{v}' for k, v in demos.items()) + '\nClosing a gap with ssk: ' + next(u for u in uris if 'instagram' in u)
+yds = [[int(x) for x in re.findall(r'\d+', m)] for m in re.findall(r'\d+ \(\d+, \d+\) yds', yarn_t)]   # MC then CC, one amount per size
+assert len(yds) == 2 and all(len(y) == 3 for y in yds), yds
 H = lambda *a: '\n\n'.join(a)
 intro = H(story, 'Sizes\n' + sizes_t, 'Finished measurements\n' + table, 'Yarn\n' + yarn_t, sample, 'Gauge\n' + gauge_t, 'Needles\n' + need_t, 'Notions\n' + notions, 'Notes\n' + general,
           'Abbreviations\n' + '\n'.join(abbr_l), '1x1 twisted rib in the round\n' + rib, 'Japanese short rows\n' + jsr, "Judy's magic cast-on\n" + judy, 'Demo videos\n' + demo_t)
@@ -133,11 +135,11 @@ steps = [
 pattern = '\n\n'.join(s['title'] + '\n' + s['text'] for s in steps[:-1])
 for s in steps: assert 'zaneteknits /' not in s['text'] and s['text'], s['title']
 p = project('Rhubarb and Custard Socks', CC, intro, pattern, steps, [ch, ch2],
-            [{'role': 'MC', 'name': '', 'hex': MC, 'yards': 0}, {'role': 'CC', 'name': '', 'hex': CC, 'yards': 0}],
+            [{'role': 'MC', 'name': '', 'hex': MC, 'yards': 0, 'need': yds[0]}, {'role': 'CC', 'name': '', 'hex': CC, 'yards': 0, 'need': yds[1]}],
             id='rhubarb-and-custard-socks', sizes=', '.join(SIZES), sizeIdx=1, yarn='Fingering', needles='2.25 to 2.5 mm (US 1 to 2) circular 40 to 60 cm, or DPNs', gauge='32 sts x 38 rows = 10 cm in colourwork, in the round, blocked',
             source='Rhubarb and Custard Socks (PDF)', credit='Rhubarb and Custard Socks by Zanete (zaneteknits), 2022 (purchased pattern, personal use only)', link='https://zaneteknits.com',
-            notes='Changes from the PDF: (1) "7th (1st, 3rd) st" is written "st 7 (1, 3)" so the app can show only your size. (2) Gusset round 4 says "Chart B" in the PDF; there is only one chart, so it now says "Chart". (3) The PDF draws the chart twice (light and dark); both are the same fabric, so it is here once. The PDF notes mention leg increases, but the leg instructions have none. Yarn: go by the amounts in the pattern intro, because the estimate on the Overview page runs well under them.')
-R = p['counters'][0]
+            notes='Changes from the PDF: (1) "7th (1st, 3rd) st" is written "st 7 (1, 3)" so the app can show only your size. (2) Gusset round 4 says "Chart B" in the PDF; there is only one chart, so it now says "Chart". (3) The PDF draws the chart twice (light and dark); both are the same fabric, so it is here once. The PDF notes mention leg increases, but the leg instructions have none.')
+p['steps'][-1]['again'] = True                                      # counts the written work twice in the progress figures
 for name, titles in [('Toe increase repeats', ['Toe: increases']), ('Gusset rounds', ['Gusset increases']), ('Heel flap repeats (rows 3 to 6)', ['Heel flap from row 2'])]:
     c = dict(id=uid(), name=name, count=0, target=0, linkTo=''); p['counters'].append(c)
     for s in p['steps']:
