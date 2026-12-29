@@ -61,7 +61,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
   .ptext{font-size:15px}
 }
 /* ---------- nav (unused) ---------- */
-.zen .nav,.zen .top:not(.hasback),.zen .work .sp,.zen .rowcolors,.zen .readout{display:none!important}
+.zen .nav,.zen .top:not(.hasback),.zen .work .sp,.zen .grip,.zen .rowcolors,.zen .readout{display:none!important}
 .zen .work{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
 .zen .knitfoot{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nav{width:var(--nav);flex:none;background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 10px)}
@@ -173,15 +173,23 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .counter .cb .btn{flex:1;justify-content:center}
 .counter .cb .btn.plus{flex:3}
 .counter .lk{font-size:12px;color:var(--mu);text-align:center;min-height:16px}
-.counter.mini{padding:12px}.counter.mini .num{font-size:40px}
+.cbar{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--line);border-radius:4px;padding:5px 6px 5px 4px;min-width:0}
+.cbar .nm{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.cbar .nm small{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+.cbar .n{font-family:var(--mono);font-size:22px;font-weight:600;min-width:34px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cbar .n small{font-size:13px;color:var(--mu)}
+.cbar .btn{width:44px;height:40px;padding:0;justify-content:center;font-size:18px;flex:none}.cbar .ib{flex:none}.cbar .fold{width:32px;height:40px;flex:none;border:0;background:none;color:var(--mu);font-size:12px;cursor:pointer}
+.cbar.min{padding:0 8px 0 4px;border-style:dashed}.cbar.min .nm{font-size:12px;color:var(--mu)}.cbar.min .n{font-size:13px}.cbar.min .fold{height:30px}
+.clist{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.ptext .yr{border-radius:3px;padding:0 4px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.grip{height:26px;display:flex;align-items:center;justify-content:center;background:var(--sf2);border-bottom:1px solid var(--line);cursor:row-resize;touch-action:none;flex:none}.grip i{width:44px;height:5px;border-radius:3px;background:var(--mu);opacity:.55}
 /* work view */
-.work{flex:1;min-height:0;min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.work{flex:1;min-height:0;min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+.work.split{grid-template-rows:var(--sph) auto minmax(0,1fr)}.work.split .sp{max-height:none!important}
 .work .sp{min-width:0;background:var(--sf);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-direction:column;gap:8px;max-height:38dvh;overflow:auto}
 .work .sp h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .work .sp .ptext{font-size:16px}
 .work .sp .acts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:4px}.work .sp .acts .btn{justify-content:center;white-space:nowrap}.work .sp .acts .wide{grid-column:1/-1}
 .work .wm{min-height:0;min-width:0;display:flex;flex-direction:column}
-@media (min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
+@media (min-width:1000px){.grip{display:none!important}.work,.work.split{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
 /* chart box */
 .cb-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
 .wm>.chartbar{flex:none}.wm>.content{flex:1;min-height:0;overflow:auto}
@@ -243,7 +251,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.1321';
+const BUILD='2026-12-29.1332';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -417,7 +425,7 @@ let UNDO=[];
 function pushUndo(label){const p=P();if(!p)return;UNDO.push({pid:p.id,label,steps:JSON.stringify(p.steps),counters:JSON.stringify(p.counters)});if(UNDO.length>30)UNDO.shift()}
 let ui={zen:false,view:'projects',pid:null,chartId:null,stepId:null,edit:false,brush:{color:1,sym:'',dup:1},tool:'paint',cs:26,legend:false,patEdit:false};
 try{const u=JSON.parse(sessionStorage.getItem('stitchy.ui'));if(u)Object.assign(ui,u,{edit:false})}catch(e){}
-function P(){return db.projects.find(p=>p.id===ui.pid)}
+function P(){return db&&db.projects.find(p=>p.id===ui.pid)}
 function C(){const p=P();return p&&p.charts.find(c=>c.id===ui.chartId)}
 function persistUi(){try{sessionStorage.setItem('stitchy.ui',JSON.stringify({view:ui.view,pid:ui.pid,chartId:ui.chartId,stepId:ui.stepId,cs:ui.cs,trail:ui.trail||[],workMode:ui.workMode}))}catch(e){}}
 function go(patch){Object.assign(ui,patch);persistUi();render()}
@@ -453,7 +461,8 @@ function renderPattern(text,p){
   html=mapText(html,t=>t.replace(/\b(k2tog|k3tog|p2tog|p3tog|ssk|sssk|ssp|skp|sk2p|s2kp|cdd|dec(?:rease)?s?)\b/gi,'<b class="dec">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(m1l|m1r|m1|kfb|pfb|yo|inc(?:rease)?s?)\b/gi,'<b class="inc">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(bind off|cast on|BO|CO|PM|SM|place marker)\b/g,'<b class="key">$1</b>'));
-  try{const sp=stitchPatterns(p);for(const k of Object.keys(sp)){const name=sp[k].name;if(name.length<5)continue;const words=name.split(/[\s,]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/tch/gi,'t?ch'));const re=new RegExp('\\b'+words.join('[\\s,]*')+'\\b','gi');html=mapText(html,t=>t.replace(re,m=>`<a class="refl" data-act="show-pattern" data-name="${esc(name)}">${m}</a>`))}}catch(e){}
+  try{const sp=stitchPatterns(p);for(const k of Object.keys(sp)){const name=sp[k].name;if(name.length<5)continue;const words=name.split(/[\s,]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/tch/gi,'t?ch'));const re=new RegExp('\\b'+words.join('[\\s,]*')+'\\b','gi');html=html.split(/(<a [^>]*>[\s\S]*?<\/a>|<[^>]+>)/g).map(t=>t.startsWith('<')?t:t.replace(re,m=>`<a class="refl" data-act="show-pattern" data-name="${esc(name)}">${m}</a>`)).join('')}}catch(e){}
+  html=mapText(html,t=>t.replace(/\b(MC|CC\d?)\b/g,w=>{const y=(p.yarns||[]).find(y=>y.role.toUpperCase()===w)||(p.yarns||[]).find(y=>y.role.toUpperCase().startsWith(w+' '));return y&&y.hex?`<span class="yr" style="background:${esc(y.hex)};color:${lum(y.hex)>.36?'#14171C':'#fff'}">${w}</span>`:w}));
   return html}
 const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);color:#0B0D12;padding:0 5px;border-radius:4px">56</b> your size</span><span><b style="text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:4px;text-underline-offset:2px">16"</b> measurement</span><span><mark style="background:var(--warn);color:#000;border-radius:3px;padding:0 3px;font-size:11px;font-weight:800">AT THE SAME TIME</mark></span><span><b style="color:var(--bad)">dec</b> <b style="color:var(--ok)">inc</b> <b style="color:var(--vio)">rep</b></span><span>==text== to highlight</span></div>`;
 
@@ -467,12 +476,14 @@ function render(){
   const [title,body,flush]=(V[ui.view]||projectsView)();
   const bk=backBtn();
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
+  const keepK=ui.view+'|'+ui.pid+'|'+ui.stepId+'|'+ui.workMode;const keep=render.k===keepK&&ui.view==='work'?['.work .sp','.wm>.content'].map(q=>($(q)||{}).scrollTop||0):null;render.k=keepK;
   app.innerHTML=navHtml()+`<section class="main"><header class="top ${bk?'hasback':''}">${bk}${bk?title.replace(/<button class="btn" data-act="work-rows"[\s\S]*?<\/button>/,''):title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
   /* full screen only while a chart is showing: written rows and steps without a chart have no button to leave it, so they keep the step panel */
   document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work')&&!!$('#scroll'));
   if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
   if($('#pdfPages'))pdfMount($('#pdfPages'));
   $$('canvas.thumb').forEach(drawThumb);
+  if(keep)['.work .sp','.wm>.content'].forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=keep[i]});
 }
 function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
   const row=Math.min(c.prog.row,c.rows);const rs=rowStats(c,row);return `<span class="st" data-act="open-chart" data-id="${c.id}" style="cursor:pointer" title="Open this chart">${esc(c.name.split(' (')[0]).toUpperCase()} · ROW <b>${String(row).padStart(3,'0')}</b>/${String(c.rows).padStart(3,'0')} · ST <b>${String(rs.done).padStart(3,'0')}</b>/${String(rs.total).padStart(3,'0')}${(c.repeats||1)>1?` · REP ${c.repeat||1}/${c.repeats}`:''}</span>`}
@@ -504,22 +515,46 @@ function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStit
 const plainSize=(p,text)=>{const d=document.createElement('textarea');d.innerHTML=renderPattern(text,{...p,showAllSizes:false}).replace(/<[^>]+>/g,'');return d.value};
 function otherSize(p,title){const m=(title||'').match(/\bsize\s+(.+?)\s+only\b/i);if(!m)return false;const nz=s=>s.toLowerCase().replace(/\s*(?:to|[-–])\s*/g,'-').trim();const want=nz(m[1]);const hit=(p.sizes||'').split(',').map(nz).findIndex(s=>s===want||s.startsWith(want+' '));return hit>=0&&hit!==(p.sizeIdx||0)}
 const WORDN={two:2,three:3,four:4,five:5,six:6,once:1,twice:2};
+/* "Repeat the last two rounds a further 9 times", "Repeat Rounds 1-4 for a further 18 rows": which of the rows seen so far, and how many rows to replay.
+   seen = [{i,a,b,setup}] in order; returns {blk,total,times} or null */
+function repOf(text,seen){const num=w=>WORDN[(w||'').toLowerCase()]||+w||0;
+  const m=text.match(/\brep(?:eat)?\s+(?:the\s+)?(?:last\s+(\w+)\s+(?:rows?|rnds?|rounds?)|(?:short\s+)?(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:[-–]|to|and|&)\s*(\d+))[^.]*?\b(\d+|two|three|four|five|six|once|twice)\s*(?:more\s+)?(times?|rows?|rnds?|rounds?)?/i);
+  if(!m)return null;const blk=m[1]?seen.slice(-num(m[1])):seen.filter(r=>!r.setup&&r.a>=+m[2]&&r.b<=+m[3]);if(!blk.length)return null;
+  const byRow=/^r/i.test(m[5]||'');const total=byRow?num(m[4]):num(m[4])*blk.length;return total>0&&total<2000?{blk,total,times:Math.ceil(total/blk.length)}:null}
+const rowHead=(text,i)=>{const h=(text.split(':')[0].match(/\d+/g)||[]).map(Number);return {i,a:h[0]||0,b:h[1]||h[0]||0,setup:/^\s*set-?\s?up/i.test(text)}};
+/* the order the written rows are really worked in, repeats played out for my size: seq = row index per worked row; from/len = the repeated block.
+   null when the step has no countable repeat */
+function rowPlan(p,s){const key=[s.text,p.sizeIdx||0,p.sizes].join('|');if(PLANS.has(key))return PLANS.get(key);let out=null;const text=plainSize(p,s.text);const R=stepRows({...s,text});
+  if(R){const seq=[],seen=[];let i=0,reps=0,from=0,len=0,extra=0;R.items.forEach(it=>{if(it.kind==='row'){seen.push(rowHead(it.text,i));seq.push(i);i++;return}
+      const r=repOf(it.text,seen);if(r){if(!reps){len=r.blk.length;from=seq.length-len;extra=r.total}reps++;for(let k=0;k<r.total;k++)seq.push(r.blk[k%len].i)}});
+    if(reps)out={seq,from,len,extra,single:reps===1,passes:1+Math.ceil(extra/len)}}
+  if(PLANS.size>300)PLANS.clear();PLANS.set(key,out);return out}
+const PLANS=new Map();
+const planPos=(s,plan)=>s.done?plan.seq.length:clamp(s.planIdx??Math.max(0,plan.seq.indexOf(s.rowIdx||0)),0,plan.seq.length);
+/* a counter named "... repeats" counts passes through the repeated block, any other counts rows */
+const byPass=(plan,c)=>/\brep(?:eat)?s?\b/i.test(c.name)&&plan.single;
+const planTotal=(plan,c)=>byPass(plan,c)?plan.passes:plan.seq.length;
+const planCount=(plan,pos,c)=>byPass(plan,c)?(pos>=plan.from+plan.len+plan.extra?plan.passes:clamp(Math.floor((pos-plan.from)/plan.len),0,plan.passes)):pos;
+const planAt=(plan,n,c)=>byPass(plan,c)?(n<=0?0:Math.min(plan.from+n*plan.len,plan.from+plan.len+plan.extra)):n;
+function setPlan(s,plan,pos){s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false}
+/* the one step (in my size) whose repeats this counter follows */
+function goalStep(p,c){if(c.target)return null;const st=p.steps.filter(s=>s.counterId===c.id&&!otherSize(p,s.title));if(st.length!==1)return null;const plan=rowPlan(p,st[0]);return plan?{s:st[0],plan}:null}
+function counterVal(p,c){const g=goalStep(p,c);if(!g)return {n:c.count,of:c.target||0,sub:c.target?'resets at '+c.target:''};
+  const of=planTotal(g.plan,c);return {n:planCount(g.plan,planPos(g.s,g.plan),c),of,sub:byPass(g.plan,c)?`the first time + ${of-1} repeats`:''}}
 function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles.find(r=>r.toUpperCase().startsWith('MC'))||roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
   const add=(n,done)=>{const e=out.get(yarn)||{total:0,done:0};e.total+=n;if(done)e.done+=n;out.set(yarn,e)};
-  const num=w=>WORDN[(w||'').toLowerCase()]||+w||0;
   const stated=t=>{const b=t.match(/(\d+)\s*sts\s+between\b/i);if(b)flap=+b[1];const m=[...t.matchAll(/(?:^|[;.:)]\s*)(\d+)\s*sts\b(?!\s*(?:increased|decreased|between|before|on\b|in\b|x\b|&|from|remain on))/gi)].pop();return m?+m[1]:0};
   const delta=t=>[...t.matchAll(/(\d+)\s*sts?\s+(increased|decreased)\b/gi)].reduce((a,m)=>a+(/^i/i.test(m[2])?1:-1)*m[1],0);
   const rowG=(()=>{const m=(p.gauge||'').match(/(\d+(?:[.,]\d+)?)\s*(?:rows|rnds|rounds)/i);return m?parseFloat(m[1].replace(',','.'))/10:0})();
   p.steps.forEach(st=>{if(otherSize(p,st.title))return;if(st.again)return;const text=plainSize(p,st.text);
     if(stepCharts(p,st).length){const s=stated(text);if(s)count=s;return}
     const co=text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(text);
-    const R=stepRows({...st,text});const rowsDone=st.done?Infinity:(st.rowReps?Infinity:(st.rowIdx||0));
-    if(R){let i=0;const seen=[];const knit=(r,done)=>{const w=r.turn&&flap?flap:count;if(w)add(w,done);count=Math.max(0,count+r.d);};
+    const R=stepRows({...st,text});const plan=rowPlan(p,st);const rowsDone=st.done?Infinity:plan?planPos(st,plan):(st.rowReps?Infinity:(st.rowIdx||0));
+    if(R){let i=0,k=0;const seen=[];const knit=r=>{const w=r.turn&&flap?flap:count;if(w)add(w,(plan?k:r.i)<rowsDone);k++;count=Math.max(0,count+r.d)};
       R.items.forEach(it=>{pickYarn(it.text);const s=stated(it.text);
-        if(it.kind==='row'){const h=(it.text.split(':')[0].match(/\d+/g)||[]).map(Number);const r={a:h[0]||0,b:h[1]||h[0]||0,d:delta(it.text),turn:/\bturn(?:\s+work)?\b/i.test(it.text)};if(!r.d&&s)r.d=count?s-count:0;if(!count&&s)count=s;const n=r.b>r.a&&r.b-r.a<200?r.b-r.a+1:1;const dd=r.d;for(let k=0;k<n;k++){r.d=k===n-1?dd:0;knit(r,i<rowsDone)}r.d=dd;seen.push(r);i++}
-        else{const m=it.text.match(/\brep(?:eat)?\s+(?:the\s+)?(?:last\s+(\w+)\s+(?:rows?|rnds?|rounds?)|(?:\w+\s+)?(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:[-–]|to|and|&)\s*(\d+))[^.]*?\b(\d+|two|three|four|five|six|once|twice)\s*(?:more\s+)?(times?|rows?|rnds?|rounds?)?/i);
-          if(m){const blk=m[1]?seen.slice(-num(m[1])):seen.filter(r=>r.a>=+m[2]&&r.b<=+m[3]);const byRow=/^r/i.test(m[5]||'');const total=byRow?num(m[4]):num(m[4])*blk.length;if(blk.length&&total<2000)for(let k=0;k<total;k++)knit(blk[k%blk.length],i<rowsDone)}
-          if(s)count=s}})}
+        if(it.kind==='row'){const r={...rowHead(it.text,i),d:delta(it.text),turn:/\bturn(?:\s+work)?\b/i.test(it.text)};if(!r.d&&s)r.d=count?s-count:0;if(!count&&s)count=s;
+          const n=!plan&&r.b>r.a&&r.b-r.a<200?r.b-r.a+1:1;const dd=r.d;for(let q=0;q<n;q++){r.d=q===n-1?dd:0;knit(r)}r.d=dd;seen.push(r);i++}
+        else{const r=repOf(it.text,seen);if(r)for(let q=0;q<r.total;q++)knit(r.blk[q%r.blk.length]);if(s)count=s}})}
     const blocks=[...text.matchAll(/\b(?:work|knit)\s+(\d+)\s+(?:rows?|rnds?|rounds?)\b/gi)];blocks.forEach(m=>{if(count)add(count*+m[1],st.done)});
     const cuff=text.match(/\buntil\s+(?:the\s+)?(?:cuff|rib|ribbing|hem|neckband|collar)\s+measures\s+(\d+(?:[.,]\d+)?)\s*cm/i);if(cuff&&count&&rowG)add(Math.round(count*parseFloat(cuff[1].replace(',','.'))*rowG),st.done);
     if(!R){const s=stated(text);if(s)count=s}});
@@ -562,7 +597,7 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     return `<div class="step ${s.done?'done':''} ${s.id===(next||{}).id?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button>
     <div class="b"><div class="t">${i+1}. ${esc(s.title)}</div>${s.note?`<div class="mu" style="font-style:italic">${esc(s.note)}</div>`:''}
     ${ch?`<div class="mu" style="margin-top:4px">${chs.map(c=>esc(c.name.split(' (')[0])).join(' · ')} · ${rowsDone} of ${ch.rows} rows · ${cp}%</div><div class="bar" style="margin-top:6px;height:3px"><i style="width:${cp}%"></i></div>`:''}
-    ${cn?`<div class="mu" style="margin-top:4px">${esc(cn.name)}: ${cn.count}${cn.target?' of '+cn.target:''}</div>`:''}</div>
+    ${cn?`<div class="mu" style="margin-top:4px">${(()=>{const v=counterVal(p,cn);return esc(cn.name)+': '+v.n+(v.of?' of '+v.of:'')})()}</div>`:''}</div>
     <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}`]}
 function patView(){const p=P();const hasPdf=!!PDFS[p.id];
   return [`<h1>${esc(p.name)}<small>Pattern</small></h1><label class="btn">${hasPdf?'Replace PDF':'Attach PDF'}<input type="file" accept="application/pdf,.pdf" id="pdfFile" style="display:none"></label>${hasPdf?`<button class="btn" data-act="open-pdf">Open PDF</button>`:''}<button class="btn ${ui.patEdit?'on':''}" data-act="pat-edit">${I.edit}${ui.patEdit?'Done':'Edit text'}</button><button class="btn" data-act="pat-split">Split into steps</button>`,
@@ -595,7 +630,7 @@ function splitRows(text){text=normalizeNotation(text);return text.replace(new Re
 const normName=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function stitchPatterns(p){if(p._sp&&p._spKey===p.pattern.length+'|'+p.steps.length)return p._sp;const out={};const pat=normalizeNotation(p.pattern||'');
   const addBlock=(title,body)=>{const lines=splitRows(body).split(/\n/).map(l=>l.trim()).filter(l=>ROWDEF.test(l.replace(/^(.*?)(?=rows?|rnds?|rounds?|next)/i,'')));if(lines.length>=2&&title)out[normName(title)]={name:title,rows:lines}};
-  pat.split(/\n\s*\n/).forEach(b=>{const t=b.trim();const m=t.match(ROWDEF);if(!m||m.index===0)return;const title=t.slice(0,m.index).trim().replace(/[:.]$/,'');if(title.length>3&&title.length<60&&!/\b(next|work|then)\b/i.test(title))addBlock(title,t.slice(m.index))});
+  pat.split(/\n\s*\n/).forEach(b=>{const t=b.trim();const m=t.match(ROWDEF);if(!m||m.index===0)return;const nl=t.indexOf('\n');const title=(nl>0&&nl<60&&!ROWDEF.test(t.slice(0,nl))&&nl>=m.index?t.slice(0,nl):t.slice(0,m.index)).trim().replace(/[:.]$/,'');if(title.length>3&&title.length<60&&!/\b(next|work|then)\b/i.test(title))addBlock(title,t.slice(m.index))});
   p.steps.forEach(st=>{const t=normalizeNotation(st.text);const m=t.match(ROWDEF);if(m&&m.index<=2)addBlock(st.title,t)});
   p._sp=out;p._spKey=p.pattern.length+'|'+p.steps.length;return out}
 function editDist(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let prev=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
@@ -615,11 +650,13 @@ function stepRows(s){const p=P();const lines=splitRows(s.text).split(/\n/).map(l
   lines.forEach(l=>{const ex=expandRefs(p,l);if(ex){ex.forEach(it=>{if(it.kind==='row')items.push({kind:'row',text:it.text,from:it.from});else if(ROWDEF.test(it.text))items.push({kind:'row',text:it.text});else{const n=tidyNote(it.text);if(n)items.push({kind:'note',text:n})}});return}
     if(/^(rows?|rnds?|rounds?|next\s+(row|rnd|round))\b/i.test(l)||ROWDEF.test(l.slice(0,60)))items.push({kind:'row',text:l});else items.push({kind:'note',text:l})});
   const rows=items.filter(x=>x.kind==='row');return rows.length>=2?{rows,items,notes:[]}:null}
-function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const i=clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
-  return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
-  <div class="steps">${(()=>{let k=-1,lastFrom=null;return R.items.map(it=>{if(it.kind==='note'){lastFrom=null;const isCount=/^You should have/.test(it.text);return `<div class="mu" style="padding:4px 6px;font-size:13px;${isCount?'font-family:var(--mono);color:var(--ink);font-weight:600;border-left:3px solid var(--warn);':''}">${renderPattern(it.text,p)}</div>`}
-    k++;const r=it;const head=r.from&&r.from!==lastFrom;lastFrom=r.from||null;return `<div class="step ${k<i?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${head?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`}).join('')})()}</div>
-  ${cn?`<div class="counter mini" style="max-width:360px"><div class="name"><span>${esc(cn.name)}</span></div><div class="num">${cn.count}</div></div>`:''}</div>`}
+function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const plan=rowPlan(p,s);const pos=plan?planPos(s,plan):0;const i=plan?(pos<plan.seq.length?plan.seq[pos]:R.rows.length):clamp(s.rowIdx||0,0,R.rows.length);const cn=p.counters.find(c=>c.id===s.counterId);
+  const head=plan?(pos>=plan.seq.length?'All rows done':`Row ${pos+1} of ${plan.seq.length}`):`Written rows · ${Math.min(i+1,R.rows.length)} of ${R.rows.length}${s.rowReps?` · pass ${s.rowReps+1}`:''}`;
+  const dn=k=>k<i;
+  return `<div class="content" style="display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="row spread"><span class="eyebrow">${head}</span><span class="row"><button class="btn" data-act="wrow" data-d="-1">${I.undo}Undo</button><button class="btn pri" data-act="wrow" data-d="1">${I.check}Row done</button></span></div>
+  ${cn?counterBar(cn):''}
+  <div class="steps">${(()=>{let k=-1,lastFrom=null;return R.items.map(it=>{if(it.kind==='note'){lastFrom=null;const isCount=/^You should have/.test(it.text);return `<div class="mu ptext" style="padding:4px 6px;font-size:13px;white-space:normal;${isCount?'font-family:var(--mono);color:var(--ink);font-weight:600;border-left:3px solid var(--warn);':''}">${renderPattern(it.text,p)}</div>`}
+    k++;const r=it;const head=r.from&&r.from!==lastFrom;lastFrom=r.from||null;return `<div class="step ${dn(k)?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${head?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`}).join('')})()}</div></div>`}
 function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
   const s=p.steps[i];
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
@@ -628,12 +665,12 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
     <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
-    ${cn?`<div class="counter mini"><div class="name"><span>${esc(cn.name)}</span><span class="mu">${cn.target?`resets at ${cn.target}`:''}</span></div><div class="num">${cn.count}${cn.target?`<small> / ${cn.target}</small>`:''}</div><div class="cb"><button class="btn" data-act="cnt" data-id="${cn.id}" data-d="-1">−</button><button class="btn pri plus" data-act="cnt" data-id="${cn.id}" data-d="1">+1</button></div></div>`:''}
+    ${cn&&ch&&!(hasRows&&mode==='rows')?counterBar(cn):''}
     <div class="acts">${(ch&&hasRows)?`<button class="btn wide" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show written rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
-  const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Counters</div><div class="grid2">${p.counters.map(counterCard).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
-  return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work">${panel}<div class="wm">${main}</div></div>`,true]}
+  const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
+  return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work ${db.settings.split?'split':''}" style="--sph:${Math.round((db.settings.split||.4)*1000)/10}%">${panel}<div class="grip" data-grip title="Drag to resize"><i></i></div><div class="wm">${main}</div></div>`,true]}
 
 function chartsView(){const p=P();
   return [`<h1>${esc(p.name)}<small>Charts</small></h1><button class="btn" data-act="written-chart">Written rows</button><button class="btn" data-act="import-chart">Text grid</button><button class="btn pri" data-act="new-chart">${I.plus}New chart</button>`,
@@ -643,12 +680,12 @@ function chartsView(){const p=P();
 
 function chartView(){const c=C();const p=P();const st=p.steps.find(x=>stepCharts(p,x).includes(c));return [`<button class="ib" data-act="nav" data-v="charts">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>${st?`<button class="btn" data-act="work-rows" data-id="${st.id}">${I.back}Back to step rows</button>`:''}`,chartBox(c),true]}
 
-function countersView(){const p=P();return [`<h1>${esc(p.name)}<small>Counters</small></h1><button class="btn pri" data-act="new-counter">${I.plus}Add counter</button>`,`<div class="grid2">${p.counters.map(counterCard).join('')}</div>`]}
-function counterCard(c){const p=P();const link=p.counters.find(x=>x.id===c.linkTo);
-  return `<div class="counter"><div class="name"><span>${esc(c.name)}</span><button class="ib" data-act="edit-counter" data-id="${c.id}">${I.edit}</button></div>
-  <div class="num">${c.count}${c.target?`<small> / ${c.target}</small>`:''}</div>
-  <div class="cb"><button class="btn big" data-act="cnt" data-id="${c.id}" data-d="-1">−</button><button class="btn pri big plus" data-act="cnt" data-id="${c.id}" data-d="1">+1</button></div>
-  <div class="lk">${c.target?`resets at ${c.target}${link?` → +1 ${esc(link.name)}`:''}`:''}</div></div>`}
+function countersView(){const p=P();return [`<h1>${esc(p.name)}<small>Counters</small></h1><button class="btn pri" data-act="new-counter">${I.plus}Add counter</button>`,`<div class="clist">${p.counters.map(c=>counterBar(c,true)).join('')}</div>`]}
+/* one-line counter; the arrow folds it to a thin strip. It takes its "of" from the pattern's repeats when it follows one step */
+function counterBar(c,edit){const p=P();const x=counterVal(p,c);const link=p.counters.find(y=>y.id===c.linkTo);
+  const num=`<span class="n">${x.n}${x.of?`<small> / ${x.of}</small>`:''}</span>`;const fold=`<button class="fold" data-act="cnt-fold" data-id="${c.id}" aria-label="${c.min?'Expand':'Minimize'} ${esc(c.name)}">${c.min?'▶':'▼'}</button>`;
+  if(c.min)return `<div class="cbar min" data-act="cnt-fold" data-id="${c.id}">${fold}<span class="nm">${esc(c.name)}</span>${num}</div>`;
+  return `<div class="cbar">${fold}<span class="nm">${esc(c.name)}${x.sub?`<small>${x.sub}${link&&c.target?` → +1 ${esc(link.name)}`:''}</small>`:''}</span><button class="btn" data-act="cnt" data-id="${c.id}" data-d="-1" aria-label="Minus 1">−</button>${num}<button class="btn pri" data-act="cnt" data-id="${c.id}" data-d="1" aria-label="Plus 1">+</button>${edit?`<button class="ib" data-act="edit-counter" data-id="${c.id}">${I.edit}</button>`:''}</div>`}
 
 function stepsListHtml(p){const activeId=(p.steps.find(s=>!s.done)||{}).id;
   return `<div class="steps">${p.steps.map((s,i)=>`<div class="step ${s.done?'done':''} ${s.id===activeId?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button><div class="b"><div class="t">${i+1}. ${esc(s.title)}</div><div class="p">${esc(s.text).slice(0,120)}</div></div><div class="m mu">${s.chartId?I.chart:''}${s.counterId?I.hash:''}</div></div>`).join('')}</div>`}
@@ -690,6 +727,32 @@ function rowSeq(c,row){const g=rowGroups(c,row);const rtl=dirRTL(c,row);const se
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent('knitting '+q);
 const NN='https://nimble-needles.com/stitches/';
 const TECH_BUILTIN=[
+ {name:"Judy's magic cast-on",alias:['magic cast-on','JMCO'],how:'A seamless cast on for toe-up socks. Hold two needle tips together and wrap the tail around one and the working yarn around the other in turn, so both needles fill with live stitches and there is no seam at the toe.',links:[{label:'Purl Soho video',url:'https://www.purlsoho.com/create/?p=166831'},{label:"Judy Becker's original (Knitty)",url:'https://knitty.com/ISSUEspring06/FEATmagiccaston.html'}]},
+ {name:"First round after Judy's magic cast-on",alias:["First row after Judy's magic cast-on",'First round after the cast-on'],how:'Knit across the first needle as usual. The stitches on the second needle sit twisted, so knit those through the back loop to straighten them.',links:[{label:'La Visch, step by step',url:'https://www.lavisch.com/site/tutorial-working-judys-magic-cast-on/'}]},
+ {name:'Japanese short rows',alias:['Japanese short row'],how:'Turn, then clip a removable marker around the working yarn at the turn. Later, pull the marker to lift that loop onto the needle and work it together with the stitch across the gap, which closes the hole.'},
+ {name:'Tubular bind-off',alias:['Tubular bind off','Tubular cast off'],how:'A stretchy sewn bind off for ribbing. After two slipped-stitch rounds, use a tapestry needle to graft the knit stitches to the purl stitches so the ribbing rolls over the edge.'},
+ {name:'Honeycomb brioche',alias:['honeycomb brioche stitch'],how:'A springy textured stitch: slip a stitch with a yarn over on one row, then knit the pair together on a later row. The slipped stitches alternate, which makes the honeycomb.'},
+ {name:'1x1 twisted rib',alias:['twisted rib'],how:'Knit 1 through the back loop, purl 1, repeated. Twisting the knit stitches makes them stand up sharply.'},
+ {abbr:true,name:'RLI: right lifted increase',alias:['RLI','right lifted increase'],how:'Adds 1 stitch that leans right. Lift the right leg of the stitch just below the next stitch onto the left needle and knit it.',links:[{label:'Purl Soho video',url:'https://www.purlsoho.com/create/?p=43657'},{label:'Nimble Needles',url:NN+'how-to-knit-lifted-increases/'}]},
+ {abbr:true,name:'LLI: left lifted increase',alias:['LLI','left lifted increase'],how:'Adds 1 stitch that leans left. Lift the left leg of the stitch two below the one you just knit onto the left needle and knit it through the back loop.',links:[{label:'Purl Soho video',url:'https://www.purlsoho.com/create/?p=43657'},{label:'Nimble Needles',url:NN+'how-to-knit-lifted-increases/'}]},
+ {abbr:true,name:'RLPI: right lifted purl increase',alias:['RLPI','RLIP'],how:'The purl version of RLI. Lift the right leg of the stitch below the next stitch onto the left needle and purl it. Adds 1 stitch.',links:[{label:'Nimble Needles',url:NN+'how-to-knit-the-right-lifted-purl-increase/'}]},
+ {abbr:true,name:'ktbl: knit through the back loop',alias:['ktbl','k1tbl','k tbl','k1 tbl'],how:'Put the needle through the back leg of the stitch, from right to left, and knit it. This twists the stitch, or straightens one that is already twisted.'},
+ {abbr:true,name:'ptbl: purl through the back loop',alias:['ptbl','p1tbl','p tbl','p1 tbl'],how:'Bring the needle in through the back leg of the stitch, from left to right, and purl it. This twists the stitch.'},
+ {abbr:true,name:'k2tog: knit 2 together',alias:['k2tog'],how:'Knit two stitches together as one. Removes 1 stitch and leans right.'},
+ {abbr:true,name:'k3tog: knit 3 together',alias:['k3tog'],how:'Knit three stitches together as one. Removes 2 stitches and leans right.'},
+ {abbr:true,name:'p2tog: purl 2 together',alias:['p2tog'],how:'Purl two stitches together as one. Removes 1 stitch.'},
+ {abbr:true,name:'ssk: slip, slip, knit',alias:['ssk'],how:'Slip two stitches knitwise, one at a time, return them to the left needle and knit them together through the back loops. Removes 1 stitch and leans left.'},
+ {abbr:true,name:'M1L: make 1 left',alias:['M1L'],how:HOW.m1l},
+ {abbr:true,name:'M1R: make 1 right',alias:['M1R'],how:HOW.m1r},
+ {abbr:true,name:'kfb: knit front and back',alias:['kfb'],how:'Knit into the front of the stitch, leave it on the needle, then knit into the back of it. Adds 1 stitch.'},
+ {abbr:true,name:'yo: yarn over',alias:['yo'],how:'Bring the yarn over the right needle to make a new loop. Adds 1 stitch and leaves a hole.'},
+ {abbr:true,name:'wyf: with yarn in front',alias:['wyf','wyif'],how:'Hold the working yarn on the side of the work facing you while you slip the stitch.'},
+ {abbr:true,name:'wyb: with yarn in back',alias:['wyb','wyib'],how:'Hold the working yarn behind the work, away from you, while you slip the stitch.'},
+ {abbr:true,name:'sl1yo: slip 1 with a yarn over',alias:['sl1yo'],how:'Bring the yarn to the front, slip 1 stitch purlwise and take the yarn over the needle, so the slipped stitch and the yarn over sit as a pair.'},
+ {abbr:true,name:'brk: brioche knit',alias:['brk'],how:'Knit the slipped stitch together with the yarn over lying across it.'},
+ {abbr:true,name:'slm: slip marker',alias:['slm'],how:'Move the stitch marker from the left needle to the right needle.'},
+ {abbr:true,name:'BOR: beginning of round',alias:['BOR'],how:'The start of the round, usually shown by a marker.'},
+ {abbr:true,name:'patt: pattern',alias:['patt'],how:'Keep following the stitch pattern or chart as set.'},
  {name:'German twisted cast on',alias:['Old Norwegian cast on','twisted German cast on'],how:'A long-tail cast on with an extra twist around the thumb strand. Firm but stretchy edge, good for ribbing and hems.',links:[{label:'Nimble Needles',url:NN+'how-to-do-the-german-twisted-cast-on/'}]},
  {name:'German twisted purl cast on',alias:[],how:'The purl version of the German twisted cast on, so each new stitch sits as a purl. Alternate it with the knit version to cast on straight into k1, p1 or k2, p2 rib.',links:[{label:'Nimble Needles',url:NN+'german-twisted-purl-cast-on/'}]},
  {name:'Long-tail cast on',alias:[],how:'Cast on with the yarn in a slingshot over thumb and index finger: one strand makes the loop, the other the edge. Allow about 3 cm of tail per stitch.'},
@@ -706,21 +769,28 @@ const TECH_BUILTIN=[
  {name:'Jogless join',alias:[],how:'On the second round of a new color, lift the stitch below the first stitch onto the left needle and knit it together with the first stitch, so stripes line up.'}
 ];
 function techLib(){const by=new Map(TECH_BUILTIN.map(t=>[t.name.toLowerCase(),{...t,builtin:true}]));(db.settings.techniques||[]).forEach(t=>{const k=t.name.toLowerCase();const b=by.get(k);by.set(k,{...(b||{}),...t,builtin:!!b,edited:!!b})});return [...by.values()].filter(t=>!t.hidden).sort((a,b)=>a.name.localeCompare(b.name))}
-const techKey=s=>s.toLowerCase().replace(/[\s-]+/g,' ').trim();
+const techKey=s=>s.replace(/&#39;|’/g,"'").toLowerCase().replace(/[\s-]+/g,' ').trim();
 let TECH_RE=null,TECH_SIG='';
-function techMatcher(){const lib=techLib();const sig=JSON.stringify(db.settings.techniques||[]);if(TECH_RE&&sig===TECH_SIG)return TECH_RE;const map=new Map();lib.forEach(t=>[t.name,...(t.alias||[])].forEach(a=>{if(a&&a.trim().length>=4)map.set(techKey(a),t.name)}));
-  const terms=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s-]+'));
+function techMatcher(){const lib=techLib();const sig=JSON.stringify(db.settings.techniques||[]);if(TECH_RE&&sig===TECH_SIG)return TECH_RE;const map=new Map();lib.forEach(t=>[t.name,...(t.alias||[])].forEach(a=>{if(a&&a.trim().length>=(t.abbr?2:4))map.set(techKey(a),t.name)}));
+  const terms=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"(?:'|’|&#39;)")).join('[\\s-]+'));
   TECH_SIG=sig;TECH_RE=terms.length?{re:new RegExp('(?<![\\w-])(?:'+terms.join('|')+')(?![\\w-])','gi'),map}:null;return TECH_RE}
 function linkTechniques(html){const m=techMatcher();if(!m)return html;return mapText(html,t=>t.replace(m.re,w=>{const n=m.map.get(techKey(w));return n?`<a class="techl" data-act="tech" data-name="${esc(n)}">${w}</a>`:w}))}
-function techsIn(p){const m=techMatcher();if(!m)return [];const txt=[p.intro,p.pattern,...p.steps.map(s=>s.title+' '+s.text)].join('\n');const out=new Set();for(const w of txt.match(m.re)||[]){const n=m.map.get(techKey(w));if(n)out.add(n)}return [...out]}
+function techsIn(p){const m=techMatcher();if(!m)return [];const ab=new Set(techLib().filter(t=>t.abbr).map(t=>t.name));const txt=[p.intro,p.pattern,...p.steps.map(s=>s.title+' '+s.text)].join('\n');const out=new Set();for(const w of txt.match(m.re)||[]){const n=m.map.get(techKey(w));if(n&&!ab.has(n))out.add(n)}return [...out]}
+/* what this pattern itself says about a technique: its abbreviation line, its own how-to section, and any "Name: https://..." demo links in the intro */
+function patternSays(p,t){if(!p)return {text:'',links:[]};const keys=new Set([t.name,...(t.alias||[])].map(techKey));const intro=p.intro||'';let text='';const links=[];
+  intro.split('\n').forEach(l=>{const m=l.match(/^(.{1,60}?):\s+(.+)$/);if(!m||!keys.has(techKey(m[1])))return;if(/^https?:\/\/\S+$/.test(m[2].trim()))links.push({label:"The designer's demo",url:m[2].trim()});else if(!text)text=m[2].trim()});
+  if(!text&&!t.abbr)intro.split(/\n\s*\n/).forEach(b=>{const i=b.indexOf('\n');if(i>0&&!text){const h=techKey(b.slice(0,i));if([...keys].some(k=>h===k||h.startsWith(k+' in ')))text=b.slice(i+1).trim()}});
+  if(!text&&!t.abbr){const s=(p.steps||[]).find(s=>keys.has(techKey(s.title)));if(s)text=s.text}
+  return {text,links}}
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-function techSheet(name){const t=techLib().find(x=>x.name===name);if(!t)return;openSheet(`<h2>${esc(t.name)}</h2>${(t.alias||[]).length?`<p class="hint">Also called ${t.alias.map(esc).join(', ')}</p>`:''}
+function techSheet(name){const t=techLib().find(x=>x.name===name);if(!t)return;const own=patternSays(P(),t);openSheet(`<h2>${esc(t.name)}</h2>${(t.alias||[]).length&&!t.abbr?`<p class="hint">Also called ${t.alias.map(esc).join(', ')}</p>`:''}
   <p style="font-size:15px;line-height:1.55;max-width:60ch">${esc(t.how||'')}</p>
-  <div class="row" style="gap:8px;margin:14px 0">${(t.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a class="btn pri" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||hostOf(l.url))} ↗</a>`).join('')}<a class="btn" href="${YT(t.name)}" target="_blank" rel="noopener">Find a video ↗</a></div>
+  ${own.text?`<div class="eyebrow" style="margin:12px 0 6px">In this pattern</div><div style="font-size:14px;line-height:1.55;white-space:pre-wrap;max-width:60ch;max-height:38dvh;overflow:auto;border-left:3px solid var(--line);padding-left:10px">${esc(own.text)}</div>`:''}
+  <div class="row" style="gap:8px;margin:14px 0;flex-wrap:wrap">${[...own.links,...(t.links||[])].filter(l=>safeUrl(l.url)).map(l=>`<a class="btn pri" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||hostOf(l.url))} ↗</a>`).join('')}<a class="btn" href="${YT(t.abbr?t.name.replace(/^.*?: /,''):t.name)}" target="_blank" rel="noopener">Find a video ↗</a></div>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="tech-lib">All techniques</button><button class="btn" data-act="tech-edit" data-name="${esc(t.name)}">Edit</button></div>`)}
 function techLibSheet(){const lib=techLib();const p=P();const here=p?new Set(techsIn(p)):new Set();openSheet(`<h2>Technique library</h2><p class="hint">Shared by every project. Technique names in pattern text become links to these guides.</p>
-  <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${lib.map(t=>`<button class="card" style="padding:10px 12px;text-align:left" data-act="tech" data-name="${esc(t.name)}"><b>${esc(t.name)}</b>${here.has(t.name)?' <span class="tag">in this pattern</span>':''}<div class="mu" style="font-size:12px">${(t.links||[]).length?(t.links||[]).map(l=>esc(l.label||hostOf(l.url))).join(' · '):'no link yet'}${t.edited?' · edited':''}${t.builtin?'':' · yours'}</div></button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${[...lib].sort((a,b)=>(a.abbr?1:0)-(b.abbr?1:0)).map(t=>`<button class="card" style="padding:10px 12px;text-align:left" data-act="tech" data-name="${esc(t.name)}"><b>${esc(t.name)}</b>${here.has(t.name)?' <span class="tag">in this pattern</span>':''}<div class="mu" style="font-size:12px">${(t.links||[]).length?(t.links||[]).map(l=>esc(l.label||hostOf(l.url))).join(' · '):'no link yet'}${t.edited?' · edited':''}${t.builtin?'':' · yours'}</div></button>`).join('')}</div>
   <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="tech-edit" data-name="">Add technique</button></div>`)}
 function techEditSheet(name){const t=name?techLib().find(x=>x.name===name):{name:'',alias:[],how:'',links:[]};if(!t)return;openSheet(`<h2>${name?'Edit technique':'Add technique'}</h2><input type="hidden" id="torig" value="${esc(name)}">
   <div class="f"><label>Name</label><input id="tname" value="${esc(t.name)}" placeholder="e.g. Italian cast on"></div>
@@ -941,6 +1011,15 @@ document.addEventListener('pointerdown',e=>{if(!ui.edit||ui.tool==='pan'||!C())r
 document.addEventListener('pointermove',e=>{if(!painting||ui.tool!=='paint'||SYMBOLS[ui.brush.sym].span)return;paintAt(hitCell(e))});
 document.addEventListener('pointerup',()=>{if(painting){painting=false;save();updateReadout()}});
 document.addEventListener('pointercancel',()=>{if(painting){painting=false;save()}});
+/* phone and portrait iPad: drag the bar between the instructions and the counters, rows or chart; tap it to slide the lower part away and back */
+(()=>{let g=null;const max=w=>1-Math.min(.6,104/w.clientHeight);const put=(w,f)=>{db.settings.split=f;w.classList.add('split');w.style.setProperty('--sph',(f*100).toFixed(1)+'%')};
+  const fit=()=>{if(C()&&CH.lay&&$('#scroll')){layout();scrollToCurrent(false)}};
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-grip]');if(!el)return;const w=el.closest('.work');g={w,y:e.clientY,h:$('.sp',w).offsetHeight,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  document.addEventListener('pointermove',e=>{if(!g)return;const dy=e.clientY-g.y;if(Math.abs(dy)>5)g.moved=true;if(g.moved)put(g.w,clamp((g.h+dy)/g.w.clientHeight,.1,max(g.w)))});
+  const end=e=>{if(!g)return;const w=g.w;if(!g.moved&&e.type==='pointerup')put(w,g.h/w.clientHeight>max(w)-.08?.4:max(w));g=null;save();fit()};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  /* mouse hover on an underlined term shows what it means; on touch, tap it */
+  document.addEventListener('mouseover',e=>{const a=e.target.closest&&e.target.closest('.techl');if(!a||a.title)return;const t=techLib().find(x=>x.name===a.dataset.name);if(t)a.title=t.name+'. '+(t.how||'')})})();
 window.addEventListener('resize',()=>{if(C()&&CH.lay&&$('#scroll')){layout();scrollToCurrent(false)}});
 
 /* ---------- modal ---------- */
@@ -1022,14 +1101,19 @@ const act={
   'work-rows'(el){ui.edit=false;go({view:'work',stepId:el.dataset.id,workMode:'rows'})},
   'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
   'step-done'(){pushUndo('step done');const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render()},
-  wrow(el){pushUndo('written row');const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;let i=clamp(s.rowIdx||0,0,R.rows.length);const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);
-    if(d>0){i++;logRow();if(cn)cn.count++;if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else{i=Math.max(0,i-1);if(cn&&cn.count>0)cn.count--}
+  wrow(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;pushUndo('written row');const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);const plan=rowPlan(p,s);
+    const follows=cn&&goalStep(p,cn);if(cn&&!follows)cn.count=Math.max(0,cn.count+d);
+    if(plan){const pos=planPos(s,plan);if(d>0&&pos>=plan.seq.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}setPlan(s,plan,pos+d);if(d>0){logRow();if(s.planIdx>=plan.seq.length)toast('All rows done')}save();render();return}
+    let i=clamp(s.rowIdx||0,0,R.rows.length);
+    if(d>0){i++;logRow();if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else i=Math.max(0,i-1);
     s.rowIdx=i;save();render()},
-  'wrow-jump'(el){const s=P().steps.find(x=>x.id===ui.stepId);s.rowIdx=+el.dataset.i;save();render()},
+  'wrow-jump'(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const i=+el.dataset.i;const plan=rowPlan(p,s);
+    if(plan){const pos=planPos(s,plan);let best=-1;plan.seq.forEach((r,k)=>{if(r===i&&(best<0||Math.abs(k-pos)<Math.abs(best-pos)))best=k});if(best>=0)setPlan(s,plan,best)}else s.rowIdx=i;save();render()},
+  'cnt-fold'(el){const c=P().counters.find(x=>x.id===el.dataset.id);c.min=!c.min;save();render()},
   /* return to the step or chart that a pattern link was opened from */
   'go-back'(){const b=(ui.trail||[]).pop();if(b){ui.edit=false;go(b)}},
   'show-pattern'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat){toast('Section not found');return}const st=p.steps.find(x=>normName(x.title)===normName(pat.name));
-    openSheet(`<h2>${esc(pat.name)}</h2><div class="steps">${pat.rows.map(r=>`<div class="step" style="cursor:default"><div class="b"><div class="ptext" style="font-size:15px;white-space:normal">${renderPattern(r,p).replace(/<a class="refl"[^>]*>|<\/a>/g,'')}</div></div></div>`).join('')}</div>
+    openSheet(`<h2>${esc(pat.name)}</h2><div class="steps">${pat.rows.map(r=>`<div class="step" style="cursor:default"><div class="b"><div class="ptext" style="font-size:15px;white-space:normal">${renderPattern(r,p).replace(/<a class="refl"[^>]*>([\s\S]*?)<\/a>/g,'$1')}</div></div></div>`).join('')}</div>
     <div class="row spread" style="margin-top:14px"><span class="hint">Rows as written in the pattern. If you open the chart or step, a Back button brings you back here.</span><span class="row">${(()=>{const ex=p.charts.find(c=>c.fromSection===pat.name);return ex?`<button class="btn" data-act="open-chart" data-id="${ex.id}">Open chart</button><button class="btn ghost" data-act="chart-from-section" data-name="${esc(pat.name)}">Remake</button>`:`<button class="btn" data-act="chart-from-section" data-name="${esc(pat.name)}">Make a chart</button>`})()}${st?`<button class="btn" data-act="work-step" data-id="${st.id}">Open as a step</button>`:''}<button class="btn pri" data-act="close-sheet">Back</button></span></div>`)},
   /* draw a chart from a written section: width from the first stated stitch count, else 20; rows parsed like the written-rows importer */
   'chart-from-section'(el){const p=P();const pat=findPattern(p,el.dataset.name);if(!pat)return;
@@ -1037,7 +1121,7 @@ const act={
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
     const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
     const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
-    COMPACT=false;let full=writtenToChart(text,400);if(!full.rows.length){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400,null,realCounts);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols,null,realCounts);COMPACT=false;
+    COMPACT=false;let full=writtenToChart(text,400);const drawn=full.widths.filter(w=>w>1).length;if(!full.rows.length||drawn<Math.ceil(full.rows.length/2)){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400,null,realCounts);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols,null,realCounts);COMPACT=false;
     const yn=[...new Set(res.yarns.filter(Boolean))];const PALY={MC:'#F6F1EA',CC1:'#D9A62B',CC2:'#2B2B2B',CC3:'#8EC5E8',CC4:'#C85A54'};
     const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
     if(yn.length){c.rowYarn=res.yarns.map(y=>Math.max(0,yn.indexOf(y)));res.rows.forEach((row,i)=>row.forEach(x=>{if(x[1]!=='ns')x[0]=c.rowYarn[i]}))}
@@ -1108,7 +1192,8 @@ const act={
   'remove-color'(){const rows=$$('.pal-row');if(rows.length>1)rows[rows.length-1].remove()},
   'save-palette'(){const c=C();c.palette=$$('.pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.cells.forEach(r=>r.forEach(x=>{if(x[0]>=c.palette.length)x[0]=0;if(x[2]>=c.palette.length)x[2]=0}));ui.brush.color=Math.min(ui.brush.color,c.palette.length-1);ui.brush.dup=Math.min(ui.brush.dup,c.palette.length-1);save();closeSheet();render()},
-  cnt(el){pushUndo('counter');const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);c.count=Math.max(0,c.count+(+el.dataset.d));
+  cnt(el){pushUndo('counter');const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);const g=goalStep(p,c);if(g){const {s,plan}=g;const n=clamp(planCount(plan,planPos(s,plan),c)+(+el.dataset.d),0,planTotal(plan,c));setPlan(s,plan,planAt(plan,n,c));if(n===planTotal(plan,c)&&+el.dataset.d>0)toast('That is all '+n);save();render();return}
+    c.count=Math.max(0,c.count+(+el.dataset.d));
     if(c.target&&c.count>=c.target){c.count=0;const l=p.counters.find(x=>x.id===c.linkTo);if(l){l.count++;toast(`${l.name} +1`)}else toast(`${c.name} reset`)}
     save();render()},
   'edit-yarns'(){const p=P();syncYarns(p);openSheet(`<h2>Yarns</h2><p class="hint">Role is the name the pattern and charts use (MC, CC1, or a color word). Give each the yarn you are actually using, its color, how many yards you have, and how many the pattern asks for in your size; every chart recolors to match.</p>

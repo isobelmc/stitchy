@@ -38,7 +38,7 @@ The list every pattern goes through, in order, whether it is converted here by h
 ## F. Links and structure
 24. Every step that names a chart is linked to it; steps that use several charts at once carry all of them (tabs in Work).
 25. Every chart is linked from at least one step; orphan charts are listed.
-26. Counters: a row counter per written section, a decrease counter where the text counts decreases, linked to the right steps.
+26. Counters: a row counter per written section, a decrease counter where the text counts decreases, linked to the right steps. A counter used by one step gets its "of" from that step's repeat line in the knitter's size: name it "... repeats" to count passes, anything else counts rows.
 27. Written sections whose width changes every row stay as row lists, not charts.
 
 ## G. Output checks
