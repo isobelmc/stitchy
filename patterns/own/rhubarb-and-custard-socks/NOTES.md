@@ -6,6 +6,6 @@
 
 **Failed first time**: 5 (ordinals `7th (1st, 3rd) st` are not filtered; rewritten as `st 7 (1, 3)`), 10 (heel flap rows 2 on are whole blocks per size, kept as three "size X only" steps), 14 (the PDF names a "Chart B" that does not exist; and every "gusset" became a link because the app cut the heading `Gusset increases` down to `Gusset`. Renaming the step did not fix it; the app now takes the whole heading line), 23 (open-ended chart: set to 10 repeats, about 73 rounds at gauge; the knitter can raise it).
 
-**Not charted**: the gusset and heel flap (check 27, width changes every round). The chart note says which sts the gusset replaces.
+**Gusset chart**: built from the written rounds (sts between the markers only, 20, 24 or 28 rounds, widths 5 to 23, 27 or 31), with checks on every width and that the stripes line up. It is separate from the colourwork chart because the colourwork row at the start of the gusset depends on foot length. `followPlan` ties it to the written rounds. The heel flap is not charted (check 27).
 
 **Yarn**: the designer's yards per size are stored on each yarn as `need` and shown on Overview; the app's own count is only used for the percentage. `again: true` on the second sock counts the written work twice. The app's rough estimate (3 stitch widths of yarn per stitch) still runs low; calibrate it against a weighed project before changing it.

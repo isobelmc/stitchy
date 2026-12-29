@@ -44,6 +44,39 @@ def sized_chart(name):
     return c
 ch, ch2 = sized_chart('Colourwork chart, sock 1 (8 rounds)'), sized_chart('Colourwork chart, sock 2 (8 rounds)')
 
+# ---------- gusset chart: the sts between markers A and B, one chart row per round, built from the written rounds ----------
+def gusset_rounds(i):
+    """each round right to left as (colour, symbol); M = 0, C = 1. The body of every round must knit each colour over itself (checked below)"""
+    M, C = [0, ''], [1, '']; alt = lambda a, b, n: [list(x) for _ in range(n // 2) for x in (a, b)]
+    out = [[M, [1, 'm1l'], M, [1, 'm1r'], M], [M, C, M, C, M]]
+    for k in range(4 + [14, 18, 22][i]):
+        w = len(out[-1]); r = k % 4
+        if r == 0: row = [M, [0, 'm1l']] + alt(C, M, w - 3) + [C, [0, 'm1r'], M]
+        elif r == 1: row = [M] + alt(M, C, w - 3) + [M, M]
+        elif r == 2: row = [M, [1, 'm1l']] + alt(M, C, w - 3) + [M, [1, 'm1r'], M]
+        else: row = alt(M, C, w - 1) + [M]
+        assert len(row) == w + (2 if r in (0, 2) else 0), (k, w, len(row))
+        out.append(row)
+    return [[list(x) for x in r] for r in out]
+def gusset_grid(i):
+    rs = gusset_rounds(i); W = len(rs[-1]); assert W == [23, 27, 31][i] and len(rs) == [20, 24, 28][i]
+    grid = []
+    for r in rs:
+        pad = (W - len(r)) // 2; assert (W - len(r)) % 2 == 0
+        grid.append([[0, 'ns']] * pad + r[::-1] + [[0, 'ns']] * pad)
+    for a, b in zip(grid[1:], grid[2:]):                              # every st that is not new and not the edge st keeps its column's colour
+        for x in range(W):
+            if a[x][1] != 'ns' and b[x][1] == '' and 0 < x < W - 1 and a[x - 1][1] != 'ns' and a[x + 1][1] != 'ns': assert a[x][0] == b[x][0], 'stripes must line up'
+    return grid
+def gkw(i):
+    b = BEFORE_GUSSET[i]
+    return dict(inRound=True, rsFirst=True, wsFlip=False, markers=[{'row': 3, 'label': 'rounds 1 to 4 start'}],
+                note=f'Only the sts between markers A and B, on the sole: 5 sts growing to {[23, 27, 31][i]}. Each round: colourwork chart sts 1 to {b}, slip marker A, this chart, slip marker B, then colourwork chart sts {b + 4} to {STS[i]}. Tapping a row here also moves the written rounds and the counter.')
+gch = chart('Gusset, sock 1 (between the markers)', gusset_grid(1), [dict(x) for x in PAL], showPct=False,
+            key=[{'term': 'LLI', 'sym': 'm1l', 'desc': 'left lifted increase, in the colour shown'}, {'term': 'RLI', 'sym': 'm1r', 'desc': 'right lifted increase, in the colour shown'}], **gkw(1))
+gch['bySize'] = {str(i): size_variant(gusset_grid(i), **gkw(i)) for i in range(3)}; gch['followPlan'] = True
+for r in gusset_grid(1)[::-1]: print(''.join(' ' if c[1] == 'ns' else {'m1l': 'L', 'm1r': 'R'}.get(c[1], '#' if c[0] else '.') for c in r))
+
 # ---------- stitch counts, recomputed from the instructions ----------
 for i in range(3):
     assert 24 + 4 * (1 + [7, 9, 11][i]) == STS[i]
@@ -121,7 +154,7 @@ steps = [
     step('Toe: cast on', toe_co[:rest_i].strip() + "\n\nJudy's magic cast-on\n" + judy),
     step('Toe: increases', toe_co[rest_i:].strip() + '\n' + toe_inc),
     step('Instep: start the colourwork', instep, [ch]),
-    step('Gusset increases', g_a, [ch]),
+    step('Gusset increases', g_a, [gch, ch]),
     step('Turn the heel: short rows', g_b + '\n\nJapanese short rows\n' + jsr, [ch]),
     step('Heel flap: row 1 (all sizes)', flap, [ch]),
     step('Heel flap from row 2: size 1 only', only(1, s1)), step('Heel flap from row 2: size 2 only', only(2, s2)), step('Heel flap from row 2: size 3 only', only(3, s3)),
@@ -134,7 +167,7 @@ steps = [
 ]
 pattern = '\n\n'.join(s['title'] + '\n' + s['text'] for s in steps[:-1])
 for s in steps: assert 'zaneteknits /' not in s['text'] and s['text'], s['title']
-p = project('Rhubarb and Custard Socks', CC, intro, pattern, steps, [ch, ch2],
+p = project('Rhubarb and Custard Socks', CC, intro, pattern, steps, [ch, gch, ch2],
             [{'role': 'MC', 'name': '', 'hex': MC, 'yards': 0, 'need': yds[0]}, {'role': 'CC', 'name': '', 'hex': CC, 'yards': 0, 'need': yds[1]}],
             id='rhubarb-and-custard-socks', sizes=', '.join(SIZES), sizeIdx=1, yarn='Fingering', needles='2.25 to 2.5 mm (US 1 to 2) circular 40 to 60 cm, or DPNs', gauge='32 sts x 38 rows = 10 cm in colourwork, in the round, blocked',
             source='Rhubarb and Custard Socks (PDF)', credit='Rhubarb and Custard Socks by Zanete (zaneteknits), 2022 (purchased pattern, personal use only)', link='https://zaneteknits.com',

@@ -190,6 +190,19 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .work .sp .acts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:4px}.work .sp .acts .btn{justify-content:center;white-space:nowrap}.work .sp .acts .wide{grid-column:1/-1}
 .work .wm{min-height:0;min-width:0;display:flex;flex-direction:column}
 @media (min-width:1000px){.grip{display:none!important}.work,.work.split{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.work .sp{order:2;border-bottom:0;border-left:1px solid var(--line);max-height:none;padding:20px}.work .sp .ptext{font-size:17px}.work .wm{order:1}}
+/* phone upright: however far the instructions are pulled down, the chart keeps some room */
+@media (orientation:portrait) and (max-width:620px){.work:has(#scroll){grid-template-rows:minmax(0,max(64px,min(22dvh,100% - 440px))) auto minmax(0,1fr)}.work.split:has(#scroll){grid-template-rows:max(64px,min(var(--sph),100% - 440px)) auto minmax(0,1fr)}.work:has(#scroll) .sp{max-height:none!important}.chartbar .btn{flex:none;white-space:nowrap}.chartbar>.row{flex:none;flex-wrap:nowrap}.work .knitfoot .zoom .hint{display:none}}
+/* phone on its side: same arrangement as the iPad, chart or rows on the left and instructions on the right */
+@media (orientation:landscape) and (max-height:520px) and (max-width:999px){
+  .topbar{padding:calc(env(safe-area-inset-top) + 3px) calc(env(safe-area-inset-right) + 10px) 3px calc(env(safe-area-inset-left) + 10px);gap:6px}.topbar .brand,.topbar .proj small{display:none}.topbar .proj{padding:3px 8px}.topbar .tabs a{padding:4px 7px}
+  .main:has(.work) .top:not(.hasback){display:none}.top{min-height:36px;padding:4px 12px}
+  .work,.work.split{grid-template-columns:minmax(0,1fr) auto var(--spw,34%);grid-template-rows:minmax(0,1fr);padding-left:env(safe-area-inset-left)}
+  .work .sp{order:3;max-height:none!important;border-bottom:0;padding:8px calc(env(safe-area-inset-right) + 12px) 12px 12px;gap:6px}.work .sp h2{font-size:15px}.work .sp .ptext{font-size:14px}.work .sp .acts{grid-template-columns:1fr 1fr}.work .sp .acts .ok,.work .sp .acts [data-act=step-done]{grid-column:1/-1;order:-1}
+  .work .wm{order:1}.grip{order:2;width:18px;height:auto;border-bottom:0;border-left:1px solid var(--line);border-right:1px solid var(--line);cursor:col-resize}.grip i{width:5px;height:44px}
+  .work .chartbar{padding:4px 8px;gap:4px}.work .chartbar .btn{padding:4px 7px;font-size:12px;min-height:0}.work .chartbar .btn.sq{padding:3px 5px}
+  .work .knitfoot{padding:4px 8px calc(env(safe-area-inset-bottom)*.5 + 4px);gap:4px}.work .rowcolors,.work .knitfoot .zoom{display:none}.work .readout{min-height:0;padding:0}.work .readout .run{padding:2px 7px 2px 4px;font-size:11px}
+  .work .knitbar .btn{padding:7px 6px;font-size:13px}.wm>.content{padding:8px 10px}.modal{max-height:92dvh}
+}
 /* chart box */
 .cb-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
 .wm>.chartbar{flex:none}.wm>.content{flex:1;min-height:0;overflow:auto}
@@ -251,7 +264,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.1337';
+const BUILD='2026-12-29.1340';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -536,7 +549,9 @@ const byPass=(plan,c)=>/\brep(?:eat)?s?\b/i.test(c.name)&&plan.single;
 const planTotal=(plan,c)=>byPass(plan,c)?plan.passes:plan.seq.length;
 const planCount=(plan,pos,c)=>byPass(plan,c)?(pos>=plan.from+plan.len+plan.extra?plan.passes:clamp(Math.floor((pos-plan.from)/plan.len),0,plan.passes)):pos;
 const planAt=(plan,n,c)=>byPass(plan,c)?(n<=0?0:Math.min(plan.from+n*plan.len,plan.from+plan.len+plan.extra)):n;
-function setPlan(s,plan,pos){s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false}
+const planCharts=(s,plan)=>{const p=P();return p?stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length):[]};
+function chartToPlan(c){if(!c.followPlan)return;const p=P();const s=p.steps.find(s=>stepCharts(p,s).includes(c));const plan=s&&rowPlan(p,s);if(!plan||c.rows!==plan.seq.length||planPos(s,plan)===c.prog.row-1)return;s.planIdx=clamp(c.prog.row-1,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;const cn=p.counters.find(x=>x.id===s.counterId);const bar=$('.work .sp .cbar');if(cn&&bar)bar.outerHTML=counterBar(cn)}
+function setPlan(s,plan,pos){planCharts(s,plan).forEach(c=>{c.prog={row:clamp(pos,0,plan.seq.length)+1,st:0}});s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false}
 /* the one step (in my size) whose repeats this counter follows */
 function goalStep(p,c){if(c.target)return null;const st=p.steps.filter(s=>s.counterId===c.id&&!otherSize(p,s.title));if(st.length!==1)return null;const plan=rowPlan(p,st[0]);return plan?{s:st[0],plan}:null}
 function counterVal(p,c){const g=goalStep(p,c);if(!g)return {n:c.count,of:c.target||0,sub:c.target?'resets at '+c.target:''};
@@ -670,7 +685,7 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
   const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
-  return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work ${db.settings.split?'split':''}" style="--sph:${Math.round((db.settings.split||.4)*1000)/10}%">${panel}<div class="grip" data-grip title="Drag to resize"><i></i></div><div class="wm">${main}</div></div>`,true]}
+  return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work ${db.settings.split?'split':''}" style="--sph:${Math.round((db.settings.split||.4)*1000)/10}%;--spw:${Math.round((db.settings.splitW||.34)*1000)/10}%">${panel}<div class="grip" data-grip title="Drag to resize"><i></i></div><div class="wm">${main}</div></div>`,true]}
 
 function chartsView(){const p=P();
   return [`<h1>${esc(p.name)}<small>Charts</small></h1><button class="btn" data-act="written-chart">Written rows</button><button class="btn" data-act="import-chart">Text grid</button><button class="btn pri" data-act="new-chart">${I.plus}New chart</button>`,
@@ -996,7 +1011,7 @@ function scrollToCurrent(smooth){const c=C();syncRepLayout();const L=CH.lay;cons
   left=ui.edit?cx-CH.vw/2+L.cs/2:viewLeft(L,rtl,cx);
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function logRow(n=1){const p=P();if(!p)return;p.log=p.log||[];const t=Date.now();for(let i=0;i<n;i++)p.log.push(t);if(p.log.length>3000)p.log=p.log.slice(-3000)}
-function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;save();updateReadout();scrollToCurrent(true);requestDraw()}
+function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;chartToPlan(c);save();updateReadout();scrollToCurrent(true);requestDraw()}
 
 /* ---------- edit painting ---------- */
 let learnKey=null;
@@ -1015,11 +1030,12 @@ document.addEventListener('pointermove',e=>{if(!painting||ui.tool!=='paint'||SYM
 document.addEventListener('pointerup',()=>{if(painting){painting=false;save();updateReadout()}});
 document.addEventListener('pointercancel',()=>{if(painting){painting=false;save()}});
 /* phone and portrait iPad: drag the bar between the instructions and the counters, rows or chart; tap it to slide the lower part away and back */
-(()=>{let g=null;const max=w=>1-Math.min(.6,104/w.clientHeight);const put=(w,f)=>{db.settings.split=f;w.classList.add('split');w.style.setProperty('--sph',(f*100).toFixed(1)+'%')};
+(()=>{let g=null;const side=()=>matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:999px)').matches;const max=w=>1-Math.min(.6,104/w.clientHeight);
+  const put=(w,f)=>{if(side()){db.settings.splitW=f;w.style.setProperty('--spw',(f*100).toFixed(1)+'%');return}db.settings.split=f;w.classList.add('split');w.style.setProperty('--sph',(f*100).toFixed(1)+'%')};
   const fit=()=>{if(C()&&CH.lay&&$('#scroll')){layout();scrollToCurrent(false)}};
-  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-grip]');if(!el)return;const w=el.closest('.work');g={w,y:e.clientY,h:$('.sp',w).offsetHeight,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
-  document.addEventListener('pointermove',e=>{if(!g)return;const dy=e.clientY-g.y;if(Math.abs(dy)>5)g.moved=true;if(g.moved)put(g.w,clamp((g.h+dy)/g.w.clientHeight,.1,max(g.w)))});
-  const end=e=>{if(!g)return;const w=g.w;if(!g.moved&&e.type==='pointerup')put(w,g.h/w.clientHeight>max(w)-.08?.4:max(w));g=null;save();fit()};
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-grip]');if(!el)return;const w=el.closest('.work'),sp=$('.sp',w);g={w,x:e.clientX,y:e.clientY,h:sp.offsetHeight,wd:sp.offsetWidth,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  document.addEventListener('pointermove',e=>{if(!g)return;const s=side(),d=s?g.x-e.clientX:e.clientY-g.y;if(Math.abs(d)>5)g.moved=true;if(g.moved)put(g.w,s?clamp((g.wd+d)/g.w.clientWidth,.16,.62):clamp((g.h+d)/g.w.clientHeight,.1,max(g.w)))});
+  const end=e=>{if(!g)return;const w=g.w;if(!g.moved&&e.type==='pointerup'){if(side())put(w,g.wd/w.clientWidth<.25?.34:.16);else put(w,g.h/w.clientHeight>max(w)-.08?.4:max(w))}g=null;save();fit()};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   /* mouse hover on an underlined term shows what it means; on touch, tap it */
   document.addEventListener('mouseover',e=>{const a=e.target.closest&&e.target.closest('.techl');if(!a||a.title)return;const t=techLib().find(x=>x.name===a.dataset.name);if(t)a.title=t.name+'. '+(t.how||'')})})();
@@ -1323,7 +1339,17 @@ async function unlock(b64){const pass=prompt('This pattern file is locked. Passp
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:all.slice(0,16),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},key,all.slice(28));return new TextDecoder().decode(pt)}catch(e){throw 'Wrong passphrase'}}
 async function parseImport(text){const t=text.trim();if(t[0]==='{')return JSON.parse(t);return JSON.parse(await unlock(t))}
-function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Replace "${p.name}" with the imported copy?`)){db.projects[i]=p;n++}}else{db.projects.unshift(p);n++}});save();return n}
+/* carry the knitter's own things from the old copy to a newer import: place, size, yarns, notes, counters, and charts she added (not blank auto-made ones) */
+function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.sizes||'')===(p.sizes||'')){p.sizeIdx=o.sizeIdx||0;applySize(p)}
+  ['status','created','log','color','showAllSizes'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k]});
+  p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x)['done','rowIdx','planIdx','rowReps','note'].forEach(k=>{if(x[k]!==undefined)s[k]=x[k]})});
+  p.charts.forEach(c=>{const x=by(o.charts,'name',c.name);if(x){c.prog=normalizeProg(c,clamp(x.prog.row,1,c.rows+1),clamp(x.prog.st,0,c.cols));c.repeat=clamp(x.repeat||1,1,c.repeats||1)}});
+  p.counters.forEach(c=>{const x=by(o.counters,'name',c.name);if(x){c.count=x.count;if(x.min)c.min=true}});
+  const cn=new Map((o.counters||[]).map(c=>[c.id,c.name]));(o.counters||[]).filter(c=>!by(p.counters,'name',c.name)).forEach(c=>p.counters.push({...c,linkTo:(by(p.counters,'name',cn.get(c.linkTo))||{}).id||''}));
+  (o.charts||[]).filter(c=>!by(p.charts,'name',c.name)&&!(c.fromSection&&c.cells.flat().filter(x=>!isNs(x)&&x[1]!=='etc').length<c.rows*2)&&!(c.fromSection&&/^gusset/i.test(c.fromSection)&&p.charts.some(x=>x.followPlan))).forEach(c=>{p.charts.push(c);(o.steps||[]).filter(s=>(s.chartIds||[]).includes(c.id)).forEach(s=>{const n=by(p.steps,'title',s.title);if(n)n.chartIds=[...(n.chartIds||[]),c.id]})});
+  (o.yarns||[]).forEach(y=>{const n=by(p.yarns,'role',y.role);if(n){n.name=y.name;n.hex=y.hex;n.yards=y.yards;if(y.need&&!n.need)n.need=y.need}else p.yarns.push(y)});syncYarns(p);
+  /* a chart that mirrors the step's rows starts where the rows are */const cur=ui.pid;ui.pid=p.id;p.steps.forEach(s=>{const plan=rowPlan(p,s);if(plan)stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length).forEach(c=>{c.prog={row:planPos(s,plan)+1,st:0}})});ui.pid=cur}
+function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{db.projects.unshift(p);n++}});save();return n}
 function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const n=importProjects(await parseImport(r.result));closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'projects'})}catch(err){toast(typeof err==='string'?err:'That file is not a Stitchy file')}};r.readAsText(f)}
 function applyTheme(){}
 
