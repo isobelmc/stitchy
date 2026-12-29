@@ -132,8 +132,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .ptext b.mine{background:var(--hi);color:#0B0D12;padding:0 6px;border-radius:5px;font-weight:800}
 .ptext .szg .other{color:var(--mu2);font-weight:400}
 .ptext .szg.warn{outline:1px dashed var(--warn);border-radius:5px;padding:0 3px}
-.ptext b.meas{color:var(--hi);font-weight:800}
-.ptext b.mine b.meas,.ptext b.mine .until{color:inherit}
+.ptext b.meas{color:inherit;font-weight:800;text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:4px;text-underline-offset:2px}
+.ptext b.mine b.meas,.ptext b.mine .until{color:inherit;text-decoration:none}
 .ptext .until{text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:2px;text-underline-offset:3px}
 .ptext mark{background:var(--acc);color:#fff;border-radius:4px;padding:0 4px}
 .ptext mark.warn{background:var(--warn);color:#fff;font-weight:800;text-transform:uppercase;font-size:.8em;letter-spacing:.05em}
@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-29.1145';
+const BUILD='2026-12-29.1205';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -444,7 +444,7 @@ function renderPattern(text,p){
   html=html.replace(slash,(m,list,unit)=>{const vals=list.split(/\s*\/\s*/);if(sizes.length&&vals.length!==sizes.length)return m;return szOut(vals,unit||'',a=>a.join(' / '))});
   const clist=new RegExp('(?<![\\w(.])\\(?'+NUMD+'(?:'+UNIT+')?\\)?(?:\\s*,\\s*\\(?'+NUMD+'(?:'+UNIT+')?\\)?){4,}(?:\\s*'+UNIT+')?','g');
   html=html.replace(clist,m=>{const u=(m.match(new RegExp(UNIT+'\\s*$'))||[''])[0];const vals=m.slice(0,m.length-u.length).split(/\s*,\s*/).map(v=>v.replace(/[()]/g,'').trim());if(sizes.length&&vals.length!==sizes.length)return m;return szOut(vals,u,a=>a.join(', '))});
-  html=mapText(html,t=>t.replace(/\b((?:until|till)\b[^.;\n]*)/gi,'<span class="until">$1</span>'));
+  html=mapText(html,t=>t.replace(/\b((?:until|till)\b(?:&#?\w+;|\.(?=\d)|[^.;\n])*)/gi,'<span class="until">$1</span>'));
   html=mapText(html,t=>t.replace(new RegExp('(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾])?\\s*'+UNIT+')','gi'),'<b class="meas">$1</b>'));
   html=mapText(html,t=>t.replace(/\b(at the same time)\b/gi,'<mark class="warn">$1</mark>'));
   html=mapText(html,t=>t.replace(/\b(rep(?:eat)?\b[^.;\n]{0,80}?\b(?:\d+|once|twice|three)\s*(?:more\s*)?times?)/gi,'<b class="rep">$1</b>'));
@@ -453,7 +453,7 @@ function renderPattern(text,p){
   html=mapText(html,t=>t.replace(/\b(bind off|cast on|BO|CO|PM|SM|place marker)\b/g,'<b class="key">$1</b>'));
   try{const sp=stitchPatterns(p);for(const k of Object.keys(sp)){const name=sp[k].name;if(name.length<5)continue;const words=name.split(/[\s,]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/tch/gi,'t?ch'));const re=new RegExp('\\b'+words.join('[\\s,]*')+'\\b','gi');html=mapText(html,t=>t.replace(re,m=>`<a class="refl" data-act="show-pattern" data-name="${esc(name)}">${m}</a>`))}}catch(e){}
   return html}
-const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);color:#0B0D12;padding:0 5px;border-radius:4px">56</b> your size</span><span><b style="color:var(--hi)">16"</b> measurement</span><span><mark style="background:var(--warn);color:#000;border-radius:3px;padding:0 3px;font-size:11px;font-weight:800">AT THE SAME TIME</mark></span><span><b style="color:var(--bad)">dec</b> <b style="color:var(--ok)">inc</b> <b style="color:var(--vio)">rep</b></span><span>==text== to highlight</span></div>`;
+const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);color:#0B0D12;padding:0 5px;border-radius:4px">56</b> your size</span><span><b style="text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:4px;text-underline-offset:2px">16"</b> measurement</span><span><mark style="background:var(--warn);color:#000;border-radius:3px;padding:0 3px;font-size:11px;font-weight:800">AT THE SAME TIME</mark></span><span><b style="color:var(--bad)">dec</b> <b style="color:var(--ok)">inc</b> <b style="color:var(--vio)">rep</b></span><span>==text== to highlight</span></div>`;
 
 /* ---------- shell ---------- */
 function render(){
