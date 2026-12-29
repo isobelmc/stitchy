@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-29.1140';
+const BUILD='2026-12-29.1145';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -875,7 +875,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
     const numW=L.labW-L.dotW;if(cur)g.font=`800 ${labF+2}px ${FONT}`;g.fillText(r,sx+PAD+numW/2,y+cs/2);g.fillText(r,sx+vw-PAD-L.labW/2,y+cs/2);if(cur)g.font=`600 ${labF}px ${FONT}`;
     if(L.dotW){const ys=rowYarns(c,r).slice(0,5);const rad=Math.min(3.5,cs*.14);ys.forEach((yv,i)=>{const dx=sx+PAD+numW+4+i*9+rad;g.fillStyle=yv.p.hex;g.beginPath();g.arc(dx,y+cs/2,rad,0,7);g.fill();g.strokeStyle=yv.work?'#C2187A':'rgba(0,0,0,.35)';g.lineWidth=yv.work?2:1;g.stroke()});if(r<row){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(sx+PAD+numW,y,L.dotW,cs)}}}
   g.fillStyle=bg;g.fillRect(sx,sy+vh-L.labH,vw,L.labH);g.fillStyle=dark?'#5E6678':'#8A91A0';g.font=`600 ${Math.round(clamp(cs*.38,9,11))}px ${FONT}`;
-  const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(const x of XB){const n=c.cols-x;if(step>1&&!L.off&&n%step!==0&&n!==1)continue;g.fillText(n,XP(L,x)+cs/2,sy+vh-L.labH/2)}
+  const step=cs<16?(cs<8?(cs<3?20:10):5):1;for(const x of XB){const n=c.cols-x;if(step>1&&!(L.off&&cs>=14)&&n%step!==0&&n!==1)continue;g.fillText(n,XP(L,x)+cs/2,sy+vh-L.labH/2)}
   /* brackets round that repeat, with how many times it is worked underneath, always in view above the stitch numbers */
   if(L.gaps.length){const paper=dark?'#12151C':'#FFFFFF',ink=dark?'#E8EBF2':'#16191C',th=24;const end=L.H-PAD-L.labH-L.repH,floor=sy+vh-L.labH-L.repH,t0=PAD,t1=Math.min(end,floor);
     if(end>floor){g.fillStyle=paper;g.fillRect(sx,floor,vw,L.repH)}
