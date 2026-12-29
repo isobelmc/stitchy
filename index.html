@@ -243,7 +243,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc'];
-const BUILD='2026-12-28.1425';
+const BUILD='2026-12-29.1115';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -457,7 +457,7 @@ const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);c
 
 /* ---------- shell ---------- */
 function render(){
-  const app=$('#app');document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work'));
+  const app=$('#app');
   if(ui.pid&&!P()){ui.pid=null;ui.view='projects'}
   if(!ui.pid)ui.view='projects';
   if(ui.view==='chart'&&!C())ui.view='charts';
@@ -465,6 +465,8 @@ function render(){
   const [title,body,flush]=(V[ui.view]||projectsView)();
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
   app.innerHTML=navHtml()+`<section class="main"><header class="top">${title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
+  /* full screen only while a chart is showing: written rows and steps without a chart have no button to leave it, so they keep the step panel */
+  document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work')&&!!$('#scroll'));
   if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
   if($('#pdfPages'))pdfMount($('#pdfPages'));
   $$('canvas.thumb').forEach(drawThumb);
@@ -958,7 +960,7 @@ const act={
     const b=TECH_BUILTIN.find(x=>x.name.toLowerCase()===orig.toLowerCase());const wasEdited=i>=0;if(b&&!wasEdited)L.push({name:b.name,hidden:true});save();techLibSheet();if(ui.view!=='chart'&&ui.view!=='work')render()},
   't-zones'(){ui.zones=!ui.zones;render()},
   't-rep'(){const c=C();c.repView=!repOn(c);save();render()},
-  't-zen'(){ui.zen=!ui.zen;document.body.classList.toggle('zen',ui.zen);render()},
+  't-zen'(){ui.zen=!ui.zen;render()},
   fit(){const sc=$('#scroll');if(!sc)return;db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
     ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
