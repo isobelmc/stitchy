@@ -289,6 +289,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 .su2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}.su section{scroll-margin-top:8px}.su-chk .btn{padding:8px 11px;font-size:13px;gap:4px;color:var(--ink)}.su-chk .btn.dn{color:var(--ok);border-color:var(--ok)}
 .flash{animation:fl 1s}@keyframes fl{0%{box-shadow:0 0 0 4px var(--hi)}}@media (prefers-reduced-motion:reduce){.flash{animation:none}}
 @media (max-width:620px){.su-chk{gap:5px}.su-chk .btn{padding:8px 8px;font-size:12px}.su-bar .btn{white-space:normal}.pane{padding:12px}.asks{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:8px 9px;font-size:12px}}
+.delrow{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -296,7 +297,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.2008';
+const BUILD='2026-12-29.2011';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -644,7 +645,8 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     <div class="b"><div class="t">${i+1}. ${esc(s.title)}</div>${s.note?`<div class="mu" style="font-style:italic">${esc(s.note)}</div>`:''}
     ${ch?`<div class="mu" style="margin-top:4px">${chs.map(c=>esc(c.name.split(' (')[0])).join(' · ')} · ${rowsDone} of ${ch.rows} rows · ${cp}%</div><div class="bar" style="margin-top:6px;height:3px"><i style="width:${cp}%"></i></div>`:''}
     ${cn?`<div class="mu" style="margin-top:4px">${(()=>{const v=counterVal(p,cn);return esc(cn.name)+': '+v.n+(v.of?' of '+v.of:'')})()}</div>`:''}</div>
-    <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}`]}
+    <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}
+  <div class="delrow"><button class="btn bad" data-act="delete-project">Delete project</button></div>`]}
 function patView(){const p=P();const hasPdf=!!PDFS[p.id];
   return [`<h1>${esc(p.name)}<small>Pattern</small></h1><label class="btn">${hasPdf?'Replace PDF':'Attach PDF'}<input type="file" accept="application/pdf,.pdf" id="pdfFile" style="display:none"></label>${hasPdf?`<button class="btn" data-act="open-pdf">Open PDF</button>`:''}<button class="btn ${ui.patEdit?'on':''}" data-act="pat-edit">${I.edit}${ui.patEdit?'Done':'Edit text'}</button><button class="btn" data-act="pat-split">Split into steps</button>`,
   `<div class="patsplit"><div class="patleft">${hasPdf?`<div class="pdfpages" id="pdfPages" data-pid="${p.id}"><div class="mu" style="padding:14px">Loading pages…</div></div>`:
@@ -1107,7 +1109,7 @@ const act={
     <p class="hint">Storage used: ${used>1e6?(used/1e6).toFixed(1)+' MB':Math.round(used/1e3)+' KB'} (projects live in the app's own database; PDFs are stored separately).</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
-  'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
+  'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importFresh(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
   'apply-settings'(){Object.assign(db.settings,{focus:v('sfocus'),runs:v('sruns'),awake:v('sawake'),donePct:+v('sdone'),press:v('spress')});save();applyTheme();closeSheet();render()},
   'key-learn'(el){learnKey=learnKey===el.dataset.k?null:el.dataset.k;el.blur();$('#keyrows').innerHTML=keyRowsHtml()},
   'key-reset'(){db.settings.keys={};learnKey=null;save();$('#keyrows').innerHTML=keyRowsHtml()},
@@ -1140,7 +1142,8 @@ const act={
   'open-project'(el){go({view:'over',pid:el.dataset.id,stepId:null})},
   pcolor(el){P().color=el.dataset.c;save();render()},
   'export-project'(){const p=P();download(p.name.replace(/[^\w]+/g,'-')+'.stitchy.json',JSON.stringify({projects:[{...p,charts:p.charts.map(c=>{const {cells,...rest}=c;return {...rest,packed:packChart(c)}})}]}))},
-  'delete-project'(){if(!confirm('Delete this project? This cannot be undone.'))return;db.projects=db.projects.filter(p=>p.id!==ui.pid);save();go({view:'projects',pid:null})},
+  /* a pattern added fresh always starts at Get ready; updating one you already have keeps its place */
+  'delete-project'(){const p=P();if(!p||!confirm(`Delete "${p.name}" from this device? Your place, notes, time and yarn choices for it are deleted too, and this cannot be undone. Yarn in your stash stays.`))return;PEND=null;db.projects=db.projects.filter(x=>x!==p);if(PDFS[p.id])pdfDel(p.id);UNDO=UNDO.filter(u=>u.pid!==p.id);save();toast('Project deleted');go({view:'projects',pid:null,stepId:null,chartId:null})},
   'open-pdf'(){const u=PDFS[P().id];if(u)window.open(u,'_blank')},
   'pat-edit'(){if(ui.patEdit){const t=$('#pattxt');if(t){P().pattern=t.value}const it=$('#introtxt');if(it){P().intro=it.value}save()}ui.patEdit=!ui.patEdit;render()},
   'pat-split'(){const p=P();const t=$('#pattxt');if(t){p.pattern=t.value;save()}if(!p.pattern.trim()){toast('Paste the pattern first');return}
@@ -1389,6 +1392,7 @@ function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.siz
   (o.yarns||[]).forEach(y=>{const n=by(p.yarns,'role',y.role);if(n)Object.assign(n,y,{need:n.need||y.need});else p.yarns.push(y)});syncYarns(p);
   /* a chart that mirrors the step's rows starts where the rows are */const cur=ui.pid;ui.pid=p.id;p.steps.forEach(s=>{const plan=rowPlan(p,s);if(plan)stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length).forEach(c=>{c.prog={row:planPos(s,plan)+1,st:0}})});ui.pid=cur}
 function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{if(needsSetup(p))p.setupDone=false;db.projects.unshift(p);n++}});if(Array.isArray(j.stash)&&j.stash.length){const S=db.stash=db.stash||[];j.stash.forEach(x=>{if(!S.some(y=>y.id===x.id))S.push(x)});Object.entries(j.photos||{}).forEach(([k,u])=>{if(!PDFS['stash:'+k])fetch(u).then(r=>r.blob()).then(b=>pdfPut('stash:'+k,b)).then(()=>{if(ui.view==='stash')render()}).catch(()=>{})})}save();return n}
+function importFresh(j){const had=new Set(db.projects.map(p=>p.id));const n=importProjects(j);j.projects.forEach(p=>{if(!had.has(p.id))p.setupDone=false});save();return n}
 function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const n=importProjects(await parseImport(r.result));closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'projects'})}catch(err){toast(typeof err==='string'?err:'That file is not a Stitchy file')}};r.readAsText(f)}
 function applyTheme(){}
 
@@ -1612,6 +1616,7 @@ function setupView(){const p=P();if(!p.yarns.length){p.yarns.push({role:'Main ya
     <label class="switch"><span>Did you wash and dry it before measuring?</span><input type="checkbox" data-su="w|washed" ${w.washed?'checked':''}></label>
     ${w.washed?'':`<div class="f"><label>How much will it stretch in the wash, in %? Leave blank to use our guess${w.fiber?`, ${guess}%`:''}</label>${suIn('w|grow',w.grow??'','',NUMI)}</div>`}<button class="btn pri" data-act="su-check" data-o="su-sw" style="margin-bottom:12px">Check my swatch</button>${out('su-sw')}</section>
   <section class="card" id="su-3"><h2>3. Size</h2>${N.length>1?`<div class="su3"><div class="f"><label>${M.l==='chest'?'Chest':M.l==='head'?'Head':'Foot'}, all the way around, ${sizU()}</label>${suIn('f|body',outSiz(f.body),'',NUMI)}</div><div class="f"><label>How it should fit</label><select data-su="f|mode">${(s.measure==='chest'?EASES.chest:EASES.other).map(([k,l])=>`<option value="${k}" ${mode===k?'selected':''}>${cmText(l)}${k==='design'&&D.src!=='usual'?` (${easeText(D.e)})`:''}</option>`).join('')}</select></div>${mode==='custom'?`<div class="f"><label>Bigger than me by, ${sizU()} (minus for smaller)</label>${suIn('f|ease',f.ease?outSizS(f.ease):'','','autocomplete="off"')}</div>`:''}</div><p class="hint" style="margin-top:-6px">${M.how} Measure whoever will wear it.</p>`:''}${out('su-size')}</section>
+  <div class="delrow"><button class="btn bad" data-act="delete-project">Delete project</button></div>
   </div><div class="su-bar" id="su-bar">${o['su-bar']}</div>`]}
 const outSizS=c=>String(r1(impS()?c/IN:c)),inSizS=v=>{const t=String(v).replace('−','-').trim();const n=pnum(t.replace(/^-/,''));return (impS()?n*IN:n)*(t[0]==='-'?-1:1)};
 /* one listener for every field on the page. Selects and switches redraw the page; typing only refreshes the answers, so the keyboard stays up */
@@ -1818,7 +1823,7 @@ async function keepAwake(){if(!navigator.wakeLock||wakeBusy)return;const want=db
 document.addEventListener('click',()=>setTimeout(keepAwake,0));document.addEventListener('visibilitychange',keepAwake);
 (async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll()})();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
-(function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importProjects(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
+(function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importFresh(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* self-update: compare the build stamp with the server copy on every launch and when the app comes back to the foreground */
 async function checkUpdate(){if(location.protocol!=='https:')return;try{const t=await (await fetch('index.html',{cache:'no-store'})).text();const m=t.match(/const BUILD=\x27([^\x27]+)\x27/);if(m&&m[1]!==BUILD){toast('Updating to '+m[1]);setTimeout(()=>act['reload-app'](),800)}}catch(e){}}
