@@ -291,6 +291,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 @media (max-width:620px){.su-chk{gap:5px}.su-chk .btn{padding:8px 8px;font-size:12px}.su-bar .btn{white-space:normal}.pane{padding:12px}.asks{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:8px 9px;font-size:12px}}
 .delrow{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 .ringpad{position:fixed;inset:0;z-index:60;background:var(--bg);touch-action:none;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}.rp{max-width:520px;width:100%}.rp h2{margin:0 0 6px;font-size:22px}.rplog{min-height:150px;margin:16px 0;padding:14px;border:1px solid var(--line2);border-radius:var(--r);font-size:17px}.rplog em{font-style:normal;color:var(--mu)}.rplog div+div{margin-top:6px;color:var(--mu)}.rphelp{margin-bottom:16px}.rphelp ol{margin:6px 0 0;padding-left:20px}.rphelp li{margin-bottom:6px}
+.zones.tap{pointer-events:none;touch-action:auto}.zones.tap .zu{pointer-events:auto}.seg.inp{flex:none}.seg.inp button{padding:7px 9px;font-size:13px;white-space:nowrap}.chart-scroll{-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.2103';
+const BUILD='2026-12-29.2109';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -860,11 +861,13 @@ function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> o
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
   return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)}${stRepLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
 function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
+/* what crosses stitches off on the chart: off, a finger tap, or a click ring. Page turner and keyboard buttons work in all three */
+function inputMode(){return db.settings.input||(db.settings.ring?'remote':'tap')}
 function chartBox(c){const S=db.settings;
   return `<div class="cb-wrap"><div class="chartbar"><span class="st" id="cstat">${ui.view==='work'?`<b>${esc(c.name)}</b> · `:''}${statusHtml(c)}</span>
-    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><button class="btn ${ui.zones?'on':''}" data-act="t-zones" title="Tap anywhere on the chart for the next color run">Tap</button><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${repOn(c)?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat (tap to show the full chart)">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
+    ${ui.view==='work'&&ui.zen?`<span class="st" style="flex:none;max-width:30%">${stepStatus()}</span>`:''}<button class="btn sq ${ui.zen?'on':''}" data-act="t-zen" title="Full screen chart">${I.zen}</button><span class="seg inp" role="group" aria-label="Cross off by">${[['off','Off','Touching the chart only moves it'],['tap','Tap','Tap the chart for the next color'],['remote','Remote','Use a click ring']].map(([k,l,t])=>`<button class="${inputMode()===k?'on':''}" data-act="t-input" data-m="${k}" title="${t}" aria-pressed="${inputMode()===k}">${l}</button>`).join('')}</span><button class="btn sq ${S.focus?'on':''}" data-act="t-focus" title="Auto focus">${I.focus}</button><button class="btn" data-act="fit">Fit</button>${repInfo(c)&&!ui.edit?`<button class="btn ${repOn(c)?'on':''}" data-act="t-rep" title="Show the edge stitches and one repeat (tap to show the full chart)">Repeat</button>`:''}<button class="btn sq ${S.runs?'on':''}" data-act="t-runs" title="Run counts">${I.hash}</button><button class="btn ${ui.legend?'on':''}" data-act="legend">Key</button>
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
-  <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${(ui.zones||S.ring)&&!ui.edit?`<div class="zones"><div class="zn" ${S.ring?'':'data-act="run-plus"'} role="button" aria-label="Next color run"></div><button class="btn zu" data-act="run-minus" data-hold="run-minus">${I.undo}Undo color</button></div>`:''}</div>
+  <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${inputMode()!=='off'&&!ui.edit?`<div class="zones ${inputMode()}">${inputMode()==='remote'?'<div class="zn"></div>':''}<button class="btn zu" data-act="run-minus" data-hold="run-minus">${I.undo}Undo color</button></div>`:''}</div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
   return (lbjCols(c)?`<div><i style="background:#fff;position:relative"><b style="position:absolute;left:50%;top:15%;bottom:15%;width:4px;margin-left:-2px;border-radius:2px;background:#E9E9E7;outline:1.25px solid #000"></b></i><span><b>LBJ stitch</b> an extra ladderback jacquard stitch between these two chart stitches, every ${c.lbj.every} sts from row ${c.lbj.from||1}. Not a chart column and not in the stitch counts. The mark shows the yarn to purl it in: bring all strands to the front, purl, then take them to the back.</span></div>`:'')+c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
@@ -904,7 +907,7 @@ function rowColorsHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur
   return h}
 function knitFoot(c){return `<div class="knitfoot"><div class="rowprog" id="rowprog">${rowProgHtml(c)}</div><div class="rowcolors" id="rowcolors">${rowColorsHtml(c)}</div><div class="readout" id="readout"></div>
   <div class="knitbar"><button class="btn" data-act="st-undo" data-hold="st-undo">${I.undo}Undo</button><button class="btn" data-act="row-back" data-hold="row-back">Row back</button><button class="btn main" data-act="st-plus" data-hold="st-plus">+1 stitch</button><button class="btn pri main" data-act="row-done">Row done</button>${ui.view==='work'&&ui.zen?`<button class="btn ok" data-act="step-done">${I.check}Step</button>`:''}</div>
-  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><span class="hint">tap = +1 · tap = next color · +1 for single stitches · hold Undo to rewind · hold a cell to jump · pinch to zoom</span></div></div>`}
+  <div class="zoom"><button class="btn ghost" style="padding:4px 8px;font-size:12px" data-act="restart">Restart</button><span id="backspot">${backSpotHtml(c)}</span><span class="hint">${{off:'',tap:'tap = next color · ',remote:'two fingers move the chart · '}[inputMode()]}hold a stitch, then let go, to jump there · hold Undo to rewind · pinch to zoom</span></div></div>`}
 function rowProgHtml(c){if(c.prog.row>c.rows)return '';const r=rowStats(c,c.prog.row);return `<span>Row <b>${c.prog.row}</b></span><i><i style="width:${r.total?r.done/r.total*100:0}%"></i></i><span><b>${r.done}</b> of ${r.total} sts</span>`}
 function backSpotHtml(c){const b=c.lastProg;if(!b||(b.row===c.prog.row&&b.st===c.prog.st))return '';return `<button class="btn" style="padding:5px 10px;font-size:12px" data-act="back-spot">Back to row ${b.row}, st ${b.st}</button>`}
 function editFoot(c){return `<div class="editfoot">
@@ -1100,7 +1103,7 @@ const act={
     <div class="f" style="margin-top:12px"><label>Crossed-off stitches in view: <b id="sdonev">${S.donePct??25}%</b></label><input type="range" id="sdone" min="0" max="50" step="5" value="${S.donePct??25}" style="width:100%;padding:0;border:0;background:none;box-shadow:none" oninput="document.getElementById('sdonev').textContent=this.value+'%'"></div>
     <div class="eyebrow" style="margin:16px 0 8px">Click ring, page turner or keyboard</div>
     <div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="ring-test">Test my remote</button></div>
-    <label class="switch"><span>Click ring: swipes on the chart cross off stitches, a tap finishes the row. To move the chart by hand, use two fingers</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
+    <div class="f"><label>On the chart, cross off with</label><select id="sinput">${[['tap','A finger tap'],['remote','My click ring'],['off','Nothing: touch only moves the chart']].map(([k,l])=>`<option value="${k}" ${inputMode()===k?'selected':''}>${l}</option>`).join('')}</select></div><p class="hint">You can also switch this above the chart. With the ring, use two fingers to move the chart.</p>
     <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
     <p class="hint">Pair it in the iPad's Bluetooth settings first. A click ring also needs Zoom on, or AssistiveTouch for some rings: iPad Settings, Accessibility. To change what a button does, tap Set, then press that button.</p>
     <p class="hint">Press twice quickly: forward finishes the row, back goes to the start of the row. The finish the row button always needs two presses. In one stitch mode, quick forward and back presses count as single stitches.</p>
@@ -1113,7 +1116,7 @@ const act={
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="apply-settings">Save</button></div>`);$('#importFile').addEventListener('change',importFile)},
   async 'reload-app'(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}location.replace(location.pathname+'?r='+Date.now())},
   'import-url'(el){const f=el.dataset.f;fetch(f,{cache:'no-store'}).then(r=>r.text()).then(parseImport).then(j=>{const n=importFresh(j);closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))},
-  'apply-settings'(){Object.assign(db.settings,{ring:v('sring'),focus:v('sfocus'),runs:v('sruns'),awake:v('sawake'),donePct:+v('sdone'),press:v('spress')});save();applyTheme();closeSheet();render()},
+  'apply-settings'(){Object.assign(db.settings,{input:v('sinput'),focus:v('sfocus'),runs:v('sruns'),awake:v('sawake'),donePct:+v('sdone'),press:v('spress')});save();applyTheme();closeSheet();render()},
   'key-learn'(el){el.blur();openRing(el.dataset.k)},
   'ring-test'(el){el.blur();openRing()},
   'ring-close'(){closeRing();ringRefresh()},
@@ -1130,7 +1133,7 @@ const act={
     drop(name);L.push(entry);save();techSheet(name);if(ui.view!=='chart'&&ui.view!=='work')render()},
   'tech-del'(){const orig=v('torig');const L=db.settings.techniques=db.settings.techniques||[];const i=L.findIndex(x=>x.name.toLowerCase()===orig.toLowerCase());if(i>=0)L.splice(i,1);
     const b=TECH_BUILTIN.find(x=>x.name.toLowerCase()===orig.toLowerCase());const wasEdited=i>=0;if(b&&!wasEdited)L.push({name:b.name,hidden:true});save();techLibSheet();if(ui.view!=='chart'&&ui.view!=='work')render()},
-  't-zones'(){ui.zones=!ui.zones;render()},
+  't-input'(el){db.settings.input=el.dataset.m;save();render();toast({off:'Touching the chart only moves it',tap:'Tap the chart for the next color',remote:'Ready for your ring'}[el.dataset.m])},
   't-rep'(){const c=C();c.repView=!repOn(c);save();render()},
   't-zen'(){ui.zen=!ui.zen;render()},
   fit(){const sc=$('#scroll');if(!sc)return;db.settings.focus=false;save();const b=$('[data-act=t-focus]');if(b)b.classList.remove('on');
@@ -1787,20 +1790,18 @@ document.addEventListener('wheel',e=>{if(!e.ctrlKey)return;const sc=chartUnder(e
   const r=sc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,a=anchorAt(mx,my);zoomTo(CH.lay.cs*Math.exp(-e.deltaY*.01),a.ax,a.fy,mx,my);persistUi()},{passive:false});
 /* knit mode: tap anywhere on the chart = +1 stitch, long press a cell = jump progress to it */
 let tapStart=null,pressTimer=0;
-document.addEventListener('pointerdown',e=>{if(!C()||ui.edit||!e.isPrimary||e.button>0||!e.target.closest('#scroll')||e.target.closest('.zones'))return;tapStart={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};
-  clearTimeout(pressTimer);pressTimer=setTimeout(()=>{if(!tapStart||tapStart.moved)return;tapStart=null;const h=hitCell(e);if(!h)return;const c=C();if(isNs(c.cells[h.r-1][h.x]))return;
-    const rtl=dirRTL(c,h.r);let st=rtl?(c.cols-h.x):(h.x+1);if(st>=c.cols)st=c.cols-1;if(navigator.vibrate)navigator.vibrate(20);toast(`Jumped to row ${h.r}`);setProg(h.r,st)},550)});
-document.addEventListener('pointermove',e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>8){tapStart.moved=true;clearTimeout(pressTimer)}});
-document.addEventListener('touchmove',()=>{if(tapStart){tapStart.moved=true}clearTimeout(pressTimer)},{passive:true});
-document.addEventListener('pointerup',e=>{clearTimeout(pressTimer);if(!tapStart||!C()||ui.edit)return;const quick=Date.now()-tapStart.t<400&&!tapStart.moved;tapStart=null;if(!quick)return;act['run-plus']()});
+function jumpTo(e){const h=hitCell(e);if(!h)return;const c=C();if(isNs(c.cells[h.r-1][h.x]))return;const rtl=dirRTL(c,h.r);/* everything up to and including the held stitch counts as knitted */const st=Math.min(rtl?c.cols-h.x:h.x+1,c.cols-1);toast(`Jumped to row ${h.r}`);setProg(h.r,st)}
+document.addEventListener('pointerdown',e=>{if(!C()||ui.edit||!e.isPrimary||e.button>0||!e.target.closest('#scroll')||e.target.closest('.zones'))return;tapStart={x:e.clientX,y:e.clientY,t:Date.now(),moved:false}});
+document.addEventListener('pointermove',e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10){tapStart.moved=true;clearTimeout(pressTimer)}});
+document.addEventListener('pointerup',e=>{clearTimeout(pressTimer);if(!tapStart||!C()||ui.edit)return;const held=Date.now()-tapStart.t,still=!tapStart.moved;tapStart=null;if(!still)return;if(held>=500)jumpTo(e);else if(inputMode()==='tap')act['run-plus']()});
 document.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);tapStart=null});
 /* hold a data-hold button to repeat its action, speeding up */
 let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 /* ---------- page turner / keyboard: these devices pair as a keyboard, so each button arrives as a key press ---------- */
-const KEY_ACTS=[['next','Cross off'],['back','Undo the last color section'],['row','Finish the row (press twice)'],['rownow','Finish the row (one press)'],['rowstart','Back to the start of the row']];
-const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeDown:'next',ScrollDown:'next',SwipeUp:'back',ScrollUp:'back',Tap:'rownow',SwipeRight:'rownow',SwipeLeft:'rowstart'};
+const KEY_ACTS=[['next','Cross off'],['back','Undo the last color section'],['row','Finish the row (press twice)'],['rownow','Finish the row (one press)'],['ahead','Ahead one repeat, or 10 stitches'],['rowstart','Back to the start of the row']];
+const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeDown:'next',ScrollDown:'next',SwipeUp:'back',ScrollUp:'back',Tap:'rownow',SwipeRight:'ahead',SwipeLeft:'rowstart'};
 const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down',SwipeUp:'Swipe up',SwipeDown:'Swipe down',SwipeLeft:'Swipe left',SwipeRight:'Swipe right',Tap:'Tap',ScrollUp:'Scroll up',ScrollDown:'Scroll down'};
 const keyId=e=>e.key&&e.key!=='Unidentified'?e.key:e.code;
 function keyAction(k){const K=db.settings.keys||{};return K[k]||KEY_DEFAULTS[k]}
@@ -1812,18 +1813,18 @@ document.addEventListener('keydown',e=>{const k=keyId(e);if(!k||e.metaKey||e.ctr
   if(e.repeat)return; /* holding a button counts once */
   pressAct(a);keepAwake()});
 /* ---------- click rings: they swipe and tap the screen (iPad Zoom or AssistiveTouch must be on) instead of sending keys. Swipes and taps get names and go through the same buttons table.
-   The D01 Ultra ring as she wears it: top click = swipe up (undo), bottom = swipe down (forward), middle = tap (finish the row); double click = swipe left/right. The ring works out double clicks itself, so none are detected here ---------- */
+   The D01 Ultra ring as she wears it: top click = swipe up (undo), bottom = swipe down (forward), middle = tap (finish the row); double click = swipe left (start of the row) or right (ahead one repeat or 10 stitches). The ring works out double clicks itself, so none are detected here ---------- */
 const GESTURES=/^(Swipe|Scroll|Tap)/;
 let ringRow=0;
 const ringPad=()=>$('.ringpad');
 function openRing(id){closeRing();learnKey=id||null;const d=document.createElement('div');d.className='ringpad';d.innerHTML=`<div class="rp"><h2>${id?'Press the button for “'+KEY_ACTS.find(k=>k[0]===id)[1].replace(/ \(.*/,'')+'”':'Press each button on your remote'}</h2><p>${id?'Stitchy uses the first thing it receives.':'Whatever Stitchy receives shows here. Keep your fingers off the screen, since a touch counts too.'}</p><div class="rplog" aria-live="polite"><em>Nothing received yet</em></div><div class="rphelp" hidden><b>Still nothing?</b><ol><li>On the iPad, turn on Settings, Accessibility, Zoom. If the screen gets bigger, double tap it with three fingers. Some rings need AssistiveTouch instead (Accessibility, Touch); the leaflet says which.</li><li>If the volume changes or music plays, the ring is in music mode. On the D01 Ultra, hold both end buttons until the light flashes blue three times. Apple does not let web apps see volume buttons.</li><li>If nothing happens anywhere on the iPad, turn the ring off and on and check that Bluetooth says Connected.</li></ol></div><button class="btn big" data-act="ring-close">${id?'Cancel':'Done'}</button></div>`;document.body.appendChild(d);
   setTimeout(()=>{const h=$('.rphelp',d);if(h&&!d.dataset.got)h.hidden=false},7000)}
 function closeRing(){learnKey=null;const d=ringPad();if(d)d.remove()}
-function ringRefresh(){const kr=$('#keyrows');if(kr)kr.innerHTML=keyRowsHtml();const c=$('#sring');if(c)c.checked=!!db.settings.ring;const v=ui.view;if((v==='work'||v==='chart')&&!ui.edit)render()}
-function ringSignal(k){const d=ringPad();if(!d)return;d.dataset.got=1;const h=$('.rphelp',d);if(h)h.hidden=true;const g=GESTURES.test(k);if(g&&!db.settings.ring){db.settings.ring=true;save()}
+function ringRefresh(){const kr=$('#keyrows');if(kr)kr.innerHTML=keyRowsHtml();const c=$('#sinput');if(c)c.value=inputMode();const v=ui.view;if((v==='work'||v==='chart')&&!ui.edit)render()}
+function ringSignal(k){const d=ringPad();if(!d)return;d.dataset.got=1;const h=$('.rphelp',d);if(h)h.hidden=true;const g=GESTURES.test(k);if(g&&inputMode()!=='remote'){db.settings.input='remote';save()}
   if(learnKey){db.settings.keys={...(db.settings.keys||{}),[k]:learnKey};save();closeRing();ringRefresh();toast(`${KEY_NAMES[k]||k} set`);return}
   const a=keyAction(k),L=$('.rplog',d);if($('em',L))L.innerHTML='';const x=document.createElement('div');x.innerHTML=`<b>${esc(KEY_NAMES[k]||k)}</b> ${a?'does: '+KEY_ACTS.find(q=>q[0]===a)[1]:'is not set to anything yet'}`;L.prepend(x);while(L.children.length>6)L.lastChild.remove()}
-const ringOn=()=>!!(db&&db.settings.ring&&C()&&!ui.edit&&$('#scroll')&&!$('.modal-bg'));
+const ringOn=()=>!!(db&&inputMode()==='remote'&&C()&&!ui.edit&&$('#scroll')&&!$('.modal-bg'));
 function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const a=keyAction(k);if(!a)return;const c=C(),one=db.settings.press==='st',now=Date.now(),row=c.prog.row;
   if(a==='next')act[one?'st-plus':'run-plus']();else if(a==='back')act[one?'st-undo':'run-minus']();/* one color section (or stitch), also right after a finished row */
   else{if(a==='rownow'){if(now-ringRow<700)return;/* a double click of the middle button is one row, not two */ringRow=now}pressAct(a);if(a==='rownow'&&row<c.rows)toast(`Row ${row} finished`)}
@@ -1832,8 +1833,8 @@ function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const
   /* on the chart any swipe counts. Elsewhere only a mouse-type pointer does, so a finger can still scroll the instructions */
   document.addEventListener('pointerdown',e=>{g=null;if(!e.isPrimary||e.target.closest('button,a,input,select,textarea'))return;const pad=!!ringPad();if(!pad&&!(ringOn()&&(e.target.closest('.zones')||e.pointerType==='mouse')))return;g={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,on:pad||!!e.target.closest('.zones'),pan:null,touch:!pad&&e.pointerType!=='mouse'}});
   /* a ring swipe is a quick flick. A finger still down after half a second is moving the chart */
-  document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id||!g.on||!g.touch||Date.now()-g.t<500)return;const sc=$('#scroll');if(!sc)return;if(!g.pan){g.pan={x:e.clientX+sc.scrollLeft,y:e.clientY+sc.scrollTop};return}sc.scrollLeft=g.pan.x-e.clientX;sc.scrollTop=g.pan.y-e.clientY});
-  document.addEventListener('pointerup',e=>{const q=g;g=null;if(!q||e.pointerId!==q.id||q.pan)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Date.now()-q.t>1500)return;
+  document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id||!g.on||!g.touch||Date.now()-g.t<500||(!g.pan&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=10))return;const sc=$('#scroll');if(!sc)return;if(!g.pan){g.pan={x:e.clientX+sc.scrollLeft,y:e.clientY+sc.scrollTop};return}sc.scrollLeft=g.pan.x-e.clientX;sc.scrollTop=g.pan.y-e.clientY});
+  document.addEventListener('pointerup',e=>{const q=g;g=null;if(!q||e.pointerId!==q.id||q.pan)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,ax=Math.abs(dx),ay=Math.abs(dy);if(!ringPad()&&q.on&&Date.now()-q.t>=500){if(Math.max(ax,ay)<=10)jumpTo(e);return}if(Date.now()-q.t>1500)return;
     if(Math.max(ax,ay)>=24){gesture(ax>ay?(dx<0?'SwipeLeft':'SwipeRight'):(dy<0?'SwipeUp':'SwipeDown'));return}
     if(!q.on||Math.max(ax,ay)>10)return;gesture('Tap')});
   document.addEventListener('pointercancel',()=>{g=null});
@@ -1841,9 +1842,12 @@ function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const
 /* one press moves right away; a second quick press of the same button turns it into a whole-row move, counted from where the first press started.
    In one-stitch mode quick presses are normal, so only the finish-the-row button uses the double press there. */
 let lastPress=null;
+/* ahead by one repeat of this chart, or 10 stitches when it has none; stops at the end of the row */
+function goAhead(c){const row=c.prog.row;if(row>c.rows)return;let st=c.prog.st,n=0;const ri=repInfo(c),want=ri?ri.rep:10;while(st<c.cols&&n<want){if(!isNs(cellAt(c,row,st)))n++;st++}const end=normalizeProg(c,row,st).row>row;setProg(row,st);toast(end?`Row ${row} finished`:ri?`Ahead 1 repeat (${n} stitches)`:`Ahead ${n} stitches`)}
 function pressAct(a){const c=C(),t=Date.now(),one=db.settings.press==='st',L=lastPress;
   if(L&&L.a===a&&t-L.t<50)return; /* switch bounce */
   const dbl=L&&L.a===a&&L.c===c&&t-L.t<(a==='row'?1000:350);
+  if(a==='ahead'){lastPress=null;goAhead(c);return}
   if(a==='rownow'){lastPress=null;act['row-done']();return}
   if(a==='rowstart'){lastPress=null;setProg(Math.min(c.prog.row,c.rows),0);return}
   if(a==='row'){if(dbl){lastPress=null;act['row-done']()}else{lastPress={a,c,t};toast('Press again to finish the row')}return}
