@@ -123,6 +123,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .step .chk{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent;margin-top:1px}
 .step .chk svg{width:16px;height:16px}
 .step.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.other,.sedit.other{opacity:.5;border-style:dashed}
 .step .t{font-weight:700;font-size:15px}
 .step .p{color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step .b{flex:1;min-width:0}
@@ -300,7 +301,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
 /* converted, but not yet compared with the PDF */const UNCHECKED=['sirena.enc','porcelain.enc'];
-const BUILD='2026-12-30.1322';
+const BUILD='2026-12-30.1443';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -539,7 +540,7 @@ function render(){
   if(keepC)$('.main>.content').scrollTop=keepC;
   if(keep)['.work .sp','.wm>.content'].forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=keep[i]});
 }
-function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
+function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${mySteps(p).filter(x=>x.done).length}/${mySteps(p).length} steps</span>`;
   const row=Math.min(c.prog.row,c.rows);const rs=rowStats(c,row);return `<span class="st" data-act="open-chart" data-id="${c.id}" style="cursor:pointer" title="Open this chart">${esc(c.name.split(' (')[0]).toUpperCase()} · ROW <b>${String(row).padStart(3,'0')}</b>/${String(c.rows).padStart(3,'0')} · ST <b>${String(rs.done).padStart(3,'0')}</b>/${String(rs.total).padStart(3,'0')}${(c.repeats||1)>1?` · REP ${c.repeat||1}/${c.repeats}`:''}</span>`}
 function navHtml(){const p=P();
   const it=(k,l)=>`<a class="${ui.view===k||(k==='settings'&&ui.view==='settings')?'on':''}" data-act="nav" data-v="${k}">${l}</a>`;
@@ -548,26 +549,41 @@ function navHtml(){const p=P();
   <nav class="tabs">${p.setupDone===false?it('setup','Get ready')+it('pat','Pattern'):it('over','Overview')+it('pat','Pattern')+it('work','Work')+it('settings','Project')}</nav>${p.setupDone===false?'':topStatus()}`:`<nav class="tabs">${it('projects','Projects')}${it('stash','Stash')}</nav>`}
   <nav class="util"><a data-act="app-settings">Settings</a></nav></header>`}
 function sizeName(p){const s=(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);return s[clamp(p.sizeIdx||0,0,s.length-1)]||''}
-function pct(p){const t=p.steps.length,d=p.steps.filter(s=>s.done).length;return t?Math.round(d/t*100):0}
+function pct(p){const L=mySteps(p),t=L.length,d=L.filter(s=>s.done).length;return t?Math.round(d/t*100):0}
 
 /* ---------- views ---------- */
 function backupDue(){const S=db.settings;const days=(Date.now()-(S.lastBackup||0))/864e5;const real=db.projects.some(p=>p.steps.some(x=>x.done)||p.charts.some(c=>c.prog.row>1||c.prog.st>0));return real&&(days>7||(S.sessions||0)>=10)}
 function projectsView(){
   return ['<h1>Projects</h1><button class="btn pri" data-act="new-project">'+I.plus+'New project</button>',
   `<table class="tbl">
-<thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Position</th><th>Steps</th><th>Charts</th><th></th></tr></thead><tbody>${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const next=p.steps.find(s=>!s.done);const c=p.charts.find(x=>x.prog.row>1||x.prog.st>0);
+<thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Position</th><th>Steps</th><th>Charts</th><th></th></tr></thead><tbody>${db.projects.map(p=>{const L=mySteps(p),t=L.length,d=L.filter(s=>s.done).length;const next=L.find(s=>!s.done);const c=p.charts.find(x=>x.prog.row>1||x.prog.st>0);
     return `<tr data-act="open-project" data-id="${p.id}"><td><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="width:10px;height:10px;border-radius:2px;background:${p.color};flex:none"></span><b>${esc(p.name)}</b></span></td><td><span class="tag ${p.setupDone===false?'':p.status}">${p.setupDone===false?'get ready':p.status}</span></td><td class="m">${p.setupDone===false&&!(p.fit||{}).set?'—':p.sizes?esc(sizeName(p)):'—'}</td><td class="m">${c?esc(c.name.split(' (')[0])+' r'+Math.min(c.prog.row,c.rows):(next?esc(next.title):'—')}</td><td class="m">${String(d).padStart(2,'0')}/${String(t).padStart(2,'0')}</td><td class="m">${p.charts.length}</td><td><div class="bar" style="width:80px;margin:0"><i style="width:${pct(p)}%"></i></div></td></tr>`}).join('')}</tbody></table>
   <div class="row" style="margin-top:16px"><button class="btn pri" data-act="new-project">${I.plus}New project</button><button class="btn" data-act="new-project">Import a pattern</button></div>
   ${backupDue()?`<div class="card" style="margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--warn)"><div style="flex:1;min-width:200px"><b>Back up your projects</b><div class="mu">${db.settings.lastBackup?'Last backup '+new Date(db.settings.lastBackup).toLocaleDateString():'Never backed up'}. Everything lives on this device only; the file goes to Files, then AirDrop it to the Mac.</div></div><button class="btn pri" data-act="export-all">Export backup</button><button class="btn ghost" data-act="backup-later">Later</button></div>`:''}`]}
 
-function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
+function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.filter(c=>chartMine(p,c)).forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
     let d=r;if(rowNo<c.prog.row)d++;else if(rowNo===c.prog.row){const i=rtl?(c.cols-1-xi):xi;if(i<c.prog.st)d++}e.done+=d;tot.set(name,e)})})});return [...tot.values()].sort((a,b)=>b.total-a.total)}
 /* stitches knitted in written (chart-less) steps, for progress. Size groups are resolved to my size first. The stitch count follows CO,
    "2 sts increased", "1 st decreased" and stated counts; "Repeat Rows 3-6 a further 5 times" replays those rows; blocks for another size are skipped;
    short flap rows ("turn work") use the last "N sts between" width; the yarn is whatever "with CC1" named last (default: the first yarn).
    A step with again:true (second sock) counts all the written work once more. */
 const plainSize=(p,text)=>{const d=document.createElement('textarea');d.innerHTML=renderPattern(text,{...p,showAllSizes:false}).replace(/<[^>]+>/g,'');return d.value};
-function otherSize(p,title){const m=(title||'').match(/\bsize\s+(.+?)\s+only\b/i);if(!m)return false;const nz=s=>s.toLowerCase().replace(/\s*(?:to|[-–])\s*/g,'-').trim();const want=nz(m[1]);const hit=(p.sizes||'').split(',').map(nz).findIndex(s=>s===want||s.startsWith(want+' '));return hit>=0&&hit!==(p.sizeIdx||0)}
+/* sizes a step is for, as places in the project's size list. A step can carry its own list (step.sizes, [] = everyone); without one, a title like "Heel: size 2 only" counts.
+   null = for everyone, also when a name is not in the project's list, so nothing is hidden by mistake */
+function stepSizes(p,s){const nz=x=>String(x).toLowerCase().replace(/\s*(?:to|[-–])\s*/g,'-').trim();let want;if(Array.isArray(s.sizes))want=s.sizes.map(nz);else{const m=(s.title||'').match(/\bsize\s+(.+?)\s+only\b/i);want=m?[nz(m[1])]:[]}
+  if(!want.length)return null;const all=(p.sizes||'').split(',').map(nz).filter(Boolean);const at=want.map(w=>{const i=all.indexOf(w);return i>=0?i:all.findIndex(x=>x.startsWith(w+' '))});return at.includes(-1)?null:[...new Set(at)].sort((a,b)=>a-b)}
+function otherSize(p,s){const z=stepSizes(p,s);return !!z&&!z.includes(p.sizeIdx||0)}
+const mySteps=p=>p.steps.filter(s=>!otherSize(p,s));
+const listSteps=p=>p.showAllSizes?p.steps:mySteps(p);
+const stepNo=(p,s)=>{const i=mySteps(p).indexOf(s);return i<0?'':i+1};
+/* the nearest step for my size before (d<0) or after (d>0) this one */
+function stepBeside(p,s,d){for(let i=p.steps.indexOf(s)+d;i>=0&&i<p.steps.length;i+=d)if(!otherSize(p,p.steps[i]))return p.steps[i];return null}
+const sizeTag=(p,s)=>{const z=stepSizes(p,s);if(!z)return '';const N=(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);return `<span class="tag">${z.length>1?'sizes':'size'} ${esc(z.map(i=>N[i]).join(', '))}</span>`};
+function hiddenNote(p){const n=p.steps.length-mySteps(p).length;if(!n)return '';return `<div class="hint" style="margin-top:8px">${n} step${n===1?'':'s'} for other sizes ${p.showAllSizes?(n===1?'is':'are')+' shown dimmed and not counted':(n===1?'is':'are')+' hidden'}. <button class="lnk" data-act="other-sizes">${p.showAllSizes?'Hide':'Show'}</button></div>`}
+/* a chart used only in steps for other sizes is not part of my yarn */
+const chartMine=(p,c)=>{const L=p.steps.filter(s=>stepCharts(p,s).includes(c));return !L.length||L.some(s=>!otherSize(p,s))};
+/* after a size change, do not stay on a step that no longer applies */
+function leaveOther(p){const s=p.steps.find(x=>x.id===ui.stepId);if(s&&otherSize(p,s))ui.stepId=null}
 const WORDN={two:2,three:3,four:4,five:5,six:6,once:1,twice:2};
 /* "Repeat the last two rounds a further 9 times", "Repeat Rounds 1-4 for a further 18 rows": which of the rows seen so far, and how many rows to replay.
    seen = [{i,a,b,setup}] in order; returns {blk,total,times} or null */
@@ -594,7 +610,7 @@ const planCharts=(s,plan)=>{const p=P();return p?stepCharts(p,s).filter(c=>c.fol
 function chartToPlan(c){if(!c.followPlan)return;const p=P();const s=p.steps.find(s=>stepCharts(p,s).includes(c));const plan=s&&rowPlan(p,s);if(!plan||c.rows!==plan.seq.length||planPos(s,plan)===c.prog.row-1)return;s.planIdx=clamp(c.prog.row-1,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;const cn=p.counters.find(x=>x.id===s.counterId);const bar=$('.work .sp .cbar');if(cn&&bar)bar.outerHTML=counterBar(cn)}
 function setPlan(s,plan,pos){planCharts(s,plan).forEach(c=>{c.prog={row:clamp(pos,0,plan.seq.length)+1,st:0}});s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false}
 /* the one step (in my size) whose repeats this counter follows */
-function goalStep(p,c){if(c.target)return null;const st=p.steps.filter(s=>s.counterId===c.id&&!otherSize(p,s.title));if(st.length!==1)return null;const plan=rowPlan(p,st[0]);return plan?{s:st[0],plan}:null}
+function goalStep(p,c){if(c.target)return null;const st=p.steps.filter(s=>s.counterId===c.id&&!otherSize(p,s));if(st.length!==1)return null;const plan=rowPlan(p,st[0]);return plan?{s:st[0],plan}:null}
 function counterVal(p,c){const g=goalStep(p,c);if(!g)return {n:c.count,of:c.target||0,sub:c.target?'resets at '+c.target:''};
   const of=planTotal(g.plan,c);return {n:planCount(g.plan,planPos(g.s,g.plan),c),of,sub:byPass(g.plan,c)?`the first time + ${of-1} repeats`:''}}
 function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(p.yarns||[]).map(y=>y.role);let yarn=roles.find(r=>r.toUpperCase().startsWith('MC'))||roles[0]||'MC';const pickYarn=t=>{const m=t.match(/\b(?:with|using|in)\s+(MC|CC\d*)\b/i);if(!m)return;const r=m[1].toUpperCase();const hit=roles.find(x=>x.toUpperCase().startsWith(r));if(hit)yarn=hit};
@@ -602,7 +618,7 @@ function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(
   const stated=t=>{const b=t.match(/(\d+)\s*sts\s+between\b/i);if(b)flap=+b[1];const m=[...t.matchAll(/(?:^|[;.:)]\s*)(\d+)\s*sts\b(?!\s*(?:increased|decreased|between|before|on\b|in\b|x\b|&|from|remain on))/gi)].pop();return m?+m[1]:0};
   const delta=t=>[...t.matchAll(/(\d+)\s*sts?\s+(increased|decreased)\b/gi)].reduce((a,m)=>a+(/^i/i.test(m[2])?1:-1)*m[1],0);
   const rowG=(()=>{const m=(p.gauge||'').match(/(\d+(?:[.,]\d+)?)\s*(?:rows|rnds|rounds)/i);return m?parseFloat(m[1].replace(',','.'))/10:0})();
-  p.steps.forEach(st=>{if(otherSize(p,st.title))return;if(st.again)return;const text=plainSize(p,st.text);
+  p.steps.forEach(st=>{if(otherSize(p,st))return;if(st.again)return;const text=plainSize(p,st.text);
     if(stepCharts(p,st).length){const s=stated(text);if(s)count=s;return}
     const co=text.match(/\b(?:CO|cast on)\s+(\d+)\s*sts?/i);if(co)count=+co[1];pickYarn(text);
     const R=stepRows({...st,text});const plan=rowPlan(p,st);const rowsDone=st.done?Infinity:plan?planPos(st,plan):(st.rowReps?Infinity:(st.rowIdx||0));
@@ -614,13 +630,13 @@ function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(
     const blocks=[...text.matchAll(/\b(?:work|knit)\s+(\d+)\s+(?:rows?|rnds?|rounds?)\b/gi)];blocks.forEach(m=>{if(count)add(count*+m[1],st.done)});
     const cuff=text.match(/\buntil\s+(?:the\s+)?(?:cuff|rib|ribbing|hem|neckband|collar)\s+measures\s+(\d+(?:[.,]\d+)?)\s*cm/i);if(cuff&&count&&rowG)add(Math.round(count*parseFloat(cuff[1].replace(',','.'))*rowG),st.done);
     if(!R){const s=stated(text);if(s)count=s}});
-  const ag=p.steps.filter(s=>s.again);if(ag.length)out.forEach(e=>{const t=e.total;ag.forEach(s=>{e.total+=t;if(s.done)e.done+=t})});
+  const ag=mySteps(p).filter(s=>s.again);if(ag.length)out.forEach(e=>{const t=e.total;ag.forEach(s=>{e.total+=t;if(s.done)e.done+=t})});
   return out}
 function yarnTotalsHtml(p){const t=yarnTotals(p);if(t.length<1)return '';
   return `<div class="card"><div class="eyebrow" style="margin-bottom:8px">Yarn use, stitches</div><table class="tbl" style="font-size:12px"><thead><tr><th>Yarn</th><th>Total</th><th>Done</th><th>Left</th></tr></thead><tbody>${t.map(y=>`<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><i style="width:10px;height:10px;border-radius:2px;background:${y.hex};border:1px solid rgba(0,0,0,.2)"></i>${esc(y.name)}</span></td><td class="m">${y.total.toLocaleString()}</td><td class="m">${y.done.toLocaleString()}</td><td class="m">${(y.total-y.done).toLocaleString()} · ${y.total?Math.round((y.total-y.done)/y.total*100):0}%</td></tr>`).join('')}</tbody></table><div class="hint" style="margin-top:6px">Counted from the charts in your yarn colors; written sections are not included.</div></div>`}
 function yarnChip(y){const buy=y.needYd||y.estYd;const short=y.haveYd&&y.haveYd<buy;
   return `<div class="ychip"><i style="background:${y.hex}"></i><div><b>${esc(y.label)}</b><div style="font-size:13px">${y.needYd?`Pattern: <b>${showLen(y.needYd*YD)}</b>`:`<span class="mu">Rough estimate ~${showLen(y.estYd*YD)}</span>`}</div><div class="mu mono" style="font-size:11px">${y.pct}% knit${y.haveYd?` · have ${showLen(y.haveYd*YD)}${short?' <span style="color:var(--bad)">short</span>':''}`:''}</div><div class="bar" style="margin-top:4px;width:140px"><i style="width:${y.pct}%"></i></div></div></div>`}
-function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const yd=yardage(p);
+function overView(){const p=P();const L=mySteps(p),next=L.find(s=>!s.done);const t=L.length,d=L.filter(s=>s.done).length;const yd=yardage(p);
   const nextCharts=next?stepCharts(p,next):[];
   return [`<h1>${esc(p.name)}<small>Overview</small></h1>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">${I.work}Continue</button>`:''}${!p.leftovers&&((t&&!next)||/finished|frogged/.test(p.status))?`<button class="btn pri" data-act="fin-open">${next||p.status!=='knitting'?'Leftover yarn':'Finish project'}</button>`:''}`,
   `<div class="card details"><div class="dgrid">
@@ -642,13 +658,13 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
   ${(()=>{const ts=techsIn(p);return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px;align-items:center"><span class="eyebrow" style="margin-right:6px">Techniques</span>${ts.length?ts.map(n=>`<button class="btn" data-act="tech" data-name="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="mu">None named in this pattern yet</span>'}<button class="btn" data-act="tech-lib" style="margin-left:auto">Library</button></div></div>`})()}
   ${p.intro?`<details class="card" style="margin-top:14px"><summary class="eyebrow" style="cursor:pointer">Intro, sizes, materials and techniques (from the pattern)</summary><div class="ptext" style="font-size:14px;margin-top:8px;max-width:80ch">${renderPattern(p.intro,p)}</div></details>`:''}
   ${p.notes?`<div class="card" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">Notes</div><div class="ptext" style="font-size:15px">${esc(p.notes)}</div></div>`:''}
-  ${t?`<div class="eyebrow" style="margin:22px 0 10px">Steps</div><div class="steps" style="max-width:860px">${p.steps.map((s,i)=>{const chs=stepCharts(p,s);const ch=chs[0];const cn=p.counters.find(c=>c.id===s.counterId);
+  ${t?`<div class="eyebrow" style="margin:22px 0 10px">Steps</div><div class="steps" style="max-width:860px">${listSteps(p).map(s=>{const chs=stepCharts(p,s);const ch=chs[0];const cn=p.counters.find(c=>c.id===s.counterId);
     const cp=ch?chartPct(ch):null;const rowsDone=ch?Math.min(ch.prog.row-1,ch.rows):0;
-    return `<div class="step ${s.done?'done':''} ${s.id===(next||{}).id?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button>
-    <div class="b"><div class="t">${i+1}. ${esc(s.title)}</div>${s.note?`<div class="mu" style="font-style:italic">${esc(s.note)}</div>`:''}
+    return `<div class="step ${s.done?'done':''} ${otherSize(p,s)?'other':''} ${s.id===(next||{}).id?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button>
+    <div class="b"><div class="t">${stepNo(p,s)?stepNo(p,s)+'. ':''}${esc(s.title)} ${sizeTag(p,s)}</div>${s.note?`<div class="mu" style="font-style:italic">${esc(s.note)}</div>`:''}
     ${ch?`<div class="mu" style="margin-top:4px">${chs.map(c=>esc(c.name.split(' (')[0])).join(' · ')} · ${rowsDone} of ${ch.rows} rows · ${cp}%</div><div class="bar" style="margin-top:6px;height:3px"><i style="width:${cp}%"></i></div>`:''}
     ${cn?`<div class="mu" style="margin-top:4px">${(()=>{const v=counterVal(p,cn);return esc(cn.name)+': '+v.n+(v.of?' of '+v.of:'')})()}</div>`:''}</div>
-    <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>`:''}
+    <div class="m mu">${s.done?'done':(ch?cp+'%':'')}</div></div>`}).join('')}</div>${hiddenNote(p)}`:''}
   <div class="delrow"><button class="btn bad" data-act="delete-project">Delete project</button></div>`]}
 function patView(){const p=P();const hasPdf=!!PDFS[p.id];
   return [`<h1>${esc(p.name)}<small>Pattern</small></h1><label class="btn">${hasPdf?'Replace PDF':'Attach PDF'}<input type="file" accept="application/pdf,.pdf" id="pdfFile" style="display:none"></label>${hasPdf?`<button class="btn" data-act="open-pdf">Open PDF</button>`:''}<button class="btn ${ui.patEdit?'on':''}" data-act="pat-edit">${I.edit}${ui.patEdit?'Done':'Edit text'}</button><button class="btn" data-act="pat-split">Split into steps</button>`,
@@ -656,9 +672,9 @@ function patView(){const p=P();const hasPdf=!!PDFS[p.id];
     (ui.patEdit?`<div class="f"><label>Intro (cover, sizes, materials, techniques; not steps)</label><textarea id="introtxt" style="min-height:120px;font-size:13px">${esc(p.intro||'')}</textarea></div><div class="f"><label>Raw pattern text</label><textarea id="pattxt" style="min-height:50dvh;font-size:14px" placeholder="Paste the whole pattern here. Blank lines separate steps; a short first line becomes the step title.">${esc(p.pattern)}</textarea></div>`:
     (p.pattern?`${p.intro?`<details class="card" style="margin-bottom:12px"><summary class="eyebrow" style="cursor:pointer">Intro, sizes, materials and techniques</summary><div class="ptext" style="font-size:14px;margin-top:8px">${renderPattern(p.intro,p)}</div></details>`:''}<div class="card"><div class="ptext" style="font-size:15px">${patternWithPosition(p)}</div>${LEGEND_TXT}</div>`:`<div class="empty">No pattern text yet. Attach the PDF, or tap Edit text and paste it in.</div>`))}</div>
   <div class="patright"><div class="row spread" style="margin-bottom:8px"><span class="eyebrow">Steps, as translated · edit freely</span><button class="btn" data-act="new-step">${I.plus}Add step</button></div>
-    ${p.steps.map((st,i)=>`<div class="card sedit ${st.done?'done':''}"><div class="row" style="gap:6px"><span class="mono mu" style="font-size:11px;width:22px">${String(i+1).padStart(2,'0')}</span><input class="stitle" data-sid="${st.id}" value="${esc(st.title)}"><button class="ib" data-act="edit-step" data-id="${st.id}" title="charts, counter, move">${I.set}</button></div><textarea class="stext" data-sid="${st.id}">${esc(st.text)}</textarea><div class="row" style="gap:6px;margin-top:4px">${stepCharts(p,st).map(c=>`<span class="tag">${esc(c.name.split(' (')[0])}</span>`).join('')}${st.counterId?`<span class="tag">counter</span>`:''}</div></div>`).join('')}</div></div>`]}
+    ${p.steps.map(st=>`<div class="card sedit ${st.done?'done':''} ${otherSize(p,st)?'other':''}"><div class="row" style="gap:6px"><span class="mono mu" style="font-size:11px;width:22px">${stepNo(p,st)?String(stepNo(p,st)).padStart(2,'0'):'–'}</span><input class="stitle" data-sid="${st.id}" value="${esc(st.title)}"><button class="ib" data-act="edit-step" data-id="${st.id}" title="charts, counter, move">${I.set}</button></div><textarea class="stext" data-sid="${st.id}">${esc(st.text)}</textarea><div class="row" style="gap:6px;margin-top:4px">${sizeTag(p,st)}${stepCharts(p,st).map(c=>`<span class="tag">${esc(c.name.split(' (')[0])}</span>`).join('')}${st.counterId?`<span class="tag">counter</span>`:''}</div></div>`).join('')}</div></div>`]}
 /* the Pattern page marks the step in progress and the chart row you are on, so text and chart agree on where you are */
-function patternWithPosition(p){const cur=p.steps.find(s=>!s.done);const ch=p.charts.find(c=>c.id===(cur&&cur.chartId))||p.charts.find(c=>c.prog.row>1||c.prog.st>0);const row=ch?Math.min(ch.prog.row,ch.rows):0;
+function patternWithPosition(p){const cur=mySteps(p).find(s=>!s.done);const ch=p.charts.find(c=>c.id===(cur&&cur.chartId))||p.charts.find(c=>c.prog.row>1||c.prog.st>0);const row=ch?Math.min(ch.prog.row,ch.rows):0;
   const titles=new Set(p.steps.map(x=>x.title.toLowerCase()));const lines=p.pattern.replace(/(\s*\n){3,}/g,'\n\n').split(/\n/);let inCur=false;
   return lines.map(l=>{const t=l.trim();if(titles.has(t.toLowerCase()))inCur=!!(cur&&t.toLowerCase()===cur.title.toLowerCase());
     const isRow=row&&new RegExp('^(rows?|rnds?|rounds?)\\s*'+row+'\\b','i').test(t);
@@ -708,16 +724,15 @@ function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const plan=rowPlan
   ${cn?counterBar(cn):''}
   <div class="steps">${(()=>{let k=-1,lastFrom=null;return R.items.map(it=>{if(it.kind==='note'){lastFrom=null;const isCount=/^You should have/.test(it.text);return `<div class="mu ptext" style="padding:4px 6px;font-size:13px;white-space:normal;${isCount?'font-family:var(--mono);color:var(--ink);font-weight:600;border-left:3px solid var(--warn);':''}">${renderPattern(it.text,p)}</div>`}
     k++;const r=it;const head=r.from&&r.from!==lastFrom;lastFrom=r.from||null;return `<div class="step ${dn(k)?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${head?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`}).join('')})()}</div></div>`}
-function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(i<0){i=Math.max(0,p.steps.findIndex(s=>!s.done));ui.stepId=(p.steps[i]||{}).id}
-  const s=p.steps[i];
+function workView(){const p=P();const L=mySteps(p);const s=p.steps.find(s=>s.id===ui.stepId)||L.find(s=>!s.done)||L[0]||p.steps[0];ui.stepId=(s||{}).id;const other=s&&otherSize(p,s);
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
   const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');
-  const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">Step ${i+1} of ${p.steps.length}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
-    <h2>${esc(s.title)}</h2><div class="stime" id="stime">${esc(stepTimeHtml(p,s))}</div><div class="ptext">${renderPattern(s.text,p)}</div>
+  const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">${other?'Not for your size':`Step ${stepNo(p,s)} of ${L.length}`}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
+    <h2>${esc(s.title)}</h2>${sizeTag(p,s)?`<div class="row" style="gap:8px">${sizeTag(p,s)}${other?`<span class="mu">You are making ${esc(sizeName(p))}, so skip this step.</span>`:''}</div>`:''}<div class="stime" id="stime">${esc(stepTimeHtml(p,s))}</div><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
     ${cn&&ch&&!(hasRows&&mode==='rows')?counterBar(cn):''}
-    <div class="acts">${(ch&&hasRows)?`<button class="btn wide" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show written rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${i===0?'disabled':''}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${i===p.steps.length-1?'disabled':''}>Next</button></div></aside>`;
+    <div class="acts">${(ch&&hasRows)?`<button class="btn wide" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show written rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${stepBeside(p,s,-1)?'':'disabled'}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${stepBeside(p,s,1)?'':'disabled'}>Next</button></div></aside>`;
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
   const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
@@ -727,9 +742,9 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
 function chartsHtml(p){return `<div class="eyebrow" style="margin:22px 0 10px">Charts</div>${p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:80px"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${stepOfChart(p,c)?'':' · not in a step yet'}</div><div class="row" style="margin-top:8px"><button class="btn" data-act="open-chart" data-id="${c.id}">Open</button><button class="btn" data-act="open-chart-edit" data-id="${c.id}">Edit</button></div></div>`).join('')}</div>`:'<div class="mu">No charts.</div>'}
   <div class="row" style="margin:12px 0"><button class="btn" data-act="new-chart">${I.plus}Draw a chart</button><button class="btn" data-act="written-chart">From written rows</button><button class="btn" data-act="import-chart">From a text grid</button></div>`}
 /* the step to knit this chart in: the open one, else the first unfinished one, else any */
-function stepOfChart(p,c){const L=p.steps.filter(s=>stepCharts(p,s).includes(c));return L.find(s=>s.id===ui.stepId)||L.find(s=>!s.done)||L[0]||null}
+function stepOfChart(p,c){const L=p.steps.filter(s=>stepCharts(p,s).includes(c));const M=L.filter(s=>!otherSize(p,s));return L.find(s=>s.id===ui.stepId)||M.find(s=>!s.done)||M[0]||L[0]||null}
 
-function chartView(){const c=C();const p=P();const st=p.steps.find(x=>stepCharts(p,x).includes(c));return [`<button class="ib" data-act="nav" data-v="settings" aria-label="Back to the project">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>${st?`<button class="btn" data-act="work-rows" data-id="${st.id}">${I.back}Back to step rows</button>`:''}`,chartBox(c),true]}
+function chartView(){const c=C();const p=P();const st=stepOfChart(p,c);return [`<button class="ib" data-act="nav" data-v="settings" aria-label="Back to the project">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>${st?`<button class="btn" data-act="work-rows" data-id="${st.id}">${I.back}Back to step rows</button>`:''}`,chartBox(c),true]}
 
 function countersHtml(p){return `<div class="eyebrow" style="margin:22px 0 10px">Counters</div><div class="clist">${p.counters.map(c=>counterBar(c,true)).join('')}</div><div class="row" style="margin:12px 0 24px"><button class="btn" data-act="new-counter">${I.plus}Add counter</button></div>`}
 /* one-line counter; the arrow folds it to a thin strip. It takes its "of" from the pattern's repeats when it follows one step */
@@ -738,8 +753,8 @@ function counterBar(c,edit){const p=P();const x=counterVal(p,c);const link=p.cou
   if(c.min)return `<div class="cbar min" data-act="cnt-fold" data-id="${c.id}">${fold}<span class="nm">${esc(c.name)}</span>${num}</div>`;
   return `<div class="cbar">${fold}<span class="nm">${esc(c.name)}${x.sub?`<small>${x.sub}${link&&c.target?` → +1 ${esc(link.name)}`:''}</small>`:''}</span><button class="btn" data-act="cnt" data-id="${c.id}" data-d="-1" aria-label="Minus 1">−</button>${num}<button class="btn pri" data-act="cnt" data-id="${c.id}" data-d="1" aria-label="Plus 1">+</button>${edit?`<button class="ib" data-act="edit-counter" data-id="${c.id}">${I.edit}</button>`:''}</div>`}
 
-function stepsListHtml(p){const activeId=(p.steps.find(s=>!s.done)||{}).id;
-  return `<div class="steps">${p.steps.map((s,i)=>`<div class="step ${s.done?'done':''} ${s.id===activeId?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button><div class="b"><div class="t">${i+1}. ${esc(s.title)}</div><div class="p">${esc(s.text).slice(0,120)}</div></div><div class="m mu">${s.chartId?I.chart:''}${s.counterId?I.hash:''}</div></div>`).join('')}</div>`}
+function stepsListHtml(p){const activeId=(mySteps(p).find(s=>!s.done)||{}).id;
+  return `<div class="steps">${listSteps(p).map(s=>`<div class="step ${s.done?'done':''} ${otherSize(p,s)?'other':''} ${s.id===activeId?'active':''}" data-act="work-step" data-id="${s.id}"><button class="chk" data-act="toggle-step" data-id="${s.id}">${I.check}</button><div class="b"><div class="t">${stepNo(p,s)?stepNo(p,s)+'. ':''}${esc(s.title)} ${sizeTag(p,s)}</div><div class="p">${esc(s.text).slice(0,120)}</div></div><div class="m mu">${s.chartId?I.chart:''}${s.counterId?I.hash:''}</div></div>`).join('')}</div>${hiddenNote(p)}`}
 
 const PREVIEW='Preview: CO 56 (64, 72) sts and knit until piece measures 6 (6.5, 7)" from CO. Dec 1 st each side, rep every 4th row 3 times.';
 function settingsView(){const p=P();const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -755,7 +770,7 @@ function settingsView(){const p=P();const sizes=(p.sizes||'').split(',').map(s=>
   <div class="two"><div class="f"><label>Gauge</label><input data-field="gauge" value="${esc(p.gauge)}"></div><div class="f"><label>Source</label><input data-field="source" value="${esc(p.source)}"></div></div>
   <div class="row" style="margin-bottom:14px"><button class="btn" data-act="su-open">Yarn, swatch and size check</button></div>
   <div class="f"><label>Notes</label><textarea data-field="notes">${esc(p.notes)}</textarea></div>
-  <div class="eyebrow" style="margin:6px 0 10px">Steps</div>${p.steps.length?stepsListHtml(p):'<div class="mu">No steps. Add them from the Pattern page.</div>'}
+  <div class="eyebrow" style="margin:6px 0 10px">Steps</div>${p.steps.length?`<div id="slist">${stepsListHtml(p)}</div>`:'<div class="mu">No steps. Add them from the Pattern page.</div>'}
   <div class="row" style="margin:12px 0 24px"><button class="btn" data-act="new-step">${I.plus}Add step</button></div>
   ${chartsHtml(p)}${countersHtml(p)}
   <div class="row"><button class="btn" data-act="export-project">Export project</button><button class="btn bad" data-act="delete-project">Delete project</button></div></div>`]}
@@ -861,7 +876,7 @@ function chartPct(c){const R=c.repeats||1,r=(c.repeat||1)-1,f=(c.repeatFrom||1)-
 function repLabel(c){return (c.repeats||1)>1?` · repeat <b>${c.repeat||1}</b> of ${c.repeats}`:''}
 function statusHtml(c){const done=c.prog.row>c.rows;const row=Math.min(c.prog.row,c.rows);const rtl=dirRTL(c,row);const rs=rowStats(c,row);
   return done?'<b>Chart complete</b>'+repLabel(c):`<b>Row ${row}</b> of ${c.rows}${repLabel(c)}${stRepLabel(c)} · ${c.compact?`<b>${rs.real}</b> sts`:`st <b>${rs.done}</b>/${rs.total}`} · ${chartPct(c)}% · ${c.inRound?'round':(rtl?'RS':'WS')} ${rtl?'◀':'▶'}`}
-function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>Step ${p.steps.indexOf(s)+1}</b> · ${esc(s.title)}`:''}
+function stepStatus(){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);return s?`<b>${stepNo(p,s)?'Step '+stepNo(p,s):'Another size'}</b> · ${esc(s.title)}`:''}
 /* what crosses stitches off on the chart: off, a finger tap, or a click ring. Page turner and keyboard buttons work in all three */
 function inputMode(){return db.settings.input||(db.settings.ring?'remote':'tap')}
 function chartBox(c){const S=db.settings;
@@ -1089,7 +1104,7 @@ window.addEventListener('resize',()=>{if(C()&&CH.lay&&$('#scroll')){layout();scr
 function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});document.body.appendChild(bg);const f=$('input,textarea',bg);if(f&&!/color|checkbox|range|hidden|file/.test(f.type))setTimeout(()=>f.focus(),150)}
 /* remember the current place before a pattern link leads away from it */
 function leaveTrail(){if(ui.view!=='work'&&ui.view!=='chart'&&ui.view!=='over'&&ui.view!=='pat')return;ui.trail=(ui.trail||[]).slice(-7);ui.trail.push({view:ui.view,stepId:ui.stepId,chartId:ui.chartId,workMode:ui.workMode})}
-function backBtn(){const b=(ui.trail||[])[(ui.trail||[]).length-1],p=P();if(!b||!p||!/^(work|chart)$/.test(ui.view))return '';let l='';if(b.view==='work'){const i=p.steps.findIndex(x=>x.id===b.stepId);if(i<0)return '';l=`step ${i+1}: ${p.steps[i].title}`}else if(b.view==='chart'){const c=p.charts.find(x=>x.id===b.chartId);if(!c)return '';l=c.name}else l=b.view==='pat'?'Pattern':'Overview';
+function backBtn(){const b=(ui.trail||[])[(ui.trail||[]).length-1],p=P();if(!b||!p||!/^(work|chart)$/.test(ui.view))return '';let l='';if(b.view==='work'){const i=p.steps.findIndex(x=>x.id===b.stepId);if(i<0)return '';l=`step ${stepNo(p,p.steps[i])}: ${p.steps[i].title}`}else if(b.view==='chart'){const c=p.charts.find(x=>x.id===b.chartId);if(!c)return '';l=c.name}else l=b.view==='pat'?'Pattern':'Overview';
   if(l.length>34)l=l.slice(0,33).trim()+'…';return `<button class="btn pri goback" data-act="go-back">${I.back}Back to ${esc(l)}</button>`}
 function closeSheet(){learnKey=null;const s=$('.modal-bg');if(s)s.remove()}
 function v(id){const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):''}
@@ -1162,13 +1177,14 @@ const act={
     p.steps=blocks.map((b,k)=>{const lines=b.split('\n');let title,text;if(lines.length>1&&lines[0].length<60){title=lines[0].replace(/[:#*]+$/,'').trim();text=lines.slice(1).join('\n').trim()}else{title='Step '+(k+1);text=b}return {id:uid(),title,text,chartId:'',counterId:'',done:false}});
     autoLinkCharts(p);save();ui.patEdit=false;toast(`${p.steps.length} steps${intro.length?', '+intro.length+' intro blocks':''}`);go({view:'settings'})},
   'undo-last'(){const u=UNDO.pop();if(!u)return;const p=db.projects.find(x=>x.id===u.pid);if(!p)return;p.steps=JSON.parse(u.steps);p.counters=JSON.parse(u.counters);save();toast('Undid: '+u.label);render()},
+  'other-sizes'(){const p=P();p.showAllSizes=!p.showAllSizes;save();render()},
   'toggle-step'(el,e){e.stopPropagation();pushUndo('step check');const s=P().steps.find(s=>s.id===el.dataset.id);s.done=!s.done;save();render()},
   'work-step'(el){if(el.closest('.modal'))leaveTrail();closeSheet();go({view:'work',stepId:el.dataset.id})},
   'work-chart'(el){ui.edit=false;go({chartId:el.dataset.id,workMode:'chart'})},
   'work-mode'(el){go({workMode:el.dataset.m})},
   'work-rows'(el){ui.edit=false;go({view:'work',stepId:el.dataset.id,workMode:'rows'})},
-  'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
-  'step-done'(){pushUndo('step done');const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render();if(s.done&&!p.leftovers&&p.steps.every(x=>x.done||otherSize(p,x.title)))finishSheet(p)},
+  'step-nav'(el){const p=P();const s=p.steps.find(s=>s.id===ui.stepId),n=s&&stepBeside(p,s,+el.dataset.d);if(n)go({stepId:n.id})},
+  'step-done'(){pushUndo('step done');const p=P();const s=p.steps.find(s=>s.id===ui.stepId);if(!s)return;s.done=!s.done;save();const n=stepBeside(p,s,1);if(s.done&&n){go({stepId:n.id})}else render();if(s.done&&!p.leftovers&&mySteps(p).every(x=>x.done))finishSheet(p)},
   wrow(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;pushUndo('written row');const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);const plan=rowPlan(p,s);
     const follows=cn&&goalStep(p,cn);if(cn&&!follows)cn.count=Math.max(0,cn.count+d);
     if(plan){const pos=planPos(s,plan);if(d>0&&pos>=plan.seq.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}setPlan(s,plan,pos+d);clock('r',d,d);if(d>0){logRow();if(s.planIdx>=plan.seq.length)toast('All rows done');else if(cn&&byPass(plan,cn)){const n=planCount(plan,s.planIdx,cn);if(n>planCount(plan,pos,cn))toast(n+' of '+plan.passes+' done, back to the first row of the repeat')}}save();render();return}
@@ -1204,7 +1220,7 @@ const act={
   'new-step'(){stepEditor(null)},
   'edit-step'(el){stepEditor(el.dataset.id)},
   'save-step'(){const p=P();const id=v('sid');let s=p.steps.find(x=>x.id===id);if(!s){s={id:uid(),done:false};p.steps.push(s)}
-    s.title=v('st').trim()||'Step';s.text=v('sx');s.note=v('sn');s.chartIds=$$('[data-chartpick].pri').map(b=>b.dataset.chartpick);s.chartId=s.chartIds[0]||'';s.counterId=v('scn');save();closeSheet();if(ui.view==='work')ui.stepId=s.id;render()},
+    if(sizesOf(p).length>1){const N=sizesOf(p),was=(stepSizes(p,s)||[]).join(),now=$$('[data-sizepick].pri').map(b=>+b.dataset.sizepick);if(now.join()!==was)s.sizes=now.length===N.length?[]:now.map(i=>N[i])}s.title=v('st').trim()||'Step';s.text=v('sx');s.note=v('sn');s.chartIds=$$('[data-chartpick].pri').map(b=>b.dataset.chartpick);s.chartId=s.chartIds[0]||'';s.counterId=v('scn');save();closeSheet();if(ui.view==='work')ui.stepId=s.id;render()},
   'delete-step'(){const p=P();const id=v('sid');if(!confirm('Delete this step?'))return;p.steps=p.steps.filter(x=>x.id!==id);save();closeSheet();if(ui.view==='work')ui.stepId=null;render()},
   'move-step'(el){const p=P();const id=v('sid');const i=p.steps.findIndex(x=>x.id===id);const j=i+(+el.dataset.d);if(i<0||j<0||j>=p.steps.length)return;[p.steps[i],p.steps[j]]=[p.steps[j],p.steps[i]];save();closeSheet();render()},
   preview(el){const p=P();const c=p.charts.find(x=>x.id===el.dataset.chart);if(!c)return;openSheet(`<h2>${esc(c.name)}</h2><p class="hint">The finished piece in your yarn colors. Done rows are darkened.</p><canvas id="pv" width="${c.cols}" height="${c.rows}" style="width:100%;image-rendering:pixelated;border:1px solid var(--line);background:var(--sf2);max-height:70dvh;object-fit:contain"></canvas>`);const cv=$('#pv');cv.dataset.chart=c.id;drawThumb(cv)},
@@ -1286,6 +1302,7 @@ function stepEditor(id){const p=P();const s=p.steps.find(x=>x.id===id)||{id:'',t
   openSheet(`<h2>${id?'Edit step':'New step'}</h2><input type="hidden" id="sid" value="${s.id}">
   <div class="f"><label>Title</label><input id="st" value="${esc(s.title)}" placeholder="Cuff ribbing"></div>
   <div class="f"><label>Instructions</label><textarea id="sx" style="min-height:160px">${esc(s.text)}</textarea></div>
+  ${sizesOf(p).length>1?`<div class="f"><label>Only for these sizes (none = every size)</label><div class="cols" style="gap:6px">${sizesOf(p).map((n,i)=>`<button type="button" class="btn ${(stepSizes(p,s)||[]).includes(i)?'pri':''}" data-sizepick="${i}" style="padding:5px 9px;font-size:12px">${esc(n)}</button>`).join('')}</div></div>`:''}
   <div class="f"><label>My notes for this step</label><textarea id="sn" style="min-height:60px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></div>
   <div class="two"><div class="f"><label>Charts for this step (tap to toggle)</label><div class="cols" style="gap:6px">${p.charts.map(c=>{const on=(s.chartIds||(s.chartId?[s.chartId]:[])).includes(c.id);return `<button type="button" class="btn ${on?'pri':''}" data-chartpick="${c.id}" style="padding:5px 9px;font-size:12px">${esc(c.name.split(' (')[0])}</button>`}).join('')||'<span class="hint">no charts yet</span>'}</div></div>
   <div class="f"><label>Counter for this step</label><select id="scn"><option value="">none</option>${p.counters.map(c=>`<option value="${c.id}" ${s.counterId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
@@ -1398,6 +1415,7 @@ async function parseImport(text){const t=text.trim();return cleanImport(JSON.par
 function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.sizes||'')===(p.sizes||'')){p.sizeIdx=o.sizeIdx||0;applySize(p)}
   ['status','created','log','color','showAllSizes','setupDone','swatch','fit','sameYarn','leftovers','time','rav'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k]});
   if(p.time&&p.time.steps){const m={};p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x&&p.time.steps[x.id])m[s.id]=p.time.steps[x.id]});p.time.steps=m}
+  p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x&&x.sizes&&s.sizes===undefined)s.sizes=x.sizes});
   if(o.spec)p.spec={...(p.spec||{}),...o.spec};
   p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x)['done','rowIdx','planIdx','rowReps','note'].forEach(k=>{if(x[k]!==undefined)s[k]=x[k]})});
   p.charts.forEach(c=>{const x=by(o.charts,'name',c.name);if(x){c.prog=normalizeProg(c,clamp(x.prog.row,1,c.rows+1),clamp(x.prog.st,0,c.cols));c.repeat=clamp(x.repeat||1,1,c.repeats||1)}});
@@ -1684,7 +1702,7 @@ Object.assign(act,{
   'su-goto'(el){let e=document.querySelector(`[data-su="${el.dataset.q}"]`)||document.querySelector('[data-su="y|0|bM"]');if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'center',behavior:'smooth'})}},
   'su-units'(el){db.settings[el.dataset.k]=el.dataset.v;save();render()},
   'su-chart'(el){ui.suChart=el.dataset.id;render()},
-  'su-size'(el){const p=P();p.sizeIdx=+el.dataset.i;p.fit={...(p.fit||{}),set:true};applySize(p);save();render()},
+  'su-size'(el){const p=P();p.sizeIdx=+el.dataset.i;p.fit={...(p.fit||{}),set:true};applySize(p);leaveOther(p);save();render()},
   'su-stash'(el){const p=P(),y=p.yarns[+el.dataset.i],s=stashOf(el.dataset.id);if(!s)return;Object.assign(y,{stashId:s.id,name:s.name,hex:s.hex,bM:s.bM,bG:s.bG,strands:1,hold:false});if(s.fiber)p.swatch={...(p.swatch||{}),fiber:s.fiber};syncYarns(p);save();render();if($('.modal-bg[data-k=try]')){if(p.yarns.length>1)tryStash(p);else closeSheet()}},
   'su-unstash'(el){const p=P(),y=p.yarns[+el.dataset.i];delete y.stashId;y.name='';save();render();if($('.modal-bg[data-k=try]'))tryStash(p)},
   'su-start'(el){const p=P();if(el.dataset.miss&&!confirm('Still missing: '+el.dataset.miss+'. Start anyway? You can fill it in later from the Project page.'))return;p.setupDone=true;p.status='knitting';p.created=new Date().toISOString().slice(0,10);p.yarns.forEach(y=>{const s=y.stashId&&stashOf(y.stashId);if(s&&!y.yards)y.yards=Math.round(stashFree(s,p)/YD)});save();toast('Project started');go({view:'over'})},
@@ -1725,7 +1743,7 @@ function clock(kind,n,rows){const p=P();if(!p)return;const now=Date.now(),gap=CL
 const chartRowSts=(c,r)=>c.cells[r-1].reduce((a,x)=>a+(x[1]==='ns'||x[1]==='cut'?0:1),0);
 function chartWork(c,full){const f=c.repeatFrom||1,R=c.repeats||1,rep=full?1:c.repeat||1;let sts=0,rows=0,per=0;for(let r=1;r<=c.rows;r++){const n=chartRowSts(c,r);if(r>=f)per+=n;if(full||r>c.prog.row){sts+=n;rows++}else if(r===c.prog.row){const q=rowStats(c,r);sts+=q.total-q.done;rows+=q.total?(q.total-q.done)/q.total:0}}return {sts:sts+(R-rep)*per,rows:rows+(R-rep)*(c.rows-f+1)}}
 /* what one step still needs: chart stitches, or written rows, or unknown when the step has neither */
-function stepWork(p,s,full,seen){if(otherSize(p,s.title))return {};const plan=rowPlan(p,s),ch=stepCharts(p,s).filter(c=>!(plan&&c.followPlan));
+function stepWork(p,s,full,seen){if(otherSize(p,s))return {};const plan=rowPlan(p,s),ch=stepCharts(p,s).filter(c=>!(plan&&c.followPlan));
   if(ch.length){const o={sts:0,rows:0};ch.forEach(c=>{if(seen&&seen.has(c))return;if(seen)seen.add(c);const w=chartWork(c,full);o.sts+=w.sts;o.rows+=w.rows});return o}
   if(plan)return {wr:plan.seq.length-(full?0:planPos(s,plan))};const R=stepRows(s);if(R)return {wr:Math.max(0,R.rows.length-(full||s.rowReps?0:s.rowIdx||0))};return s.again?{again:true}:{unk:1}}
 function rates(p){const T=timeOf(p),S=k=>T.log.reduce((a,e)=>a+e[k],0),cs=S('cs'),cst=S('cst'),rs=S('rs'),rr=S('rr');const c=cs>=600&&cst>=50?cst/cs:0,r=rs>=600&&rr>=2?rr/rs:0,seen=T.s-(T.fix||0),any=seen>=600&&T.rows>=3?T.rows/seen:0;
@@ -1739,10 +1757,10 @@ const hm=s=>{const m=Math.round(s/60);return m<60?m+' min':m<600?Math.floor(m/60
 const hRange=(s,e)=>{const a=s*(1-e),b=s*(1+e);if(b<3600)return `${Math.max(1,Math.round(a/60))} to ${Math.max(2,Math.round(b/60))} min`;const f=x=>x<36e3?Math.round(x/1800)/2:Math.round(x/3600);return f(a)===f(b)?`${f(a)} h`:a<1800?`up to ${f(b)} h`:`${f(a)} to ${f(b)} h`};
 const rowTime=s=>s<90?Math.round(s)+' sec':r1(s/60)+' min';
 const dayStart=()=>new Date().setHours(0,0,0,0);
-function projectPct(p){const t=yarnTotals(p),a=t.reduce((x,y)=>x+y.total,0),d=t.reduce((x,y)=>x+y.done,0);return p.steps.length&&p.steps.every(s=>s.done)?100:p.charts.length&&a?Math.min(99,Math.round(d/a*100)):pct(p)}
+function projectPct(p){const t=yarnTotals(p),a=t.reduce((x,y)=>x+y.total,0),d=t.reduce((x,y)=>x+y.done,0);return p.steps.length&&mySteps(p).every(s=>s.done)?100:p.charts.length&&a?Math.min(99,Math.round(d/a*100)):pct(p)}
 function timeHtml(p){clockFlush();const q=rates(p),T=q.T;if(T.s<60)return `<div class="hint" style="margin-top:10px">Knitting time and time left show here once you have checked off a few rows with Stitchy open.${(p.log||[]).length>2?' Rows ticked off in quick succession are not counted, since those were knitted earlier. <button class="lnk" data-act="time-fix">Enter the real time</button>':''}</div>`;
   if(T.rows<3&&T.s<300)return `<div class="hint" style="margin-top:10px">${hm(T.s)} of knitting timed so far. Rows ticked off in quick succession are not counted, since those were knitted earlier. <button class="lnk" data-act="time-fix">Enter the real time</button></div>`;
-  const today=T.log.filter(e=>e.e>=dayStart()).reduce((a,e)=>a+e.s,0),open=p.steps.filter(s=>!s.done),next=open[0],A=timeLeft(p,open,q),N=next?timeLeft(p,[next],q):{s:null};
+  const today=T.log.filter(e=>e.e>=dayStart()).reduce((a,e)=>a+e.s,0),open=mySteps(p).filter(s=>!s.done),next=open[0],A=timeLeft(p,open,q),N=next?timeLeft(p,[next],q):{s:null};
   const cell=(l,v,x)=>v?`<div><span>${l}</span><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`:'';const first=T.log[0],days=first?clamp((Date.now()-Math.max(first.t,Date.now()-28*864e5))/864e5,7,28):0,wk=days?T.log.filter(e=>e.e>Date.now()-28*864e5).reduce((a,e)=>a+e.s,0)/days*7:0,nd=new Set(T.log.map(e=>new Date(e.t).toDateString())).size;
   const when=A.s&&!A.unk&&wk>=1800&&nd>=3?new Date(Date.now()+A.s/wk*7*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
   return `<div class="tstat">${cell('Time knitting',hm(T.s),today>=60?hm(today)+' today':'')}${cell('Pace',T.rows>=3?rowTime(q.seen/T.rows)+' a row':'',q.c?Math.round(q.c*3600).toLocaleString()+' stitches an hour':'')}${cell('This step',N.s?hRange(N.s,q.err)+' left':'')}${cell('Whole project',A.s?hRange(A.s,q.err)+' left':'',when?`done around ${when} at ${hm(wk)} a week`:'')}</div>
@@ -1757,7 +1775,7 @@ const ravFind=p=>'https://www.ravelry.com/patterns/search#query='+encodeURICompo
 const ravProject=p=>ravUrl((p.rav||{}).project,'projects')||(db.settings.ravName?'https://www.ravelry.com/projects/'+encodeURIComponent(db.settings.ravName):'');
 const ext=(u,l,c='')=>`<a class="btn ${c}" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`;
 function ravHtml(p){const a=ravPattern(p),b=ravUrl((p.rav||{}).project,'projects');return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px"><span class="eyebrow" style="margin-right:6px">Ravelry</span>${a?ext(a,'Pattern page'):ext(ravFind(p),'Find this pattern')}${b?ext(b,'My project'):''}<button class="btn" data-act="rav-update">Write an update</button><button class="btn ghost" data-act="rav-link" style="margin-left:auto">${a||b?'Edit links':'Link this project'}</button></div>${a?'<p class="hint" style="margin:8px 0 0">Questions for the designer, comments and the yarns other people used are on the pattern page.</p>':''}</div>`}
-function ravText(p){const T=timeOf(p),L=(p.rav||{}).last,q=rates(p),ds=L?T.s-L.s:T.s,dr=L?T.rows-L.rows:T.rows,open=p.steps.filter(s=>!s.done),A=timeLeft(p,open,q),day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});const o=[];
+function ravText(p){const T=timeOf(p),L=(p.rav||{}).last,q=rates(p),ds=L?T.s-L.s:T.s,dr=L?T.rows-L.rows:T.rows,open=mySteps(p).filter(s=>!s.done),A=timeLeft(p,open,q),day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});const o=[];
   const rows=Math.round(dr),rt=rows>0?`${rows} row${rows===1?'':'s'}`:'';if(ds>=60)o.push(`${hm(ds)} of knitting${rt?' and '+rt:''}${L?' since '+day(L.t):' so far'}.`);else if(rt)o.push(`${rt} knitted${L?' since '+day(L.t):' so far'}.`);
   o.push(open.length?`${projectPct(p)}% done, now on “${open[0].title}”.`:'All done!');if(L&&T.s-ds>=60)o.push(`${hm(T.s)} in total.`);if(open.length&&A.s&&!A.unk)o.push(`About ${hRange(A.s,q.err)} to go.`);return `${day(Date.now())}: ${o.join(' ')}`}
 Object.assign(act,{
@@ -1769,15 +1787,15 @@ Object.assign(act,{
   'rav-copy'(){const p=P(),T=timeOf(p),t=v('rvt');navigator.clipboard.writeText(t).then(()=>{p.rav={...(p.rav||{}),last:{t:Date.now(),s:T.s,rows:T.rows}};save();toast('Copied. The next update starts from here')},()=>toast('Could not copy. Select the text and copy it'))}});
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const cp=e.target.closest('[data-chartpick]');if(cp){cp.classList.toggle('pri');return}const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='INPUT'&&el.type==='range')return;const fn=act[el.dataset.act];if(fn){fn(el,e)}});
+document.addEventListener('click',e=>{const cp=e.target.closest('[data-chartpick],[data-sizepick]');if(cp){cp.classList.toggle('pri');return}const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='INPUT'&&el.type==='range')return;const fn=act[el.dataset.act];if(fn){fn(el,e)}});
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.note){const s=P().steps.find(x=>x.id===el.dataset.note);if(s){s.note=el.value;save()}return}
   if(el.dataset.sid){const s=P().steps.find(x=>x.id===el.dataset.sid);if(s){if(el.classList.contains('stitle'))s.title=el.value;else s.text=el.value;save()}return}
   if(el.dataset.field&&ui.view==='over'){const p=P();const k=el.dataset.field;if(k==='sizeName'){if(!p.sizes){p.sizes=el.value;p.sizeIdx=0}}else p[k]=el.value;save();if(k==='status'&&/finished|frogged/.test(el.value)&&!p.leftovers)finishSheet(p);return}
-  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;if(k==='sizeIdx')applySize(p);save();if(k==='status'&&/finished|frogged/.test(val)&&!p.leftovers)finishSheet(p);
+  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;if(k==='sizeIdx'){applySize(p);leaveOther(p)}save();if(k==='status'&&/finished|frogged/.test(val)&&!p.leftovers)finishSheet(p);
     if(k==='sizes'||k==='sizeIdx'||k==='showAllSizes'){const sel=$('select[data-field=sizeIdx]');const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
       if(k==='sizes'){sel.innerHTML=sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}
-      $('.card.ptext').innerHTML=renderPattern(PREVIEW,p)}
+      $('.card.ptext').innerHTML=renderPattern(PREVIEW,p);const sl=$('#slist');if(sl)sl.innerHTML=stepsListHtml(p)}
     if(k==='name'){$('.top h1').firstChild.textContent=p.name;const b=$('.nav .proj b');if(b)b.textContent=p.name}}});
 /* pinch to zoom (two fingers), ctrl + wheel / trackpad pinch on a Mac */
 let pinch=null;const mid2=(t,r)=>({x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top}),dist2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
