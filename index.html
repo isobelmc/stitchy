@@ -298,7 +298,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.2055';
+const BUILD='2026-12-29.2103';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1100,7 +1100,7 @@ const act={
     <div class="f" style="margin-top:12px"><label>Crossed-off stitches in view: <b id="sdonev">${S.donePct??25}%</b></label><input type="range" id="sdone" min="0" max="50" step="5" value="${S.donePct??25}" style="width:100%;padding:0;border:0;background:none;box-shadow:none" oninput="document.getElementById('sdonev').textContent=this.value+'%'"></div>
     <div class="eyebrow" style="margin:16px 0 8px">Click ring, page turner or keyboard</div>
     <div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="ring-test">Test my remote</button></div>
-    <label class="switch"><span>Click ring: swipes on the chart cross off stitches, a tap finishes the row</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
+    <label class="switch"><span>Click ring: swipes on the chart cross off stitches, a tap finishes the row. To move the chart by hand, use two fingers</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
     <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
     <p class="hint">Pair it in the iPad's Bluetooth settings first. A click ring also needs Zoom on, or AssistiveTouch for some rings: iPad Settings, Accessibility. To change what a button does, tap Set, then press that button.</p>
     <p class="hint">Press twice quickly: forward finishes the row, back goes to the start of the row. The finish the row button always needs two presses. In one stitch mode, quick forward and back presses count as single stitches.</p>
@@ -1773,15 +1773,17 @@ document.addEventListener('input',e=>{const el=e.target;
     if(k==='name'){$('.top h1').firstChild.textContent=p.name;const b=$('.nav .proj b');if(b)b.textContent=p.name}}});
 /* pinch to zoom (two fingers), ctrl + wheel / trackpad pinch on a Mac */
 let pinch=null;const mid2=(t,r)=>({x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top}),dist2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-document.addEventListener('touchstart',e=>{const sc=e.target.closest&&e.target.closest('#scroll');if(!sc||e.touches.length!==2||!CH.lay)return;
+/* the tap and ring layer lies over the chart, so two fingers on it zoom and move the chart too */
+const chartUnder=t=>t.closest&&(t.closest('#scroll')||(t.closest('.zones')&&!t.closest('button')?$('#scroll'):null));
+document.addEventListener('touchstart',e=>{const sc=chartUnder(e.target);if(!sc||e.touches.length!==2||!CH.lay)return;
   tapStart=null;clearTimeout(pressTimer);if(painting){painting=false;act['undo-edit']()}
   const r=sc.getBoundingClientRect(),m=mid2(e.touches,r);pinch={d:dist2(e.touches),cs:CH.lay.cs,...anchorAt(m.x,m.y),raf:0};e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(!pinch)return;if(e.touches.length!==2){pinch=null;return}e.preventDefault();const t=[...e.touches].map(x=>({clientX:x.clientX,clientY:x.clientY}));
   if(pinch.raf)return;pinch.raf=requestAnimationFrame(()=>{if(!pinch)return;pinch.raf=0;const sc=$('#scroll');const r=sc.getBoundingClientRect(),m=mid2(t,r);zoomTo(pinch.cs*dist2(t)/pinch.d,pinch.ax,pinch.fy,m.x,m.y)})},{passive:false});
 document.addEventListener('touchend',e=>{if(pinch&&e.touches.length<2){pinch=null;persistUi()}});
 document.addEventListener('touchcancel',()=>{pinch=null});
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#scroll'))e.preventDefault()},{passive:false}));
-document.addEventListener('wheel',e=>{if(!e.ctrlKey)return;const sc=e.target.closest&&e.target.closest('#scroll');if(!sc||!CH.lay)return;e.preventDefault();
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(chartUnder(e.target))e.preventDefault()},{passive:false}));
+document.addEventListener('wheel',e=>{if(!e.ctrlKey)return;const sc=chartUnder(e.target);if(!sc||!CH.lay)return;e.preventDefault();
   const r=sc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,a=anchorAt(mx,my);zoomTo(CH.lay.cs*Math.exp(-e.deltaY*.01),a.ax,a.fy,mx,my);persistUi()},{passive:false});
 /* knit mode: tap anywhere on the chart = +1 stitch, long press a cell = jump progress to it */
 let tapStart=null,pressTimer=0;
@@ -1828,8 +1830,10 @@ function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const
   keepAwake()}
 {let g=null,wheelT=0;
   /* on the chart any swipe counts. Elsewhere only a mouse-type pointer does, so a finger can still scroll the instructions */
-  document.addEventListener('pointerdown',e=>{g=null;if(!e.isPrimary||e.target.closest('button,a,input,select,textarea'))return;const pad=!!ringPad();if(!pad&&!(ringOn()&&(e.target.closest('.zones')||e.pointerType==='mouse')))return;g={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,on:pad||!!e.target.closest('.zones')}});
-  document.addEventListener('pointerup',e=>{const q=g;g=null;if(!q||e.pointerId!==q.id)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Date.now()-q.t>1500)return;
+  document.addEventListener('pointerdown',e=>{g=null;if(!e.isPrimary||e.target.closest('button,a,input,select,textarea'))return;const pad=!!ringPad();if(!pad&&!(ringOn()&&(e.target.closest('.zones')||e.pointerType==='mouse')))return;g={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,on:pad||!!e.target.closest('.zones'),pan:null,touch:!pad&&e.pointerType!=='mouse'}});
+  /* a ring swipe is a quick flick. A finger still down after half a second is moving the chart */
+  document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id||!g.on||!g.touch||Date.now()-g.t<500)return;const sc=$('#scroll');if(!sc)return;if(!g.pan){g.pan={x:e.clientX+sc.scrollLeft,y:e.clientY+sc.scrollTop};return}sc.scrollLeft=g.pan.x-e.clientX;sc.scrollTop=g.pan.y-e.clientY});
+  document.addEventListener('pointerup',e=>{const q=g;g=null;if(!q||e.pointerId!==q.id||q.pan)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Date.now()-q.t>1500)return;
     if(Math.max(ax,ay)>=24){gesture(ax>ay?(dx<0?'SwipeLeft':'SwipeRight'):(dy<0?'SwipeUp':'SwipeDown'));return}
     if(!q.on||Math.max(ax,ay)>10)return;gesture('Tap')});
   document.addEventListener('pointercancel',()=>{g=null});
