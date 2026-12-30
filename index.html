@@ -298,7 +298,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.2046';
+const BUILD='2026-12-29.2047';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1102,7 +1102,7 @@ const act={
     <div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="ring-test">Test my remote</button></div>
     <label class="switch"><span>Click ring: swipes and taps on the chart cross off stitches</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
     <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
-    <p class="hint">Pair it in the iPad's Bluetooth settings first. A click ring also needs AssistiveTouch on: iPad Settings, Accessibility, Touch. To change what a button does, tap Set, then press that button.</p>
+    <p class="hint">Pair it in the iPad's Bluetooth settings first. A click ring also needs Zoom on, or AssistiveTouch for some rings: iPad Settings, Accessibility. To change what a button does, tap Set, then press that button.</p>
     <p class="hint">Press twice quickly: forward finishes the row, back goes to the start of the row. The finish the row button always needs two presses. In one stitch mode, quick forward and back presses count as single stitches.</p>
     <div id="keyrows">${keyRowsHtml()}</div>
     <div class="row" style="margin:12px 0"><button class="btn" data-act="tech-lib">Technique library</button></div>
@@ -1795,9 +1795,9 @@ let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 /* ---------- page turner / keyboard: these devices pair as a keyboard, so each button arrives as a key press ---------- */
-const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row (press twice)']];
-const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeUp:'next',SwipeLeft:'next',Tap:'next',ScrollDown:'next',SwipeDown:'back',SwipeRight:'back',ScrollUp:'back',DoubleTap:'row'};
-const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down',SwipeUp:'Swipe up',SwipeDown:'Swipe down',SwipeLeft:'Swipe left',SwipeRight:'Swipe right',Tap:'Tap',DoubleTap:'Double tap',ScrollUp:'Scroll up',ScrollDown:'Scroll down'};
+const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row (press twice)'],['rownow','Finish the row (one press)'],['rowstart','Back to the start of the row']];
+const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeUp:'next',Tap:'next',ScrollDown:'next',SwipeDown:'back',ScrollUp:'back',SwipeLeft:'rownow',SwipeRight:'rowstart'};
+const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down',SwipeUp:'Swipe up',SwipeDown:'Swipe down',SwipeLeft:'Swipe left',SwipeRight:'Swipe right',Tap:'Tap',ScrollUp:'Scroll up',ScrollDown:'Scroll down'};
 const keyId=e=>e.key&&e.key!=='Unidentified'?e.key:e.code;
 function keyAction(k){const K=db.settings.keys||{};return K[k]||KEY_DEFAULTS[k]}
 function keyRowsHtml(){const all={...KEY_DEFAULTS,...(db.settings.keys||{})};return KEY_ACTS.map(([id,label])=>`<div class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${label}</b><br><span class="hint">${learnKey===id?'Press the button now':esc(Object.keys(all).filter(k=>all[k]===id).map(k=>KEY_NAMES[k]||k).join(', ')||'Not set')}</span></span><button class="btn ${learnKey===id?'on':''}" data-act="key-learn" data-k="${id}">${learnKey===id?'Cancel':'Set'}</button></div>`).join('')+`<button class="btn" data-act="key-reset">Reset buttons</button>`}
@@ -1807,10 +1807,11 @@ document.addEventListener('keydown',e=>{const k=keyId(e);if(!k||e.metaKey||e.ctr
   const a=keyAction(k);if(!a)return;e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   if(e.repeat)return; /* holding a button counts once */
   pressAct(a);keepAwake()});
-/* ---------- click rings: they move and swipe a pointer (AssistiveTouch) instead of sending keys. Swipes and taps get names and go through the same buttons table ---------- */
-const GESTURES=/^(Swipe|Scroll|Tap|DoubleTap)/;
+/* ---------- click rings: they swipe and tap the screen (iPad Zoom or AssistiveTouch must be on) instead of sending keys. Swipes and taps get names and go through the same buttons table.
+   The D01 Ultra ring: click up/down = swipe up/down, double click = swipe left/right, middle = tap. The ring works out double clicks itself, so none are detected here ---------- */
+const GESTURES=/^(Swipe|Scroll|Tap)/;
 const ringPad=()=>$('.ringpad');
-function openRing(id){closeRing();learnKey=id||null;const d=document.createElement('div');d.className='ringpad';d.innerHTML=`<div class="rp"><h2>${id?'Press the button for “'+KEY_ACTS.find(k=>k[0]===id)[1].replace(' (press twice)','')+'”':'Press each button on your remote'}</h2><p>${id?'Stitchy uses the first thing it receives.':'Whatever Stitchy receives shows here. Keep your fingers off the screen, since a touch counts too.'}</p><div class="rplog" aria-live="polite"><em>Nothing received yet</em></div><div class="rphelp" hidden><b>Still nothing?</b><ol><li>On the iPad: Settings, Accessibility, Touch, AssistiveTouch, turn it on. A round pointer should appear and move when you press the ring.</li><li>If the volume changes or music plays, the ring is in its music mode. Switch it to its video or reading mode; the leaflet says how. Apple does not let web apps see volume buttons.</li><li>If nothing happens anywhere on the iPad, turn the ring off and on and check that Bluetooth says Connected.</li></ol></div><button class="btn big" data-act="ring-close">${id?'Cancel':'Done'}</button></div>`;document.body.appendChild(d);
+function openRing(id){closeRing();learnKey=id||null;const d=document.createElement('div');d.className='ringpad';d.innerHTML=`<div class="rp"><h2>${id?'Press the button for “'+KEY_ACTS.find(k=>k[0]===id)[1].replace(/ \(.*/,'')+'”':'Press each button on your remote'}</h2><p>${id?'Stitchy uses the first thing it receives.':'Whatever Stitchy receives shows here. Keep your fingers off the screen, since a touch counts too.'}</p><div class="rplog" aria-live="polite"><em>Nothing received yet</em></div><div class="rphelp" hidden><b>Still nothing?</b><ol><li>On the iPad, turn on Settings, Accessibility, Zoom. If the screen gets bigger, double tap it with three fingers. Some rings need AssistiveTouch instead (Accessibility, Touch); the leaflet says which.</li><li>If the volume changes or music plays, the ring is in music mode. On the D01 Ultra, hold both end buttons until the light flashes blue three times. Apple does not let web apps see volume buttons.</li><li>If nothing happens anywhere on the iPad, turn the ring off and on and check that Bluetooth says Connected.</li></ol></div><button class="btn big" data-act="ring-close">${id?'Cancel':'Done'}</button></div>`;document.body.appendChild(d);
   setTimeout(()=>{const h=$('.rphelp',d);if(h&&!d.dataset.got)h.hidden=false},7000)}
 function closeRing(){learnKey=null;const d=ringPad();if(d)d.remove()}
 function ringRefresh(){const kr=$('#keyrows');if(kr)kr.innerHTML=keyRowsHtml();const c=$('#sring');if(c)c.checked=!!db.settings.ring;const v=ui.view;if((v==='work'||v==='chart')&&!ui.edit)render()}
@@ -1818,13 +1819,13 @@ function ringSignal(k){const d=ringPad();if(!d)return;d.dataset.got=1;const h=$(
   if(learnKey){db.settings.keys={...(db.settings.keys||{}),[k]:learnKey};save();closeRing();ringRefresh();toast(`${KEY_NAMES[k]||k} set`);return}
   const a=keyAction(k),L=$('.rplog',d);if($('em',L))L.innerHTML='';const x=document.createElement('div');x.innerHTML=`<b>${esc(KEY_NAMES[k]||k)}</b> ${a?'does: '+KEY_ACTS.find(q=>q[0]===a)[1]:'is not set to anything yet'}`;L.prepend(x);while(L.children.length>6)L.lastChild.remove()}
 const ringOn=()=>!!(db&&db.settings.ring&&C()&&!ui.edit&&$('#scroll')&&!$('.modal-bg'));
-function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const a=keyAction(k);if(a){pressAct(a);keepAwake()}}
-{let g=null,tapT=0,wheelT=0;
+function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const a=keyAction(k);if(!a)return;const one=db.settings.press==='st';if(a==='next')act[one?'st-plus':'run-plus']();else if(a==='back')act[one?'st-undo':'run-minus']();else pressAct(a);keepAwake()}
+{let g=null,wheelT=0;
   /* on the chart any swipe counts. Elsewhere only a mouse-type pointer does, so a finger can still scroll the instructions */
   document.addEventListener('pointerdown',e=>{g=null;if(!e.isPrimary||e.target.closest('button,a,input,select,textarea'))return;const pad=!!ringPad();if(!pad&&!(ringOn()&&(e.target.closest('.zones')||e.pointerType==='mouse')))return;g={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,on:pad||!!e.target.closest('.zones')}});
   document.addEventListener('pointerup',e=>{const q=g;g=null;if(!q||e.pointerId!==q.id)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Date.now()-q.t>1500)return;
-    if(Math.max(ax,ay)>=24){clearTimeout(tapT);tapT=0;gesture(ax>ay?(dx<0?'SwipeLeft':'SwipeRight'):(dy<0?'SwipeUp':'SwipeDown'));return}
-    if(!q.on||Math.max(ax,ay)>10)return;if(tapT){clearTimeout(tapT);tapT=0;gesture('DoubleTap')}else tapT=setTimeout(()=>{tapT=0;gesture('Tap')},280)});
+    if(Math.max(ax,ay)>=24){gesture(ax>ay?(dx<0?'SwipeLeft':'SwipeRight'):(dy<0?'SwipeUp':'SwipeDown'));return}
+    if(!q.on||Math.max(ax,ay)>10)return;gesture('Tap')});
   document.addEventListener('pointercancel',()=>{g=null});
   document.addEventListener('wheel',e=>{if(e.ctrlKey||!(ringPad()||(ringOn()&&e.target.closest('.wm,.chart-wrap,.cb-wrap'))))return;e.preventDefault();const t=Date.now(),d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(!d)return;const fresh=t-wheelT>250;wheelT=t;/* one flick sends many wheel events */if(fresh)gesture(d>0?'ScrollDown':'ScrollUp')},{passive:false})}
 /* one press moves right away; a second quick press of the same button turns it into a whole-row move, counted from where the first press started.
@@ -1833,6 +1834,8 @@ let lastPress=null;
 function pressAct(a){const c=C(),t=Date.now(),one=db.settings.press==='st',L=lastPress;
   if(L&&L.a===a&&t-L.t<50)return; /* switch bounce */
   const dbl=L&&L.a===a&&L.c===c&&t-L.t<(a==='row'?1000:350);
+  if(a==='rownow'){lastPress=null;act['row-done']();return}
+  if(a==='rowstart'){lastPress=null;setProg(Math.min(c.prog.row,c.rows),0);return}
   if(a==='row'){if(dbl){lastPress=null;act['row-done']()}else{lastPress={a,c,t};toast('Press again to finish the row')}return}
   if(one){lastPress={a,c,t};act[a==='next'?'st-plus':'st-undo']();return}
   if(!dbl){lastPress={a,c,t,row:c.prog.row,st:c.prog.st,rep:c.repeat||1};act[a==='next'?'run-plus':'run-minus']();return}
