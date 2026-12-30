@@ -298,7 +298,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.2047';
+const BUILD='2026-12-29.2053';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1100,7 +1100,7 @@ const act={
     <div class="f" style="margin-top:12px"><label>Crossed-off stitches in view: <b id="sdonev">${S.donePct??25}%</b></label><input type="range" id="sdone" min="0" max="50" step="5" value="${S.donePct??25}" style="width:100%;padding:0;border:0;background:none;box-shadow:none" oninput="document.getElementById('sdonev').textContent=this.value+'%'"></div>
     <div class="eyebrow" style="margin:16px 0 8px">Click ring, page turner or keyboard</div>
     <div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="ring-test">Test my remote</button></div>
-    <label class="switch"><span>Click ring: swipes and taps on the chart cross off stitches</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
+    <label class="switch"><span>Click ring: swipes on the chart cross off stitches, a tap finishes the row</span><input type="checkbox" id="sring" ${S.ring?'checked':''}></label>
     <div class="f"><label>Each press crosses off</label><select id="spress"><option value="run" ${S.press!=='st'?'selected':''}>A color run</option><option value="st" ${S.press==='st'?'selected':''}>One stitch</option></select></div>
     <p class="hint">Pair it in the iPad's Bluetooth settings first. A click ring also needs Zoom on, or AssistiveTouch for some rings: iPad Settings, Accessibility. To change what a button does, tap Set, then press that button.</p>
     <p class="hint">Press twice quickly: forward finishes the row, back goes to the start of the row. The finish the row button always needs two presses. In one stitch mode, quick forward and back presses count as single stitches.</p>
@@ -1795,8 +1795,8 @@ let holdT=0;function stopHold(){clearTimeout(holdT);holdT=0}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el)return;let delay=380;const tick=()=>{act[el.dataset.hold](el);delay=Math.max(60,delay*.8);holdT=setTimeout(tick,delay)};holdT=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stopHold,true));
 /* ---------- page turner / keyboard: these devices pair as a keyboard, so each button arrives as a key press ---------- */
-const KEY_ACTS=[['next','Cross off'],['back','Go back'],['row','Finish the row (press twice)'],['rownow','Finish the row (one press)'],['rowstart','Back to the start of the row']];
-const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeUp:'next',Tap:'next',ScrollDown:'next',SwipeDown:'back',ScrollUp:'back',SwipeLeft:'rownow',SwipeRight:'rowstart'};
+const KEY_ACTS=[['next','Cross off'],['back','Undo the last step'],['row','Finish the row (press twice)'],['rownow','Finish the row (one press)'],['rowstart','Back to the start of the row']];
+const KEY_DEFAULTS={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',ArrowLeft:'back',ArrowUp:'back',PageUp:'back',Enter:'row',SwipeDown:'next',ScrollDown:'next',SwipeUp:'back',ScrollUp:'back',Tap:'rownow',SwipeRight:'rownow',SwipeLeft:'rowstart'};
 const KEY_NAMES={' ':'Space',ArrowRight:'Right arrow',ArrowLeft:'Left arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',PageUp:'Page up',PageDown:'Page down',SwipeUp:'Swipe up',SwipeDown:'Swipe down',SwipeLeft:'Swipe left',SwipeRight:'Swipe right',Tap:'Tap',ScrollUp:'Scroll up',ScrollDown:'Scroll down'};
 const keyId=e=>e.key&&e.key!=='Unidentified'?e.key:e.code;
 function keyAction(k){const K=db.settings.keys||{};return K[k]||KEY_DEFAULTS[k]}
@@ -1808,8 +1808,9 @@ document.addEventListener('keydown',e=>{const k=keyId(e);if(!k||e.metaKey||e.ctr
   if(e.repeat)return; /* holding a button counts once */
   pressAct(a);keepAwake()});
 /* ---------- click rings: they swipe and tap the screen (iPad Zoom or AssistiveTouch must be on) instead of sending keys. Swipes and taps get names and go through the same buttons table.
-   The D01 Ultra ring: click up/down = swipe up/down, double click = swipe left/right, middle = tap. The ring works out double clicks itself, so none are detected here ---------- */
+   The D01 Ultra ring as she wears it: top click = swipe up (undo), bottom = swipe down (forward), middle = tap (finish the row); double click = swipe left/right. The ring works out double clicks itself, so none are detected here ---------- */
 const GESTURES=/^(Swipe|Scroll|Tap)/;
+let RINGLOG=[],ringRow=0;
 const ringPad=()=>$('.ringpad');
 function openRing(id){closeRing();learnKey=id||null;const d=document.createElement('div');d.className='ringpad';d.innerHTML=`<div class="rp"><h2>${id?'Press the button for “'+KEY_ACTS.find(k=>k[0]===id)[1].replace(/ \(.*/,'')+'”':'Press each button on your remote'}</h2><p>${id?'Stitchy uses the first thing it receives.':'Whatever Stitchy receives shows here. Keep your fingers off the screen, since a touch counts too.'}</p><div class="rplog" aria-live="polite"><em>Nothing received yet</em></div><div class="rphelp" hidden><b>Still nothing?</b><ol><li>On the iPad, turn on Settings, Accessibility, Zoom. If the screen gets bigger, double tap it with three fingers. Some rings need AssistiveTouch instead (Accessibility, Touch); the leaflet says which.</li><li>If the volume changes or music plays, the ring is in music mode. On the D01 Ultra, hold both end buttons until the light flashes blue three times. Apple does not let web apps see volume buttons.</li><li>If nothing happens anywhere on the iPad, turn the ring off and on and check that Bluetooth says Connected.</li></ol></div><button class="btn big" data-act="ring-close">${id?'Cancel':'Done'}</button></div>`;document.body.appendChild(d);
   setTimeout(()=>{const h=$('.rphelp',d);if(h&&!d.dataset.got)h.hidden=false},7000)}
@@ -1819,7 +1820,12 @@ function ringSignal(k){const d=ringPad();if(!d)return;d.dataset.got=1;const h=$(
   if(learnKey){db.settings.keys={...(db.settings.keys||{}),[k]:learnKey};save();closeRing();ringRefresh();toast(`${KEY_NAMES[k]||k} set`);return}
   const a=keyAction(k),L=$('.rplog',d);if($('em',L))L.innerHTML='';const x=document.createElement('div');x.innerHTML=`<b>${esc(KEY_NAMES[k]||k)}</b> ${a?'does: '+KEY_ACTS.find(q=>q[0]===a)[1]:'is not set to anything yet'}`;L.prepend(x);while(L.children.length>6)L.lastChild.remove()}
 const ringOn=()=>!!(db&&db.settings.ring&&C()&&!ui.edit&&$('#scroll')&&!$('.modal-bg'));
-function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const a=keyAction(k);if(!a)return;const one=db.settings.press==='st';if(a==='next')act[one?'st-plus':'run-plus']();else if(a==='back')act[one?'st-undo':'run-minus']();else pressAct(a);keepAwake()}
+function gesture(k){if(ringPad()){ringSignal(k);return}if(!ringOn())return;const a=keyAction(k);if(!a)return;const c=C(),one=db.settings.press==='st',now=Date.now(),here=()=>({c,row:c.prog.row,st:c.prog.st,rep:c.repeat||1}),same=(p,q)=>p.c===q.c&&p.row===q.row&&p.st===q.st&&p.rep===q.rep;const from=here();
+  if(a==='back'){/* undo: return to where the last ring press started, a finished row included. If the place was changed another way since, just step back */
+    const u=RINGLOG.pop();if(u&&same(u.to,from)){c.repeat=u.from.rep;setProg(u.from.row,u.from.st)}else{RINGLOG=[];act[one?'st-undo':'run-minus']()}}
+  else{if(a==='rownow'){if(now-ringRow<700)return;/* a double click of the middle button is one row, not two */ringRow=now}
+    if(a==='next')act[one?'st-plus':'run-plus']();else pressAct(a);const to=here();if(!same(from,to)){RINGLOG.push({from,to});if(RINGLOG.length>60)RINGLOG.shift();if(a==='rownow'&&to.row<=c.rows)toast(`Row ${from.row} finished`)}}
+  keepAwake()}
 {let g=null,wheelT=0;
   /* on the chart any swipe counts. Elsewhere only a mouse-type pointer does, so a finger can still scroll the instructions */
   document.addEventListener('pointerdown',e=>{g=null;if(!e.isPrimary||e.target.closest('button,a,input,select,textarea'))return;const pad=!!ringPad();if(!pad&&!(ringOn()&&(e.target.closest('.zones')||e.pointerType==='mouse')))return;g={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,on:pad||!!e.target.closest('.zones')}});
@@ -1849,7 +1855,7 @@ async function keepAwake(){if(!navigator.wakeLock||wakeBusy)return;const want=db
   if(!want){if(wakeL){const w=wakeL;wakeL=null;w.release().catch(()=>{})}return}
   if(wakeL&&!wakeL.released)return;wakeBusy=true;try{wakeL=await navigator.wakeLock.request('screen')}catch(e){wakeL=null}wakeBusy=false}
 document.addEventListener('click',()=>setTimeout(keepAwake,0));document.addEventListener('visibilitychange',keepAwake);
-(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll()})();
+(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);if(db.settings.ringMap!==2){/* ring buttons were remapped: drop any set for the old layout */const K=db.settings.keys;if(K)Object.keys(K).forEach(k=>{if(/^(Swipe|Tap|DoubleTap)/.test(k))delete K[k]});db.settings.ringMap=2}db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll()})();
 /* ?import=file.json on the same server: fetch and import it once, then clean the URL */
 (function(){const f=new URLSearchParams(location.search).get('import');if(!f)return;fetch(f).then(r=>r.text()).then(parseImport).then(j=>{const n=importFresh(j);history.replaceState(null,'',location.pathname);toast(`${n} project${n===1?'':'s'} imported`);go({view:'over',pid:j.projects[0].id})}).catch(e=>toast(typeof e==='string'?e:'Could not import '+f))})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
