@@ -8,3 +8,7 @@ patterns/**/*.txt
 patterns/anthe/band.json
 patterns/anthe/border.json
 index.v4.html
+# full backups and private pattern text: never publish
+stitchy-backup-*.json
+*.private.json
+patterns/webtest/*.html

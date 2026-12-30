@@ -47,8 +47,11 @@ Recorded while converting the Dagmar Jacket (PetiteKnit, 15 pages) on 2026-12-14
 - Written-row sections (hurdle stitch, slip stitch ribbon) stay as text steps with a row counter; their widths change every row so a static chart is not useful.
 - About 50 minutes.
 
+## Private step text
+Steps written by hand from a pattern live in `<slug>_steps.private.json` next to the build script, never in the script (Moby, Dagmar Jacket, Anthe, Berroco Block 9). These files are gitignored, so keep your own copy: the scripts cannot run without them.
+
 ## Web test set (free patterns), 2026-12-15
-Built with `webtest/build_webtest.py`; the four files are in `webtest/` (not committed: PDFs, PNGs and text are copyrighted).
+Built with `webtest/build_webtest.py`; the source files are in `webtest/` (not committed: PDFs, saved web pages, PNGs and text are copyrighted).
 - **Berroco Cable Craze Block 9** (PDF). Chart and key are vector drawings, so `pdfchart.py` had nothing to read until the page was rasterized at 200 dpi (`b9_p5_200.png`) and the two charts cropped to their label extents. Key templates were cut from the drawn key (purl dot, ktbl, 2/2 LC, 2/2 RC). Result 0 unknown cells on both charts. Chart A is sts 43 to 1 and chart B sts 87 to 44, so they are joined into one 87-st chart; the text says rows 1 to 21 once then rows 12 to 21 nine times, which needed a new chart field `repeatFrom` (the app restarts at that row after the first pass). Row 1 is a WS row (`wsFlip`, `rsFirst:false`). About 40 minutes, most of it the rasterize-and-crop step.
 - **V&A 1940s jumper** (PDF of retyped text). No charts. Lines wrap mid-row and page numbers sit between rows, so the cleaner now (1) removes bare page numbers, (2) forces every `Nth row`, `Row N`, `Next row`, `Inc row`, `Cast off`, `Change to` and every section heading onto its own line, then (3) joins the remaining wraps. Sentence-ending periods are not a safe join rule because `sts.` and `tog.` end lines. The app's `normalizeNotation` turns `1st row` into `Row 1`, `m.1` into `yo`, `sl.1, k.1, p.s.s.o.` into `skp`, `k.2 tog.` into `k2tog`, `cast off` into `bind off`; added `k3tog`/`p3tog`/`sssk` to the decrease coloring and kept `1 st.` singular. 12 steps, all rows checkable. About 20 minutes.
 - **Berroco Jenny** (PDF). Written garter, no rows numbered, so steps carry a row counter only. Headings (`Center Square:`) share a line with their text; the heading list is given by hand.
