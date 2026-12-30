@@ -11,7 +11,7 @@ The list every pattern goes through, in order, whether it is converted here by h
 4. Blocks with no instruction vocabulary (CO, cast on, Row, k, p, sts, rep, pick up, bind off, join, decrease, increase, markers) go to Intro. Pass: the first instruction block starts the pattern text; cover prose, yarn tables and the abbreviation list are in Intro.
 5. Sizes: the size list is found (e.g. `XXS (XS) S (M) ...`) and the group style is detected, `a (b, c)` or alternating `a (b) c (d)`. Pass: size count equals the group length in at least 90 percent of size groups; mismatches are listed.
 6. Gauge, needles, yarn, finished measurements captured as fields. The designer's yardage goes on each yarn as `need` (one amount per size), so Overview shows it instead of the app's rough estimate. Finished and body sizes, ease and yarn thickness go in `spec` (see CONVERSION_NOTES, Setup numbers).
-7. Abbreviations and the designer's own definitions (M1Lk, C3B meaning k2/p1 twist, special stitches) captured as a key with "how to work it" text, each mapped to a Stitchy symbol or marked as unknown.
+7. Abbreviations and the designer's own definitions (M1Lk, C3B meaning k2/p1 twist, special stitches) captured as a key with "how to work it" text, each mapped to a Stitchy symbol or marked as unknown (`unk`, drawn as a `?` stitch). A symbol is never guessed.
 
 ## C. Steps
 8. Section headings become step titles (short line followed by instructions). Pass: no step titled `Step N`; a step without a heading gets its first sentence as its title.
@@ -33,13 +33,14 @@ The list every pattern goes through, in order, whether it is converted here by h
 20. Stitch-count arithmetic: for row 1 of every chart, drawn width (minus increase cells) plus repeats times box width equals the stitch count stated in the text. Pass: an integer repeat count; this check caught both wrong box widths and phantom edge cells so far.
 21. Mosaic and two-row charts: side bars give the yarn per chart row; each chart row expands to RS and WS rows; the other color's stitches become slips.
 22. Composite sections (sleeve = moss + p2 + chart + chart + p2 + moss) are assembled for the chosen size when the text defines them.
-23. Charts worked more than once get a repeat count; charts that continue "as established" beyond the drawn rows are flagged (not generated).
+23. Charts worked more than once get a repeat count; charts that continue "as established" beyond the drawn rows are flagged, and the pattern is drawn as it stands at that point.
 
 ## F. Links and structure
+23b. **Every chunk of knitting has a chart**, even when the chart is plain, confusing or does not seem useful: some knitters follow a picture, not sentences. A chunk is one section (cuff, gusset, heel turn, yoke), usually several steps. If the pattern prints no chart for it, one is drawn from the written rows. Rows whose width changes are drawn at their real width with no-stitch cells around them, short rows end in a turn mark, repeats are drawn once with the count noted, "until it measures" gets a few rows plus the length as a note, and unclear stitches are `?`. Pass: the only steps without a chart have no knitting in them (blocking, weaving in, sewing).
 24. Every step that names a chart is linked to it; steps that use several charts at once carry all of them (tabs in Work).
 25. Every chart is linked from at least one step; orphan charts are listed.
 26. Counters: a row counter per written section, a decrease counter where the text counts decreases, linked to the right steps. A counter used by one step gets its "of" from that step's repeat line in the knitter's size: name it "... repeats" to count passes, anything else counts rows.
-27. Written sections whose width changes every row stay as row lists, not charts.
+27. Written sections keep their row list as well as their chart (23b), and the row numbers in both match, so the app can move them together.
 
 ## G. Output checks
 28. Round trip: the generated project imports into the app with no console errors; every chart renders; every step opens.

@@ -44,7 +44,7 @@ Recorded while converting the Dagmar Jacket (PetiteKnit, 15 pages) on 2026-12-14
 - Chart rows carry two knitted rows each (RS + WS with one yarn, given by the side bars). `anthe/mosaic_chart.py` reads cell color, glyph presence and the bar; `build_anthe.py` expands each chart row into RS and WS app rows (worked color = knit, V = purl on WS, other color = sl / sl wyif), pads the triangle with no-stitch cells and expands the repeat box to the real stitch count. App gained `rowYarn` so the strip and row dots say which yarn to pick up.
 - Gotcha: phantom white cells at row edges (the neighbor's grey border line). Fixed by requiring border lines on both sides, and by deriving each row's span from the exact top row (triangle loses one cell per side per row).
 - Check that caught errors: drawn width of row 1 + repeats must equal the stitch count in the text (17 + 17 x 8 = 153, 37 + 12 x 30 = 397). Worth automating: solve for the repeat count from the text's stitch count and flag non-integers.
-- Written-row sections (hurdle stitch, slip stitch ribbon) stay as text steps with a row counter; their widths change every row so a static chart is not useful.
+- Written-row sections (hurdle stitch, slip stitch ribbon) stay as text steps with a row counter; their widths change every row so a static chart did not seem useful. (Rule since changed: every chunk gets a chart, see check 23b in EXTRACTION_CHECKS.md.)
 - About 50 minutes.
 
 ## Private step text

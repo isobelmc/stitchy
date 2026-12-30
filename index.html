@@ -206,7 +206,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 }
 /* chart box */
 .cb-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
-.wm>.chartbar{flex:none}.wm>.content{flex:1;min-height:0;overflow:auto}
+.wm>.chartbar{flex:none}.wnow{flex:none;padding:7px 14px;border-bottom:1px solid var(--line);max-height:84px;overflow:auto}.wnow .ptext{font-size:15px;line-height:1.35;white-space:normal}@media (max-width:620px){.wnow{max-height:56px;padding:4px 10px}.wnow .ptext{font-size:13px}}.wm>.content{flex:1;min-height:0;overflow:auto}
 .chartbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none;overflow:auto}
 .chartbar .st{flex:1;min-width:0;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);letter-spacing:.04em}
 .chartbar .st b{color:var(--ink);font-weight:700}
@@ -304,7 +304,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
 /* converted, but not yet compared with the PDF */const UNCHECKED=['sirena.enc','porcelain.enc'];
-const BUILD='2026-12-30.1501';
+const BUILD='2026-12-30.1503';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -335,7 +335,9 @@ const I={
 };
 const HOW={m1l:'lift the bar from front to back, knit through the back loop (leans left)',m1r:'lift the bar from back to front, knit through the front loop (leans right)',k2tog:'knit 2 together (leans right)',ssk:'slip, slip, knit the 2 together (leans left)',cdd:'slip 2 as if to k2tog, k1, pass the 2 over (centered)',
   c2b:'sl 1 to cn, hold in back, k1, k1 from cn (leans right)',c2f:'sl 1 to cn, hold in front, k1, k1 from cn (leans left)',c3b:'sl 1 to cn, hold in back, k2, k1 from cn',c3f:'sl 2 to cn, hold in front, k1, k2 from cn',c4b:'sl 2 to cn, hold in back, k2, k2 from cn (leans right)',c4f:'sl 2 to cn, hold in front, k2, k2 from cn (leans left)',
-  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',c10b:'sl 5 to cn, hold in back, k5, k5 from cn',c10f:'sl 5 to cn, hold in front, k5, k5 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',m1rp:'lift the bar from back to front, purl it (leans right)',m1lp:'lift the bar from front to back, purl through the back loop (leans left)',co:'cast on 1 new stitch with a backward loop',mb:'make bobble as the pattern describes'};
+  c6b:'sl 3 to cn, hold in back, k3, k3 from cn (leans right)',c6f:'sl 3 to cn, hold in front, k3, k3 from cn (leans left)',c8b:'sl 4 to cn, hold in back, k4, k4 from cn',c8f:'sl 4 to cn, hold in front, k4, k4 from cn',c10b:'sl 5 to cn, hold in back, k5, k5 from cn',c10f:'sl 5 to cn, hold in front, k5, k5 from cn',t3b:'sl 1 to cn, hold in back, k2, p1 from cn',t3f:'sl 2 to cn, hold in front, p1, k2 from cn',t4b:'sl 2 to cn, hold in back, k2, p2 from cn',t4f:'sl 2 to cn, hold in front, p2, k2 from cn',kfb:'knit into the front, then the back of the same stitch',m1rp:'lift the bar from back to front, purl it (leans right)',m1lp:'lift the bar from front to back, purl through the back loop (leans left)',co:'cast on 1 new stitch with a backward loop',mb:'make bobble as the pattern describes',
+  lli:'lift the stitch 2 rows below the one just worked on the right needle onto the left needle and knit it (leans left)',rli:'lift the stitch just below the next stitch on the left needle and knit it (leans right)',llpi:'lift the stitch 2 rows below the one just worked on the right needle onto the left needle and purl it (leans left)',rlpi:'lift the stitch just below the next stitch on the left needle and purl it (leans right)',
+  brk:'knit the slipped stitch together with its yarn over',brp:'purl the slipped stitch together with its yarn over',sl1yo:'yarn to the front, slip 1 purlwise, and take the yarn over the needle so it lies on top of the slipped stitch',kuy:'knit the stitch that sits under the yarn over; the yarn over itself is worked next, as the pattern says',turn:'turn the work here, before the end of the row, with the short row method your pattern uses. Not a stitch and not counted',unk:'Stitchy could not tell what this stitch is. Check your pattern before you work it'};
 /* ws = what the symbol means when worked on a wrong side row (flat knitting); span = cells a cable covers */
 const SYMBOLS={
   '':{label:'knit',short:'k',glyph:'',cls:'',ws:'p'},
@@ -357,6 +359,16 @@ const SYMBOLS={
   co:{label:'cast on 1 (backward loop)',short:'CO1',glyph:'∪',cls:'tex'},
   kfb:{label:'kfb (inc)',short:'kfb',glyph:'V',cls:'inc'},
   yo:{label:'yarn over',short:'yo',glyph:'O',cls:'inc'},
+  lli:{label:'LLI (left lifted inc)',short:'LLI',glyph:'L',cls:'inc',ws:'llpi'},
+  rli:{label:'RLI (right lifted inc)',short:'RLI',glyph:'R',cls:'inc',ws:'rlpi'},
+  llpi:{label:'LLPI (left lifted purl inc)',short:'LLPI',glyph:'Lp',cls:'inc',ws:'lli'},
+  rlpi:{label:'RLPI (right lifted purl inc)',short:'RLPI',glyph:'Rp',cls:'inc',ws:'rli'},
+  brk:{label:'brk (brioche knit)',short:'brk',glyph:'BK',cls:'brio',ws:'brp'},
+  brp:{label:'brp (brioche purl)',short:'brp',glyph:'BP',cls:'brio',ws:'brk'},
+  sl1yo:{label:'sl1yo (slip 1 with yarn over)',short:'sl1yo',glyph:'SY',cls:'brio'},
+  kuy:{label:'knit the stitch under the yo',short:'k under yo',glyph:'KU',cls:'brio'},
+  turn:{label:'turn (short row)',short:'turn',glyph:'↩\uFE0E',cls:'turn'},
+  unk:{label:'unknown stitch',short:'?',glyph:'?',cls:'unk'},
   sl:{label:'slip',short:'sl1',glyph:'—',cls:'other'},
   slf:{label:'slip wyif',short:'sl1 wyif',glyph:'⌢',cls:'other'},
   mb:{label:'make bobble',short:'MB',glyph:'●',cls:'tex'},
@@ -385,18 +397,18 @@ const SYMBOLS={
   ns:{label:'no stitch',short:'',glyph:'',cls:'ns'}
 };
 const SYM_CODE={'':'.',p:'p',k2tog:'/',ssk:'\\',cdd:'^',m1l:'l',m1r:'r',kfb:'v',yo:'o',sl:'-',bo:'_',ns:'#',dup:'x',steek:':',cut:'!',
-  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3',etc:'~',c10b:'4',c10f:'5'};
-const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','kfb','co']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','c10b','c10f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
+  ktbl:'A',ptbl:'B',mb:'C',k3tog:'D',sssk:'E',p2tog:'F',slf:'G',c2b:'H',c2f:'I',c3b:'J',c3f:'K',c4b:'L',c4f:'M',c6b:'N',c6f:'O',c8b:'P',c8f:'Q',t4b:'R',t4f:'S',t3b:'T',t3f:'U',m1:'W',ssp:'Y',cx:'Z',m1rp:'1',m1lp:'2',co:'3',etc:'~',c10b:'4',c10f:'5',lli:'6',rli:'7',llpi:'8',rlpi:'9',brk:'a',brp:'b',sl1yo:'c',kuy:'d',turn:'e',unk:'?'};
+const SYM_GROUPS=[['Basic',['','p','ktbl','ptbl','sl','slf','mb','bo','unk']],['Decrease',['k2tog','ssk','p2tog','ssp','k3tog','sssk','cdd']],['Increase',['yo','m1l','m1r','m1','m1rp','m1lp','lli','rli','llpi','rlpi','kfb','co']],['Brioche',['brk','brp','sl1yo','kuy']],['Short rows',['turn']],['Cables',['c2b','c2f','c3b','c3f','c4b','c4f','c6b','c6f','c8b','c8f','c10b','c10f','t3b','t3f','t4b','t4f']],['Colorwork',['dup','steek','cut','ns']]];
 const CODE_SYM=Object.fromEntries(Object.entries(SYM_CODE).map(([k,v])=>[v,k]));
 const B36='0123456789abcdefghijklmnopqrstuvwxyz';
-const TEXT_CHARS={'/':'k2tog','\\':'ssk','^':'cdd','o':'yo','O':'yo','-':'sl','_':'bo','#':'ns','.':'p','x':'dup','×':'dup',':':'steek','!':'cut'};
+const TEXT_CHARS={'/':'k2tog','\\':'ssk','^':'cdd','o':'yo','O':'yo','-':'sl','_':'bo','#':'ns','.':'p','x':'dup','×':'dup',':':'steek','!':'cut','?':'unk'};
 const PCOLORS=['#4F7CFF','#A78BFA','#2DD4A0','#FF5C7A','#FFB020','#22B8CF','#F472B6','#94A3B8'];
-const BADGE={dec:'#E0334F',inc:'#16A37A',other:'#7C5CE6',tex:'#D98E00'};
+const BADGE={dec:'#E0334F',inc:'#16A37A',other:'#7C5CE6',tex:'#D98E00',brio:'#0E7490',turn:'#475569',unk:'#111827'};
 const EXTRA_HEX=['#8EE0BF','#FFE08A','#9BD3FF','#FFB899','#B9A7FF','#3A2E39','#49B587','#F26D6D'];
 
 /* ---------- pack / unpack ---------- */
-function packChart(c){return c.cells.map(r=>r.map(x=>B36[x[0]]+SYM_CODE[x[1]||'']+(x[1]==='dup'?B36[x[2]||0]:'')).join(''))}
-function unpackRow(s,cols){const out=[];let i=0;while(i<s.length&&out.length<cols){const col=B36.indexOf(s[i]);const sym=CODE_SYM[s[i+1]]||'';i+=2;if(sym==='dup'){out.push([col,sym,B36.indexOf(s[i])]);i++}else out.push([col,sym])}while(out.length<cols)out.push([0,'ns']);return out}
+function packChart(c){return c.cells.map(r=>r.map(x=>B36[x[0]]+(SYM_CODE[x[1]||'']||'?')+(x[1]==='dup'?B36[x[2]||0]:'')).join(''))}
+function unpackRow(s,cols){const out=[];let i=0;while(i<s.length&&out.length<cols){const col=B36.indexOf(s[i]);const k=s[i+1],sym=k===undefined?'':k in CODE_SYM?CODE_SYM[k]:'unk';i+=2;if(sym==='dup'){out.push([col,sym,B36.indexOf(s[i])]);i++}else out.push([col,sym])}while(out.length<cols)out.push([0,'ns']);return out}
 function hydrate(ch){if(ch.packed&&!ch.cells){ch.cells=ch.packed.map(r=>unpackRow(r,ch.cols));delete ch.packed}return ch}
 const SIZE_FIELDS=['cols','rows','repeats','repeat','repeatFrom','repeatEvery','repeatOffset','rowRepeat','markers','note','inRound','rsFirst','topDown','wsFlip'];
 function applySize(p){const idx=p.sizeIdx||0;(p.charts||[]).forEach(c=>{const bs=c.bySize;if(!bs)return;const v=bs[idx]||bs[String(idx)];if(!v||c.sizeApplied===idx)return;
@@ -564,7 +576,7 @@ function projectsView(){
   <div class="row" style="margin-top:16px"><button class="btn pri" data-act="new-project">${I.plus}New project</button><button class="btn" data-act="new-project">Import a pattern</button></div>
   ${backupDue()?`<div class="card" style="margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--warn)"><div style="flex:1;min-width:200px"><b>Back up your projects</b><div class="mu">${db.settings.lastBackup?'Last backup '+new Date(db.settings.lastBackup).toLocaleDateString():'Never backed up'}. Everything lives on this device only; the file goes to Files, then AirDrop it to the Mac.</div></div><button class="btn pri" data-act="export-all">Export backup</button><button class="btn ghost" data-act="backup-later">Later</button></div>`:''}`]}
 
-function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.filter(c=>chartMine(p,c)).forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
+function yarnTotals(p){const tot=new Map();try{for(const [role,e] of writtenStitches(p)){const pl=p.charts.flatMap(c=>c.palette).find(x=>x.name===role)||(p.yarns||[]).find(y=>y.role===role);tot.set(role,{name:role,hex:pl?pl.hex:'#ccc',total:e.total,done:e.done})}}catch(e){}p.charts.filter(c=>chartMine(p,c)).forEach(c=>{const R=c.repeats||1,r=(c.repeat||1)-1;c.cells.forEach((row,ri)=>{const rowNo=ri+1;const rtl=dirRTL(c,rowNo);row.forEach((x,xi)=>{if(isNs(x)||x[1]==='cut')return;const k=x[0];const name=(c.palette[k]||{}).name||'?';const hex=(c.palette[k]||{}).hex||'#ccc';const e=tot.get(name)||{name,hex,total:0,done:0};e.total+=R;
     let d=r;if(rowNo<c.prog.row)d++;else if(rowNo===c.prog.row){const i=rtl?(c.cols-1-xi):xi;if(i<c.prog.st)d++}e.done+=d;tot.set(name,e)})})});return [...tot.values()].sort((a,b)=>b.total-a.total)}
 /* stitches knitted in written (chart-less) steps, for progress. Size groups are resolved to my size first. The stitch count follows CO,
    "2 sts increased", "1 st decreased" and stated counts; "Repeat Rows 3-6 a further 5 times" replays those rows; blocks for another size are skipped;
@@ -609,9 +621,48 @@ const byPass=(plan,c)=>/\brep(?:eat)?s?\b/i.test(c.name)&&plan.single;
 const planTotal=(plan,c)=>byPass(plan,c)?plan.passes:plan.seq.length;
 const planCount=(plan,pos,c)=>byPass(plan,c)?(pos>=plan.from+plan.len+plan.extra?plan.passes:clamp(Math.floor((pos-plan.from)/plan.len),0,plan.passes)):pos;
 const planAt=(plan,n,c)=>byPass(plan,c)?(n<=0?0:Math.min(plan.from+n*plan.len,plan.from+plan.len+plan.extra)):n;
-const planCharts=(s,plan)=>{const p=P();return p?stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length):[]};
-function chartToPlan(c){if(!c.followPlan)return;const p=P();const s=p.steps.find(s=>stepCharts(p,s).includes(c));const plan=s&&rowPlan(p,s);if(!plan||c.rows!==plan.seq.length||planPos(s,plan)===c.prog.row-1)return;s.planIdx=clamp(c.prog.row-1,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;const cn=p.counters.find(x=>x.id===s.counterId);const bar=$('.work .sp .cbar');if(cn&&bar)bar.outerHTML=counterBar(cn)}
-function setPlan(s,plan,pos){planCharts(s,plan).forEach(c=>{c.prog={row:clamp(pos,0,plan.seq.length)+1,st:0}});s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false}
+/* ---- the written rows and the chart at the same place ----
+   linkMap: for each worked row of the step, the chart rows it covers and which time through the chart it is; null when the numbers do not line up.
+   Without force the stitches must agree too, so a color chart that carries on through a gusset is not tied to the gusset's own Round 1.
+   step.sync[chartId] = 'on' | 'off' once decided; a chart with followPlan is always tied when it is as long as the step */
+const rowLabel=t=>{const m=t.match(/^\s*(?:rows?|rnds?|rounds?)\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\([^)]*\))?\s*:/i);return m?{a:+m[1],b:+(m[2]||m[1])}:null};
+const SAME_SYM={p2tog:'k2tog',ssp:'ssk',ptbl:'ktbl',brp:'brk',slf:'sl',m1l:'m1',m1r:'m1',m1lp:'m1',m1rp:'m1',lli:'m1',rli:'m1',llpi:'m1',rlpi:'m1'};
+const symSet=L=>[...new Set(L.filter(s=>s&&!/^(p|cx|ns|etc|dup|steek|cut|turn|unk)$/.test(s)).map(s=>SAME_SYM[s]||s))].sort().join();
+function rowsAgree(c,R,L){if(c.fromSection)return true;const flat=I=>I.flatMap(it=>it.rep?flat(it.rep):[it]);const seen=new Set();let ok=0,bad=0,n=0;
+  for(const e of L){if(seen.has(e.a))continue;seen.add(e.a);n++;const body=R.rows[e.i].text.replace(/^[^:]*:\s*/,'');if(/\b(chart|established|patt)\b/i.test(body))return false;let I;try{I=flat(tokenize(normalizeNotation(body)))}catch(x){continue}if(!I.length||I.some(x=>x.err))continue;
+    const cells=c.cells.slice(e.a-1,e.b).flat(),cols=new Set(cells.filter(x=>!isNs(x)).map(x=>x[0]));if(cols.size>1&&!/\b(MC|CC\d*)\b/.test(body)){bad++;continue}
+    symSet(I.map(x=>x.sym))===symSet(cells.map(x=>x[1]))?ok++:bad++}
+  return ok>0&&bad*5<=ok&&ok*2>=n}
+function linkMap(p,s,c,force){const R=stepRows({...s,text:plainSize(p,s.text)});if(!R||!c.cells)return null;const plan=rowPlan(p,s),seq=plan?plan.seq:R.rows.map((_,i)=>i);
+  const long=()=>seq.map((i,k)=>({i,a:k+1,b:k+1,pass:0}));if(c.followPlan&&plan&&c.rows===seq.length)return long();
+  const lab=R.rows.map(x=>rowLabel(x.text));let n=(lab[0]||{a:1}).a-1;if(n>0&&!c.cells.slice(0,n).every(w=>w.every(isNs)))return null;for(const l of lab){if(!l||l.a!==n+1||l.b<l.a)return null;n=l.b}
+  let L=null;if(n===c.rows){let pass=0,last=0;L=seq.map(i=>{if(lab[i].a<=last)pass++;last=lab[i].a;return {i,...lab[i],pass}})}else if(plan&&c.rows===seq.length&&lab.every(l=>l.a===l.b))L=long();
+  return L&&(force||rowsAgree(c,R,L))?L:null}
+const linked=(p,s,c)=>{const y=(s.sync||{})[c.id];return y==='off'?null:y==='on'||c.followPlan?linkMap(p,s,c,true):null};
+/* where the step is: k = worked row, pass = times through already (only counted apart when the step has no written repeat) */
+const rowsPlace=(p,s,L)=>{const plan=rowPlan(p,s);return plan?{k:planPos(s,plan),pass:0,plan}:{k:clamp(s.rowIdx||0,0,L.length),pass:s.rowReps||0}};
+function chartPlace(c,L,at){const done=c.prog.row>c.rows,many=(c.repeats||1)>1,rep=(c.repeat||1)-1;const hit=e=>e.a<=c.prog.row&&c.prog.row<=e.b;
+  if(!at.plan)return {k:done?L.length:L.findIndex(hit),pass:many?rep:at.pass};
+  const pass=many?rep:(L[Math.min(at.k,L.length-1)]||{}).pass;const k=done?L.findIndex(e=>e.pass>pass):L.findIndex(e=>e.pass===pass&&hit(e));return {k:done&&k<0?L.length:k,pass:0}}
+function putChart(c,L,at){if(at.k>=L.length){c.prog={row:c.rows+1,st:0};c.repeat=at.plan?c.repeats||1:clamp(at.pass+1,1,c.repeats||1);return}
+  const e=L[at.k],rep=clamp((at.plan?e.pass:at.pass)+1,1,c.repeats||1);if((c.repeat||1)===rep&&c.prog.row>=e.a&&c.prog.row<=e.b)return;c.repeat=rep;c.prog=normalizeProg(c,e.a,0)}
+function putRows(p,s,L,at){if(at.plan){s.planIdx=clamp(at.k,0,L.length);s.rowIdx=s.planIdx<L.length?L[s.planIdx].i:stepRows(s).rows.length}else{s.rowIdx=at.k;s.rowReps=at.pass}}
+/* the rows moved: bring the charts along */
+function rowsToCharts(p,s){stepCharts(p,s).forEach(c=>{const L=linked(p,s,c);if(L)putChart(c,L,rowsPlace(p,s,L))})}
+/* the chart moved: bring the rows (and any other chart of the step) along */
+function chartToPlan(c){const p=P();const s=p&&stepOfChart(p,c);const L=s&&linked(p,s,c);if(L){const was=rowsPlace(p,s,L),at={...chartPlace(c,L,was),plan:was.plan};
+    if(at.k>=0&&(at.k!==was.k||at.pass!==was.pass)){putRows(p,s,L,at);const cn=p.counters.find(x=>x.id===s.counterId);if(cn){if(!at.plan)cn.count=Math.max(0,cn.count+(at.pass-was.pass)*L.length+at.k-was.k);const bar=$('.work .sp .cbar');if(bar)bar.outerHTML=counterBar(cn)}
+      rowsToCharts(p,s);if(at.plan&&at.k<L.length&&at.k>was.k&&L[at.k].pass>(L[was.k]||{}).pass&&(c.repeats||1)<2)toast(`Time ${L[at.k].pass+1} through the chart`)}}
+  const w=$('#wnow');if(w&&s)w.innerHTML=nowRow(p,s,c)}
+function rowsToStart(c){const p=P(),s=p&&stepOfChart(p,c),L=s&&linked(p,s,c);if(L)putRows(p,s,L,{k:0,pass:0,plan:rowPlan(p,s)})}
+/* first time a step is opened: tie the charts that clearly match, and start both from whichever is further along */
+function tieRows(p,s,c,force){const L=linkMap(p,s,c,force);if(!L)return false;const a=rowsPlace(p,s,L),b={...chartPlace(c,L,a),plan:a.plan};if(b.k>=0&&b.pass*L.length+b.k>a.pass*L.length+a.k)putRows(p,s,L,b);putChart(c,L,rowsPlace(p,s,L));s.sync={...(s.sync||{}),[c.id]:'on'};return true}
+function autoTie(p,s){if(s.done)return;let any=false;stepCharts(p,s).forEach(c=>{if(!c.followPlan&&!(s.sync||{})[c.id]&&tieRows(p,s,c,false))any=true});if(any)save()}
+/* the written row for this place, shown above the chart */
+function nowRow(p,s,c){const R=stepRows(s);if(!R)return '';const L=linked(p,s,c),plan=rowPlan(p,s);const k=plan?planPos(s,plan):clamp(s.rowIdx||0,0,R.rows.length),len=plan?plan.seq.length:R.rows.length,i=plan?plan.seq[k]:k;
+  return `<span class="eyebrow">${L?'This row':'Written rows, own place'}${len>k?` · ${k+1} of ${len}`:''}</span><div class="ptext">${k>=len?'All written rows done':renderPattern(R.rows[i].text,p)}</div>`}
+function linkNote(p,s,c){if(!c||!stepRows(s))return '';const on=!!linked(p,s,c),can=on||!!linkMap(p,s,c,true);return `<div class="hint">${on?'Rows and chart move together.':can?'Rows and chart keep separate places.':'Rows and chart keep separate places, because their row numbers do not match.'}${can?` <button class="lnk" data-act="tie-rows" data-on="${on?'':'1'}">${on?'Keep them separate':'Move them together'}</button>`:''}</div>`}
+function setPlan(s,plan,pos){s.planIdx=clamp(pos,0,plan.seq.length);s.rowIdx=s.planIdx<plan.seq.length?plan.seq[s.planIdx]:stepRows(s).rows.length;if(s.done&&s.planIdx<plan.seq.length)s.done=false;const p=P();if(p)rowsToCharts(p,s)}
 /* the one step (in my size) whose repeats this counter follows */
 function goalStep(p,c){if(c.target)return null;const st=p.steps.filter(s=>s.counterId===c.id&&!otherSize(p,s));if(st.length!==1)return null;const plan=rowPlan(p,st[0]);return plan?{s:st[0],plan}:null}
 function counterVal(p,c){const g=goalStep(p,c);if(!g)return {n:c.count,of:c.target||0,sub:c.target?'resets at '+c.target:''};
@@ -708,10 +759,10 @@ function stitchPatterns(p){if(p._sp&&p._spKey===p.pattern.length+'|'+p.steps.len
 function editDist(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let prev=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
 function findPattern(p,name){const sp=stitchPatterns(p);const k=normName(name);if(sp[k])return sp[k];let best=null,bd=9;for(const x of Object.keys(sp)){const d=editDist(k,x);if(d<bd){bd=d;best=x}}return bd<=2?sp[best]:null}
 /* rows a..b of a named pattern, with "Row 3 & 4: repeat Row 1 & 2" resolved to the rows it names */
-function patternRows(pat,a,b){const map=new Map();pat.rows.forEach(r=>{const head=r.split(':')[0];const nums=(head.match(/\d+/g)||[]).map(Number);const body=r.slice(r.indexOf(':')+1).trim();nums.forEach(n=>map.set(n,body))});
+function patternRows(pat,a,b){const map=new Map(),side=new Map();pat.rows.forEach(r=>{const head=r.split(':')[0];const nums=[...head.replace(/\([^)]*\)/g,'').matchAll(/(\d+)(?:\s*(?:[-–—]|to)\s*(\d+))?/g)].flatMap(m=>m[2]&&+m[2]>+m[1]&&+m[2]-m[1]<400?Array.from({length:+m[2]-m[1]+1},(_,i)=>+m[1]+i):m[2]?[+m[1],+m[2]]:[+m[1]]);const sd=(head.match(/\((RS|WS)\b/i)||[])[1];const body=r.slice(r.indexOf(':')+1).trim();nums.forEach(n=>{map.set(n,body);if(sd&&(nums.length<2||n===nums[0]))side.set(n,sd.toUpperCase())})});
   const out=[];for(let n=a;n<=b;n++){let body=map.get(n);if(body===undefined)continue;const rp=body.match(/^(?:repeat|rep|work as|as)\s+rows?\s*(\d+)(?:\s*(?:&|and|,|to|[-–])\s*(\d+))?/i);
     if(rp){const r1=+rp[1],r2=rp[2]?+rp[2]:r1;const list=[];for(let k=r1;k<=r2;k++)if(map.has(k))list.push(k);const pick=list.length?list[(n-a)%list.length]:null;if(pick!==null&&map.get(pick)!==undefined)body=map.get(pick).replace(/[;,]?\s*\(?\d+\s*sts?\.?\)?\s*$/i,'')+' (as row '+pick+')'}
-    out.push('Row '+n+': '+body)}return out}
+    out.push('Row '+n+(side.has(n)?' ('+side.get(n)+')':'')+': '+body)}return out}
 const REF=/\b(?:work|repeat|rep)\s+(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:[-–—]|to|and|&)\s*(\d+)\s+of\s+(?:the\s+)?([A-Za-z][A-Za-z0-9 ,]*?)(?=\s*(?:\(|;|\.|once|again|$))/gi;
 function expandRefs(p,line){const out=[];let last=0;let any=false;for(const m of line.matchAll(REF)){const pat=findPattern(p,m[3]);if(!pat)continue;any=true;const a=+m[1],b=+m[2];
     const rowsIn=patternRows(pat,a,b);if(!rowsIn.length){any=false;continue}
@@ -732,16 +783,17 @@ function rowListHtml(p,s){const R=stepRows(s);if(!R)return '';const plan=rowPlan
     k++;const r=it;const head=r.from&&r.from!==lastFrom;lastFrom=r.from||null;return `<div class="step ${dn(k)?'done':''} ${k===i?'active':''}" data-act="wrow-jump" data-i="${k}"><button class="chk">${I.check}</button><div class="b">${head?`<div class="eyebrow" style="margin-bottom:2px"><a class="refl" data-act="show-pattern" data-name="${esc(r.from)}" style="font-size:inherit">${esc(r.from)}</a></div>`:''}<div class="ptext" style="font-size:${k===i?'19px':'15px'};white-space:normal">${renderPattern(r.text,p)}</div></div></div>`}).join('')})()}</div></div>`}
 function workView(){const p=P();const L=mySteps(p);const s=p.steps.find(s=>s.id===ui.stepId)||L.find(s=>!s.done)||L[0]||p.steps[0];ui.stepId=(s||{}).id;const other=s&&otherSize(p,s);
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
-  const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');
+  const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);const hasRows=!!stepRows(s);if(ch&&hasRows&&!other)autoTie(p,s);const mode=ui.workMode||(ch?'chart':'rows');
   const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">${other?'Not for your size':`Step ${stepNo(p,s)} of ${L.length}`}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
     <h2>${esc(s.title)}</h2>${sizeTag(p,s)?`<div class="row" style="gap:8px">${sizeTag(p,s)}${other?`<span class="mu">You are making ${esc(sizeName(p))}, so skip this step.</span>`:''}</div>`:''}<div class="stime" id="stime">${esc(stepTimeHtml(p,s))}</div><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
     ${cn&&ch&&!(hasRows&&mode==='rows')?counterBar(cn):''}
+    ${linkNote(p,s,ch)}
     <div class="acts">${(ch&&hasRows)?`<button class="btn wide" data-act="work-mode" data-m="${mode==='rows'?'chart':'rows'}">${mode==='rows'?'Show chart':'Show written rows'}</button>`:''}<button class="btn" data-act="step-nav" data-d="-1" ${stepBeside(p,s,-1)?'':'disabled'}>${I.back}Prev</button><button class="btn ${s.done?'':'ok'}" data-act="step-done">${I.check}${s.done?'Undo done':'Done, next'}</button><button class="btn" data-act="step-nav" data-d="1" ${stepBeside(p,s,1)?'':'disabled'}>Next</button></div></aside>`;
   const sw=(ch&&hasRows)?`<span class="row" style="margin-left:auto;gap:2px"><button class="btn ${mode==='rows'?'pri':''}" data-act="work-mode" data-m="rows" style="font-size:12px">Rows</button><button class="btn ${mode==='chart'?'pri':''}" data-act="work-mode" data-m="chart" style="font-size:12px">Chart</button></span>`:'';
   const tabs=(chs.length>1||sw)?`<div class="chartbar" style="gap:4px;padding:6px 10px">${chs.length>1?chs.map(c=>`<button class="btn ${c===ch?'pri':''}" data-act="work-chart" data-id="${c.id}" style="font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join(''):''}${sw}</div>`:'';
-  const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
+  const main=(ch&&!(hasRows&&mode==='rows'))?tabs+(hasRows&&!ui.zen?`<div class="wnow" id="wnow">${nowRow(p,s,ch)}</div>`:'')+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
   return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work ${db.settings.split?'split':''}" style="--sph:${Math.round((db.settings.split||.4)*1000)/10}%;--spw:${Math.round((db.settings.splitW||.34)*1000)/10}%">${panel}<div class="grip" data-grip title="Drag to resize"><i></i></div><div class="wm">${main}</div></div>`,true]}
 
 /* charts are knitted from their step; the Project page is where they are added and edited */
@@ -784,7 +836,8 @@ function settingsView(){const p=P();const sizes=(p.sizes||'').split(',').map(s=>
 /* ---------- chart box ---------- */
 function dirRTL(c,row){return c.inRound?true:((row%2===1)===!!c.rsFirst)}
 function cellAt(c,row,i){const x=dirRTL(c,row)?(c.cols-1-i):i;return c.cells[row-1][x]}
-function isNs(cell){return cell&&cell[1]==='ns'}
+/* cells that are not stitches: no-stitch cells and the short row turn mark */
+function isNs(cell){return cell&&(cell[1]==='ns'||cell[1]==='turn')}
 function normalizeProg(c,row,st){while(row<=c.rows){while(st<c.cols&&isNs(cellAt(c,row,st)))st++;if(st<c.cols)break;row++;st=0}return {row,st}}
 function rowStats(c,row){if(row>c.rows)return {done:0,total:0};let total=0,done=0;for(let i=0;i<c.cols;i++){const cell=cellAt(c,row,i);if(isNs(cell))continue;total++;if(i<c.prog.st)done++}return {done,total,real:c.rowCounts?c.rowCounts[row-1]:total}}
 /* groups of a row in chart coordinates (x ascending). A cable head sits at the rightmost cell of its span, continuations (cx) to its left. */
@@ -819,6 +872,11 @@ const TECH_BUILTIN=[
  {abbr:true,name:'M1L: make 1 left',alias:['M1L'],how:HOW.m1l},
  {abbr:true,name:'M1R: make 1 right',alias:['M1R'],how:HOW.m1r},
  {abbr:true,name:'kfb: knit front and back',alias:['kfb'],how:'Knit into the front of the stitch, leave it on the needle, then knit into the back of it. Adds 1 stitch.'},
+ {abbr:true,name:'LLI: left lifted increase',alias:['LLI'],how:'With the left needle, lift the stitch 2 rows below the one you just worked on the right needle, and knit it. Adds 1 stitch that leans left.'},
+ {abbr:true,name:'RLI: right lifted increase',alias:['RLI'],how:'With the right needle, lift the stitch just below the next stitch onto the left needle, and knit it. Adds 1 stitch that leans right.'},
+ {abbr:true,name:'brk: brioche knit',alias:['brk'],how:'Knit the stitch that was slipped on the row before together with its yarn over.'},
+ {abbr:true,name:'brp: brioche purl',alias:['brp'],how:'Purl the stitch that was slipped on the row before together with its yarn over.'},
+ {abbr:true,name:'sl1yo: slip 1 with yarn over',alias:['sl1yo'],how:'Bring the yarn to the front, slip 1 stitch purlwise, and take the yarn over the right needle so it lies on top of the slipped stitch.'},
  {abbr:true,name:'yo: yarn over',alias:['yo'],how:'Bring the yarn over the right needle to make a new loop. Adds 1 stitch and leaves a hole.'},
  {abbr:true,name:'wyf: with yarn in front',alias:['wyf','wyif'],how:'Hold the working yarn on the side of the work facing you while you slip the stitch.'},
  {abbr:true,name:'wyb: with yarn in back',alias:['wyb','wyib'],how:'Hold the working yarn behind the work, away from you, while you slip the stitch.'},
@@ -891,23 +949,25 @@ function chartBox(c){const S=db.settings;
     <button class="btn ${ui.edit?'on':''}" data-act="edit-toggle">${ui.edit?'Done':'Edit'}</button><button class="btn sq" data-act="chart-settings">${I.cog}</button></div>
   <div class="chart-wrap"><div class="chart-scroll ${ui.edit&&ui.tool!=='pan'?'paint':''}" id="scroll"><div class="spacer" id="spacer"><canvas class="chart" id="cv"></canvas></div></div><div class="legend ${ui.legend?'show':''}">${legendHtml(c)}</div>${inputMode()!=='off'&&!ui.edit?`<div class="zones ${inputMode()}">${inputMode()==='remote'?'<div class="zn"></div>':''}<button class="btn zu" data-act="run-minus" data-hold="run-minus">${I.undo}Undo color</button></div>`:''}</div>
   ${ui.edit?editFoot(c):knitFoot(c)}</div>`}
+/* what this pattern's own abbreviation list says about a symbol */
+function symSays(s){const S=SYMBOLS[s],p=P();return s&&S&&p&&/^(dec|inc|brio|tex)$/.test(S.cls)?patternSays(p,{name:S.short,alias:s==='ssk'?['skp','skpo']:s==='cdd'?['s2kp']:[],abbr:true}).text:''}
 function legendHtml(c){const used=new Set();c.cells.forEach(r=>r.forEach(x=>{if(x[1])used.add(x[1])}));
-  return (lbjCols(c)?`<div><i style="background:#fff;position:relative"><b style="position:absolute;left:50%;top:15%;bottom:15%;width:4px;margin-left:-2px;border-radius:2px;background:#E9E9E7;outline:1.25px solid #000"></b></i><span><b>LBJ stitch</b> an extra ladderback jacquard stitch between these two chart stitches, every ${c.lbj.every} sts from row ${c.lbj.from||1}. Not a chart column and not in the stitch counts. The mark shows the yarn to purl it in: bring all strands to the front, purl, then take them to the back.</span></div>`:'')+c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
-function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
+  return (lbjCols(c)?`<div><i style="background:#fff;position:relative"><b style="position:absolute;left:50%;top:15%;bottom:15%;width:4px;margin-left:-2px;border-radius:2px;background:#E9E9E7;outline:1.25px solid #000"></b></i><span><b>LBJ stitch</b> an extra ladderback jacquard stitch between these two chart stitches, every ${c.lbj.every} sts from row ${c.lbj.from||1}. Not a chart column and not in the stitch counts. The mark shows the yarn to purl it in: bring all strands to the front, purl, then take them to the back.</span></div>`:'')+c.palette.map(p=>`<div><i style="background:${p.hex}"></i>${esc(p.name)}</div>`).join('')+[...used].filter(s=>s!=='cx').map(s=>{const K=keyFor(c,s);const txt=K?`${K.img?`<img src="${K.img}" style="height:18px;vertical-align:middle;margin-right:4px;border:1px solid #ccc">`:''}<b>${esc(K.term)}</b> ${esc(K.desc||SYMBOLS[s].label)}`:`${SYMBOLS[s].label}${symSays(s)?`<br><span>${esc(symSays(s))}</span>`:HOW[s]?`<br><span style="color:var(--mu)">${HOW[s]}</span>`:''}`;return `<div><i style="${s==='cut'?'background:#E06666':s==='ns'?'background:repeating-linear-gradient(45deg,#777 0 2px,#333 2px 4px)':BADGE[SYMBOLS[s].cls]?'background:'+BADGE[SYMBOLS[s].cls]:SYMBOLS[s].span?'background:#E4E7EE;color:#000;font-size:8px':'background:#555'}">${SYMBOLS[s].span?SYMBOLS[s].short:SYMBOLS[s].glyph}</i><span>${txt}</span></div>`}).join('')}
+function rowYarns(c,row){if(row<1||row>c.rows)return [];const m=new Map();c.cells[row-1].forEach(x=>{if(isNs(x)||x[1]==='cut')return;const k=x[0];m.set(k,(m.get(k)||0)+1)});
   const pr=P();let out=[...m.entries()].map(([k,n])=>{const pl=c.palette[k]||{hex:'#ccc',name:'?'};return {k,n,p:{hex:pl.hex,name:pr?yarnLabel(pr,pl.name):pl.name}}});
   if(c.rowYarn){const y=c.rowYarn[row-1];if(y!==undefined){const w=out.find(o=>o.k===y)||{k:y,n:0,p:c.palette[y]};out=[{...w,work:true},...out.filter(o=>o.k!==y).map(o=>({...o,slip:true}))]}}
   return out}
 /* yarns needed on this row (so they are carried from the start of the round), what is new vs the last row, what can be dropped, and a peek at the next row */
-function rowCount(c,row){if(row<1||row>c.rows)return null;let n=0,inc=0,dec=0;c.cells[row-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;n++;const S=SYMBOLS[x[1]];if(S&&S.cls==='inc')inc++;if(S&&S.cls==='dec')dec++});return {n,inc,dec}}
+function rowCount(c,row){if(row<1||row>c.rows)return null;let n=0,inc=0,dec=0;c.cells[row-1].forEach(x=>{if(isNs(x)||x[1]==='cut')return;n++;const S=SYMBOLS[x[1]];if(S&&S.cls==='inc')inc++;if(S&&S.cls==='dec')dec++});return {n,inc,dec}}
 function countHtml(c){const row=c.prog.row;if(row>c.rows)return '';const cur=rowCount(c,row),prev=rowCount(c,row-1);if(c.rowCounts){cur.n=c.rowCounts[row-1]||cur.n;if(prev)prev.n=c.rowCounts[row-2]||prev.n}const d=prev?cur.n-prev.n:0;
   return `<span class="y" style="${d||cur.inc||cur.dec?'border-color:var(--warn);color:#8a5a00':''}"><em style="color:inherit">${cur.n} sts</em>${d?` · ${d>0?'+':''}${d} vs last row`:''}${cur.inc?` · ${cur.inc} inc`:''}${cur.dec?` · ${cur.dec} dec`:''}</span>`}
 /* ladderback jacquard: c.lbj={every,from}. An extra LBJ stitch sits after every `every` real stitches of row `from` (cast on with a backward loop there),
    in fixed chart columns, so it is drawn as a mark on the grid line and never as a column. Each row's LBJ yarn: the least used color in the row
    other than the main one, ties to the highest contrast with the main color; a one-color row keeps the previous row's yarn (or the next one's, before any colorwork). */
 function lbjCols(c){const L=c.lbj;if(!L||!(L.every>0))return null;const key=L.every+'|'+L.from+'|'+c.cols;if(c._lbjK===key)return c._lbjC;const r=clamp(L.from||1,1,c.rows);const cells=c.cells[r-1];const rtl=dirRTL(c,r);const out=[];let n=0;
-  for(let i=0;i<c.cols;i++){const x=rtl?c.cols-1-i:i;const s=cells[x][1];if(s==='ns'||s==='cut')continue;n++;if(n%L.every===0&&(c.inRound||n<rowCount(c,r).n))out.push(rtl?x:x+1)}
+  for(let i=0;i<c.cols;i++){const x=rtl?c.cols-1-i:i;const s=cells[x][1];if(s==='ns'||s==='turn'||s==='cut')continue;n++;if(n%L.every===0&&(c.inRound||n<rowCount(c,r).n))out.push(rtl?x:x+1)}
   Object.defineProperty(c,'_lbjK',{value:key,writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'_lbjC',{value:out,writable:true,configurable:true,enumerable:false});return out}
-function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return null;const f0=c.lbj.from||1;const order=[];for(let r=row;r>=f0;r--)order.push(r);for(let r=row+1;r<=c.rows;r++)order.push(r);for(const r of order){const m=new Map();c.cells[r-1].forEach(x=>{if(x[1]==='ns'||x[1]==='cut')return;m.set(x[0],(m.get(x[0])||0)+1)});
+function lbjYarn(c,row){if(!lbjCols(c)||row<(c.lbj.from||1)||row>c.rows)return null;const f0=c.lbj.from||1;const order=[];for(let r=row;r>=f0;r--)order.push(r);for(let r=row+1;r<=c.rows;r++)order.push(r);for(const r of order){const m=new Map();c.cells[r-1].forEach(x=>{if(isNs(x)||x[1]==='cut')return;m.set(x[0],(m.get(x[0])||0)+1)});
   const e=[...m.entries()].sort((a,b)=>b[1]-a[1]);if(e.length<2)continue;const main=lum((c.palette[e[0][0]]||{}).hex);const cand=e.slice(1).sort((a,b)=>a[1]-b[1]||Math.abs(lum((c.palette[b[0]]||{}).hex)-main)-Math.abs(lum((c.palette[a[0]]||{}).hex)-main));return cand[0][0]}
   return null}
 /* split runs where an LBJ stitch falls inside them, so counts read up to the LBJ stitch and after it (x ascending) */
@@ -1018,6 +1078,7 @@ function draw(){const c=C();const cv=$('#cv'),sc=$('#scroll');if(!c||!cv||!CH.la
         else if(sym==='steek'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.12,0,7);g.fill()}
         else if(S.span){const K=keyFor(c,sym);drawCable(g,px-(S.span-1)*cs,y,S.span*cs,cs,S,lum(col)>.5,K&&K.term)}
         else if(sym==='p'){g.fillStyle=lum(col)>.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';g.beginPath();g.arc(px+cs/2,y+cs/2,cs*.13,0,7);g.fill()}
+        else if(sym==='turn'){const d=rrtl?1:-1,X=q=>px+cs/2+d*q*cs,Y=q=>y+cs/2+q*cs;g.strokeStyle=lum(col)>.5?'#111827':'#fff';g.lineWidth=Math.max(1.5,cs*.1);g.lineCap='round';g.beginPath();g.moveTo(X(.28),Y(-.2));g.lineTo(X(-.05),Y(-.2));g.arc(X(-.05),Y(.02),cs*.22,-Math.PI/2,Math.PI/2,d>0);g.lineTo(X(.24),Y(.24));g.moveTo(X(.08),Y(.08));g.lineTo(X(.26),Y(.24));g.lineTo(X(.08),Y(.4));g.stroke();g.lineCap='butt'}
         else if(BADGE[S.cls]){if(cs>=14){g.fillStyle=BADGE[S.cls];rrect(g,px+cs*.15,y+cs*.15,cs*.7,cs*.7,cs*.16);g.fill();g.fillStyle='#fff';g.font=`800 ${Math.round(cs*(S.glyph.length>1?.36:.5))}px ${FONT}`;g.fillText(S.glyph,px+cs/2,y+cs/2+1)}else{g.fillStyle=BADGE[S.cls];g.fillRect(px+cs*.25,y+cs*.25,cs*.5,cs*.5)}}}
       if(c.repeatEvery>0&&x>0&&((c.cols-x-(c.repeatOffset||0))%c.repeatEvery===0)){g.strokeStyle=dark?'#fff':'#000';g.lineWidth=2.5;g.beginPath();g.moveTo(px,y);g.lineTo(px,y+cs);g.stroke()}}
     if(c.rowRepeat>0&&r>1&&(r-1)%c.rowRepeat===0){g.strokeStyle='#000';g.lineWidth=2.5;g.beginPath();g.moveTo(L.x0,y+cs);g.lineTo(L.x0+L.CW,y+cs);g.stroke()}
@@ -1066,7 +1127,7 @@ function readoutHtml(c){const {row,st}=c.prog;if(row>c.rows)return `<span class=
     const parts=lbjSplit(c,row,[r]).map(q=>q.n);if(dirRTL(c,row))parts.reverse();const left=(parts.length>1?` <em title="Stitches between LBJ stitches">(${parts.join(' | ')})</em>`:'')+(cls==='cur'&&r.n>1&&!r.cable?` <em>${end-st} left</em>`:'');
     let label;if(r.s==='cut')label='cut line';else if(r.s==='dup')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">× ${esc((c.palette[r.d||0]||{}).name||'')}</em>`;else if(r.s==='steek')label=`${r.n} × ${esc(col.name)} <em style="color:var(--mu)">steek</em>`;else if(r.s==='etc')label='··· repeat across';
     else if(r.cable){const K=keyFor(c,r.s);label=(K&&K.img?`<img src="${K.img}" style="height:16px;vertical-align:-3px;margin-right:2px">`:'')+esc(K?K.term:sym.short)+(K&&K.desc?` <em style="color:var(--mu)">${esc(K.desc)}</em>`:'')}else if(!r.s&&multi)label=`${r.n} × ${esc(col.name)}`;else{const sh=esc(symShort(c,row,r.s));label=(/^[kp]$/.test(sh)?sh+r.n:(r.n>1?`${sh} × ${r.n}`:sh))+(multi?` <em style="color:var(--mu)">${esc(col.name)}</em>`:'')}
-    const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${HOW[r.s]?': '+HOW[r.s]:''}`):'';
+    const K=keyFor(c,r.s);const how=r.s&&r.s!=='ns'?(K?`${K.term}: ${K.desc||SYMBOLS[r.s].label}`:`${sym.label}${symSays(r.s)||HOW[r.s]?': '+(symSays(r.s)||HOW[r.s]):''}`):'';
     return `<span class="run ${cls}" ${how?`data-act="how" data-how="${esc(how)}"`:''}>${multi||!r.s?`<i style="background:${r.s==='cut'?'#E06666':col.hex}"></i>`:''}${label}${left}</span>`}).join('')}
 /* scroll position that puts the line between crossed-off and remaining stitches so db.settings.donePct % of the stitch area is crossed off
    (on the right for rows read right to left, on the left for rows read left to right) */
@@ -1182,10 +1243,11 @@ const act={
     const all=p.pattern.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);const intro=[],blocks=[];all.forEach(b=>{(INSTR.test(b)?blocks:intro).push(b)});if(intro.length){p.intro=(p.intro?p.intro+'\n\n':'')+intro.join('\n\n');p.pattern=blocks.join('\n\n')}
     p.steps=blocks.map((b,k)=>{const lines=b.split('\n');let title,text;if(lines.length>1&&lines[0].length<60){title=lines[0].replace(/[:#*]+$/,'').trim();text=lines.slice(1).join('\n').trim()}else{title='Step '+(k+1);text=b}return {id:uid(),title,text,chartId:'',counterId:'',done:false}});
     autoLinkCharts(p);save();ui.patEdit=false;toast(`${p.steps.length} steps${intro.length?', '+intro.length+' intro blocks':''}`);go({view:'settings'})},
-  'undo-last'(){const u=UNDO.pop();if(!u)return;const p=db.projects.find(x=>x.id===u.pid);if(!p)return;p.steps=JSON.parse(u.steps);p.counters=JSON.parse(u.counters);save();toast('Undid: '+u.label);render()},
+  'undo-last'(){const u=UNDO.pop();if(!u)return;const p=db.projects.find(x=>x.id===u.pid);if(!p)return;p.steps=JSON.parse(u.steps);p.counters=JSON.parse(u.counters);{const s=p.steps.find(x=>x.id===ui.stepId);if(s&&p.id===ui.pid)rowsToCharts(p,s)}save();toast('Undid: '+u.label);render()},
   'other-sizes'(){const p=P();p.showAllSizes=!p.showAllSizes;save();render()},
   'toggle-step'(el,e){e.stopPropagation();pushUndo('step check');const s=P().steps.find(s=>s.id===el.dataset.id);s.done=!s.done;save();render()},
   'work-step'(el){if(el.closest('.modal'))leaveTrail();closeSheet();go({view:'work',stepId:el.dataset.id})},
+  'tie-rows'(el){const p=P(),c=C(),s=p.steps.find(x=>x.id===ui.stepId);if(!s||!c)return;if(el.dataset.on){if(!tieRows(p,s,c,true))toast('The row numbers do not match')}else s.sync={...(s.sync||{}),[c.id]:'off'};save();render()},
   'work-chart'(el){ui.edit=false;go({chartId:el.dataset.id,workMode:'chart'})},
   'work-mode'(el){go({workMode:el.dataset.m})},
   'work-rows'(el){ui.edit=false;go({view:'work',stepId:el.dataset.id,workMode:'rows'})},
@@ -1194,9 +1256,9 @@ const act={
   wrow(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;pushUndo('written row');const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);const plan=rowPlan(p,s);
     const follows=cn&&goalStep(p,cn);if(cn&&!follows)cn.count=Math.max(0,cn.count+d);
     if(plan){const pos=planPos(s,plan);if(d>0&&pos>=plan.seq.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}setPlan(s,plan,pos+d);clock('r',d,d);if(d>0){logRow();if(s.planIdx>=plan.seq.length)toast('All rows done');else if(cn&&byPass(plan,cn)){const n=planCount(plan,s.planIdx,cn);if(n>planCount(plan,pos,cn))toast(n+' of '+plan.passes+' done, back to the first row of the repeat')}}save();render();return}
-    let i=clamp(s.rowIdx||0,0,R.rows.length);
-    clock('r',d,d);if(d>0){i++;logRow();if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else i=Math.max(0,i-1);
-    s.rowIdx=i;save();render()},
+    let i=clamp(s.rowIdx||0,0,R.rows.length);if(d>0&&i>=R.rows.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}
+    clock('r',d,d);if(d>0){i++;logRow();if(i>=R.rows.length){const T=stepCharts(p,s).filter(c=>linked(p,s,c)),more=Math.max(0,...T.map(c=>c.repeats||1));if(T.length&&(s.rowReps||0)+1>=more){i=R.rows.length;toast('All rows done')}else{const f=T.length?R.rows.findIndex(x=>{const l=rowLabel(x.text);return l&&l.b>=(T[0].repeatFrom||1)}):0;i=Math.max(0,f);s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row '+(i+1)+' (pass '+(s.rowReps+1)+')')}}}else if(i>0)i--;else if(s.rowReps){s.rowReps--;i=R.rows.length-1}
+    s.rowIdx=i;rowsToCharts(p,s);save();render()},
   /* tap a row: the current one is checked off, a later one is checked off together with the rows before it, a checked one is opened again */
   'wrow-jump'(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;const i=+el.dataset.i;const plan=rowPlan(p,s);let d,n;
     if(plan){const pos=planPos(s,plan);const cur=pos<plan.seq.length?plan.seq[pos]:R.rows.length;if(i>=cur){d=1;n=plan.seq.indexOf(i,pos)-pos+1}else{d=-1;n=pos-plan.seq.lastIndexOf(i,pos-1)}}
@@ -1213,10 +1275,10 @@ const act={
     const old=p.charts.find(c=>c.fromSection===pat.name);if(old){p.charts=p.charts.filter(c=>c!==old);p.steps.forEach(x=>{x.chartIds=(x.chartIds||[]).filter(id=>id!==old.id);if(x.chartId===old.id)x.chartId=x.chartIds[0]||''})}
     /* width: the stitch count stated at the end of a row ("; 49 sts"), never "to last 3 sts"; else 20 */
     const counts=[...pat.rows.join(' ').matchAll(/(?:;|:|\()\s*(\d+)\s*sts/g)].map(m=>+m[1]).filter(n=>n>=8&&n<=80);let cols=counts.length?Math.max(...counts):20;
-    const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n');
-    COMPACT=false;let full=writtenToChart(text,400);const drawn=full.widths.filter(w=>w>1).length;if(!full.rows.length||drawn<Math.ceil(full.rows.length/2)){toast('Could not read these rows as a chart');return}const realCounts=full.widths.slice();COMPACT=true;let res=writtenToChart(text,400,null,realCounts);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols,null,realCounts);COMPACT=false;
+    const nums=pat.rows.flatMap(r=>(r.split(':')[0].match(/\d+/g)||[]).map(Number));const hi=nums.length?Math.max(...nums):pat.rows.length;const text=plainSize(p,patternRows(pat,1,hi).join('\n')||pat.rows.map((r,i)=>`Row ${i+1}: ${r}`).join('\n'));
+    const round=!/^\s*(?:short\s+)?rows?\b|\b(?:RS|WS)\b/i.test(pat.rows[0]||'');COMPACT=false;let full=writtenToChart(text,400,null,null,round);const drawn=full.widths.filter(w=>w>1).length;if(!full.rows.length||drawn<Math.ceil(full.rows.length/2)){toast('Could not read these rows as a chart');return}const realCounts=full.made.slice();COMPACT=true;let res=writtenToChart(text,400,null,full.made,round);cols=Math.max(...res.widths.filter(Boolean),4);res=writtenToChart(text,cols,null,full.made,round);COMPACT=false;
     const yn=[...new Set(res.yarns.filter(Boolean))];const PALY={MC:'#F6F1EA',CC1:'#D9A62B',CC2:'#2B2B2B',CC3:'#8EC5E8',CC4:'#C85A54'};
-    const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
+    const c=newChart(pat.name+' (from written rows)',cols,res.rows.length);c.inRound=round;c.rsFirst=!res.wsFirst;c.wsFlip=false;c.palette=yn.length?yn.map(n=>({name:n,hex:PALY[n]||'#B9A7FF'})):[{name:'MC',hex:'#F6F1EA'}];
     if(yn.length){c.rowYarn=res.yarns.map(y=>Math.max(0,yn.indexOf(y)));res.rows.forEach((row,i)=>row.forEach(x=>{if(x[1]!=='ns')x[0]=c.rowYarn[i]}))}
     c.cells=res.rows;c.showPct=false;c.fromSection=pat.name;c.compact=true;c.rowCounts=realCounts;c.note='Drawn from the written rows. ··· means the repeat continues across; the stitch count shown is the real one from the pattern.';
     p.charts.push(c);const st=p.steps.find(x=>normName(x.title)===normName(pat.name));if(st){st.chartIds=[...(st.chartIds||(st.chartId?[st.chartId]:[])),c.id];st.chartId=st.chartId||c.id}
@@ -1233,13 +1295,13 @@ const act={
   'new-chart'(){openSheet(`<h2>New chart</h2><div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="two"><div class="f"><label>Stitches</label><input id="cc" type="number" value="24"></div><div class="f"><label>Rows</label><input id="cr" type="number" value="20"></div></div>
     <label class="switch"><span>Knit in the round (always right to left)</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-chart">Create and draw</button></div>`)},
   'create-chart'(){const c=newChart(v('cn').trim(),clamp(+v('cc')||20,1,500),clamp(+v('cr')||20,1,800));c.inRound=v('cir');P().charts.push(c);save();closeSheet();ui.edit=true;go({view:'chart',chartId:c.id})},
-  'written-chart'(){openSheet(`<h2>Chart from written rows</h2><p class="hint">One row per line, e.g. <b>Row 1 (RS): k2, *p2, C4F, p2; rep from * to last 2 sts, k2</b>. Understands k/p counts, yo, k2tog, ssk, cdd, M1L/R, kfb, sl1, MB, ktbl, C2 to C8 B/F, T3/T4 B/F, "(k1, p1) 3 times", "rep from * to end / to last N sts", "purl", "knit", "k to end", and "Rows 2, 4, 6:" or "all WS rows:".</p>
+  'written-chart'(){openSheet(`<h2>Chart from written rows</h2><p class="hint">One row per line, e.g. <b>Row 1 (RS): k2, *p2, C4F, p2; rep from * to last 2 sts, k2</b>. Understands k/p counts, yo, k2tog, ssk, cdd, M1L/R, LLI/RLI, kfb, sl1, brk, brp, sl1yo, turn, MB, ktbl, C2 to C8 B/F, T3/T4 B/F, "(k1, p1) 3 times", "rep from * to end / to last N sts", "purl", "knit", "k to end", and "Rows 2, 4, 6:" or "all WS rows:".</p>
     <div class="two"><div class="f"><label>Name</label><input id="cn" placeholder="Cable panel"></div><div class="f"><label>Stitches per row</label><input id="cc" type="number" value="20"></div></div>
     <div class="f"><textarea id="ct" style="min-height:200px" placeholder="Row 1 (RS): p2, *k4, p2; rep from * to end\nRow 2 and all WS rows: k the k sts and p the p sts\nRow 3: p2, *C4F, p2; rep from * to end"></textarea></div>
     <div class="f"><label>Pattern key (optional): term = symbol | how to work it</label><textarea id="ck" style="min-height:70px;font-size:13px" placeholder="2/2 LC = C4F | sl 2 to cn, hold in front, k2, k2 from cn\n2/2 RC = C4B | sl 2 to cn, hold in back, k2, k2 from cn\nLT = T3F"></textarea></div>
     <label class="switch"><span>Knit flat (row 1 is RS, WS rows read left to right)</span><input type="checkbox" id="cflat" checked></label><div id="cerr" class="hint" style="color:var(--bad)"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-written-chart">Build chart</button></div>`)},
-  'do-written-chart'(){const cols=clamp(+v('cc')||20,1,500);const key=parseKey(v('ck'));const res=writtenToChart(v('ct'),cols,key);if(res.errors.length){$('#cerr').innerHTML=res.errors.map(esc).join('<br>');if(!res.rows.length)return}
-    const c=newChart(v('cn').trim()||'Chart',cols,res.rows.length);c.inRound=!v('cflat');c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.key=key;P().charts.push(c);save();closeSheet();if(res.errors.length)toast(res.errors.length+' line(s) skipped');go({view:'chart',chartId:c.id})},
+  'do-written-chart'(){const cols=clamp(+v('cc')||20,1,500);const key=parseKey(v('ck'));const res=writtenToChart(v('ct'),cols,key,null,!v('cflat'));if(res.errors.length){$('#cerr').innerHTML=res.errors.map(esc).join('<br>');if(!res.rows.length)return}
+    const c=newChart(v('cn').trim()||'Chart',cols,res.rows.length);c.inRound=!v('cflat');c.rsFirst=!res.wsFirst;c.wsFlip=false;c.palette=[{name:'MC',hex:'#F6F1EA'}];c.cells=res.rows;c.showPct=false;c.key=key;P().charts.push(c);save();closeSheet();if(res.errors.length)toast(res.errors.length+' line(s) skipped');go({view:'chart',chartId:c.id})},
   'import-chart'(){openSheet(`<h2>Chart from text</h2><p class="hint">One line per row, top row first. Capital letters are colors (A = first color, B = second ...), or digits 0 to 9. Symbols: / k2tog, \\ ssk, ^ cdd, o yo, # no stitch, . purl, - slip, x duplicate stitch.</p>
     <div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="f"><textarea id="ct" style="font-family:ui-monospace,monospace;min-height:220px" placeholder="AABBAABB\nABBAABBA\nBBAABBAA"></textarea></div>
     <label class="switch"><span>Knit in the round</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-import-chart">Import</button></div>`)},
@@ -1258,8 +1320,8 @@ const act={
     if((c.repeat||1)>1&&row===(c.repeatFrom||1)&&!rowStops(c,row).some(r=>r.s!=='ns'&&r.start<st)){c.repeat--;row=c.rows;st=c.cols}
     for(;row>=1;row--,st=c.cols){const g=rowStops(c,row).filter(r=>r.s!=='ns'&&r.start<st).pop();if(g){setProg(row,g.start);return}}},
   'row-done'(){const c=C();if(c.prog.row>c.rows)return;const row=c.prog.row+1;if(row>c.rows)toast('Chart complete');setProg(row,0)},
-  'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};save();updateReadout();scrollToCurrent(true);requestDraw()},
-  restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;c.repeat=1;setProg(1,0);toast('Back at the start')},
+  'st-undo'(){const c=C();let {row,st}=c.prog;const back=()=>{if(st>0)st--;else if(row>1){row--;st=c.cols-1}else return false;return true};if(!back())return;while(isNs(cellAt(c,row,st))&&back());c.prog={row,st};chartToPlan(c);save();updateReadout();scrollToCurrent(true);requestDraw()},
+  restart(){const c=C();if(!confirm('Go back to row 1, stitch 1?'))return;rowsToStart(c);c.repeat=1;setProg(1,0);toast('Back at the start')},
   'row-back'(){const c=C();if(c.prog.st>0)setProg(c.prog.row,0);else if(c.prog.row>1)setProg(c.prog.row-1,0)},
   'back-spot'(){const c=C();if(!c.lastProg)return;const b=c.lastProg;setProg(b.row,b.st);toast(`Back at row ${b.row}`)},
   'chart-settings'(){chartSettings()},
@@ -1267,11 +1329,11 @@ const act={
     const oldNames=c.palette.map(p=>p.name);const newPal=$$('#yarns .pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.palette=newPal;newPal.forEach((pl,i)=>{const y=yarnOf(P(),oldNames[i]);if(y){y.role=pl.name;y.hex=pl.hex}});if(v('yall')){P().charts.forEach(o=>{if(o===c)return;o.palette=o.palette.map(p=>{const i=oldNames.indexOf(p.name);return i>=0&&newPal[i]?{...p,...newPal[i]}:p})})}c.showPct=v('cpct');
     c.markers=$$('.mkrow').map(r=>({row:clamp(+$('.n',r).value||0,1,c.rows),label:$('.t',r).value.trim()})).filter(m=>m.label);
-    const jr=clamp(+v('cjump')||c.prog.row,1,c.rows+1),js=clamp(+v('cjst')||0,0,c.cols-1);if(jr!==c.prog.row||js!==c.prog.st){c.lastProg={...c.prog};c.prog=normalizeProg(c,jr,js)}save();closeSheet();render()},
+    const jr=clamp(+v('cjump')||c.prog.row,1,c.rows+1),js=clamp(+v('cjst')||0,0,c.cols-1);if(jr!==c.prog.row||js!==c.prog.st){c.lastProg={...c.prog};c.prog=normalizeProg(c,jr,js)}chartToPlan(c);save();closeSheet();render()},
   'detect-repeat'(){const c=C();const d=detectRepeat(c);if(!d.h&&!d.v){toast('No repeat found');return}
     if(d.h){$('#crep').value=d.h.p;$('#croff').value=c.cols-d.h.x1}if(d.v)$('#crrep').value=d.v;toast((d.h?`${d.h.p} st repeat`:'no stitch repeat')+(d.v?` · ${d.v} row repeat`:''))},
   'add-marker'(){const d=document.createElement('div');d.className='mkrow';d.innerHTML=`<input class="n" type="number" placeholder="row"><input class="t" placeholder="label, e.g. Back starts">`;$('#mks').appendChild(d);$('.n',d).focus()},
-  'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;const c=C();c.prog={row:1,st:0};c.repeat=1;save();closeSheet();render()},
+  'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;const c=C();rowsToStart(c);c.prog={row:1,st:0};c.repeat=1;save();closeSheet();render()},
   'delete-chart'(){if(!confirm('Delete this chart?'))return;const p=P();p.charts=p.charts.filter(c=>c.id!==ui.chartId);p.steps.forEach(s=>{if(s.chartId===ui.chartId)s.chartId=''});save();closeSheet();go({view:'settings'})},
   'brush-color'(el){const i=+el.dataset.i;if(ui.brush.sym==='dup'){ui.brush.dup=i;toast('× color: '+C().palette[i].name)}else ui.brush.color=i;$$('.sw').forEach(s=>s.classList.toggle('on',+s.dataset.i===(ui.brush.sym==='dup'?ui.brush.dup:ui.brush.color)))},
   'brush-sym'(el){ui.brush.sym=el.dataset.s;$$('.syms button').forEach(s=>s.classList.toggle('on',s.dataset.s===el.dataset.s));if(ui.brush.sym==='dup')toast('Pick the × color from the swatches; base color stays '+C().palette[ui.brush.color].name)},
@@ -1341,12 +1403,14 @@ function chartSettings(){const c=C();
   <button class="btn" data-act="add-marker">Add marker</button><div style="height:16px"></div>
   <div class="row spread"><span class="row"><button class="btn" data-act="reset-chart">Reset progress</button><button class="btn bad" data-act="delete-chart">Delete</button></span><button class="btn pri" data-act="save-chart">Save</button></div>`)}
 /* ---------- written rows -> cells ---------- */
-const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k(\d+)?$|^knit\s*(\d+)?$/,''],[/^p(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^skp$|^skpo$/,'ssk'],[/^k\s*plain$/,''],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
-  [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$|^m1pl$/,'m1lp'],[/^m1rp$|^m1pr$/,'m1rp'],[/^co\s*1$|^cast on 1$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^sl\s*1?\s*wyif$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyib)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
+const TOK=[[/^(?:knit|k)\s*(\d+)?\s*tbl$/,'ktbl'],[/^(?:purl|p)\s*(\d+)?\s*tbl$/,'ptbl'],[/^k\s*(\d+)?$|^knit\s*(\d+)?$/,''],[/^p\s*(\d+)?$|^purl\s*(\d+)?$/,'p'],[/^unknown(?: st(?:itch)?)?$|^\?$/,'unk'],[/^yo$|^yarn over$/,'yo'],[/^k2tog$/,'k2tog'],[/^ssk$/,'ssk'],[/^skp$|^skpo$/,'ssk'],[/^k\s*plain$/,''],[/^p2tog$/,'p2tog'],[/^ssp$/,'ssp'],[/^k3tog$/,'k3tog'],[/^sssk$/,'sssk'],[/^(?:cdd|s2kp2?|sk2p|sl2[- ]k1[- ]p2sso)$/,'cdd'],
+  [/^m1lk?$/,'m1l'],[/^m1rk?$/,'m1r'],[/^m1lp$|^m1pl$/,'m1lp'],[/^m1rp$|^m1pr$/,'m1rp'],[/^co\s*(\d+)$|^cast on (\d+)$/,'co'],[/^m1$/,'m1'],[/^kfb$/,'kfb'],[/^lli$/,'lli'],[/^rli$/,'rli'],[/^llpi$/,'llpi'],[/^rlpi$/,'rlpi'],[/^brk\s*1?$/,'brk'],[/^brp\s*1?$/,'brp'],[/^sl\s*1\s*yo$/,'sl1yo'],[/^k(?:nit)? the (?:st|stitch) under the yo$/,'kuy'],[/^sl(?:ip)? the yo(?: wyi?[bf])?$/,'sl'],[/^(?:turn(?: (?:your |the )?work)?|w\s*&\s*t|wrap (?:and|&) turn|mds|gsr|make (?:a )?double stitch)$/,'turn'],[/^sl\s*1?\s*wyi?f$/,'slf'],[/^sl\s*(\d+)?(?:\s*wyi?b)?$|^slip\s*(\d+)?$/,'sl'],[/^mb$|^make bobble$/,'mb'],[/^bo\s*(\d+)?$|^bind off\s*(\d+)?$/,'bo'],
   [/^c(\d)([bf])$|^cable\s*(\d)\s*(back|front)$/,'cable'],[/^t(\d)([bf])$/,'twist']];
 function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toLast} */
   const yarn=(body.match(/^\s*(?:with|using|in)\s+(MC|CC\d*|[A-Z]{1,3}\d?)\b/i)||[])[1];
   const stated=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];
+  /* markers take no stitch; "to marker" ends a repeat the way "to end" does */
+  body=body.replace(/\s+/g,' ').replace(/[.,;]?\s*\d+\s*sts?\s+(?:in|de)creased\b\.?/gi,'').replace(/\bto\s+(\d+)\s*sts?\s+before\s+(?:the\s+)?(?:(?:gusset|raglan)\s+)?(?:m|marker|end)\b(?:\s+[A-Z]\b)?/g,'to last $1 sts').replace(/\bto\s+(?:the\s+)?(?:(?:gusset|raglan)\s+)?(?:m|marker)\b(?:\s+[A-Z]\b)?/g,'to end').replace(/(^|[,;]\s*)(?:slm|sm|slip (?:the )?marker|pm|place (?:new )?(?:m|marker)(?: [A-Z])?|remove (?:m|marker)(?: [A-Z])?)(?=\s*(?:[,;.]|$))/g,'$1').replace(/\.\s+(?=(?:turn|w\s*&\s*t|mds)\b)/gi,', ');
   body=body.replace(/\s+/g,' ').replace(/\s*\(as row \d+\)/gi,'').replace(/[;,]?\s*\(?\d+\s*sts?\.?\)?\s*$/i,'').replace(/\b(?:with|using|in)\s+(?:MC|CC\d*|[A-Z]{1,3}\d?)\b[,:]?\s*/gi,'').replace(/\.?\s*\b(?:break|cut|drop|join|attach)\s+(?:yarn\s+)?(?:MC|CC\d*|[A-Z]{1,3}\d?)(?:\s*(?:and|&)\s*(?:MC|CC\d*))?\.?/gi,'').replace(/\.$/,'').trim();const items=[];let i=0;
   const star=body.match(/\*(.+?)(?:;|,)?\s*(?:rep(?:eat)?|work)\s*(?:from\s*)?\*\s*(?:to\s*(?:the\s*)?end|to\s*last\s*(\d+)\s*sts?|(\d+)\s*(?:more\s*)?times?)?/i);
   if(star){const before=body.slice(0,star.index),after=body.slice(star.index+star[0].length);items.push(...tokenize(before));const inner=tokenize(star[1]);items.push({rep:inner,toEnd:!star[2]&&!star[3],toLast:star[2]?+star[2]:0,times:star[3]?+star[3]:0});items.push(...tokenize(after));return items}
@@ -1363,39 +1427,44 @@ function tokenize(body){/* returns items: {sym,n} | {rep:[items],times|toEnd|toL
       const n=+(mm[1]||mm[2]||1);items.push({sym,n});break}
     if(!hit)items.push({err:'unknown "'+t+'"'})}
   if(stated)items.stated=+stated;if(yarn)items.yarn=yarn.toUpperCase();return items}
-function widthOf(items){return items.reduce((a,it)=>a+(it.rep?widthOf(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||it.n||0)),0)}
-const isInc=sym=>!!(SYMBOLS[sym]&&SYMBOLS[sym].cls==='inc');
-function incsIn(items){return items.reduce((a,it)=>a+(it.rep?incsIn(it.rep)*(it.times||1):(it.sym&&isInc(it.sym)?(it.n||1):0)),0)}
-function nonInc(items){return items.reduce((a,it)=>a+(it.rep?nonInc(it.rep)*(it.times||1):it.fill||it.asis?0:(it.span||((it.sym&&isInc(it.sym))?0:(it.n||0)))),0)}
+/* stitches a symbol uses up from the row before, and stitches it leaves for the next one */
+const EATS={k2tog:2,ssk:2,p2tog:2,ssp:2,k3tog:3,sssk:3,cdd:3,kfb:1,turn:0},eats=s=>s in EATS?EATS[s]:SYMBOLS[s]&&SYMBOLS[s].cls==='inc'||s==='co'?0:1;
+const makes=s=>s==='kfb'?2:s==='bo'||s==='turn'||s==='ns'?0:1;
+function sumOf(items,f){return items.reduce((a,it)=>a+(it.rep?sumOf(it.rep,f)*(it.times||0):it.fill||it.asis?0:it.span?it.span:f(it.sym)*(it.n||1)),0)}
 let COMPACT=false;
-function expand(items,chartCols,prevRow,lastWidth){const cols=items.stated||(lastWidth?lastWidth+incsIn(items):chartCols);const out=[];const fixed=widthOf(items);const existing=cols-incsIn(items);
-  for(const it of items){if(it.err)throw it.err;
-    if(it.rep){let times=it.times;if(!times){const w=nonInc(it.rep);const after=it.toLast?0:nonInc(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;times=w?Math.floor((existing-sofar-after-(it.toLast||0))/w):0}if(COMPACT&&times>4){for(let k=0;k<2;k++)out.push(...expand(it.rep,cols,prevRow));out.push([0,'etc']);out.push(...expand(it.rep,cols,prevRow))}else for(let k=0;k<times;k++)out.push(...expand(it.rep,cols,prevRow))}
-    else if(it.fill){const after=it.toLast?0:widthOf(items.slice(items.indexOf(it)+1));const sofar=out.filter(c=>!isInc(c[1])).length;const n=(it.toLast?existing:cols)-(it.toLast?sofar:out.length)-after-(it.toLast||0);if(COMPACT&&n>7){for(let k=0;k<3;k++)out.push([0,it.sym]);out.push([0,'etc']);for(let k=0;k<3;k++)out.push([0,it.sym])}else for(let k=0;k<n;k++)out.push([0,it.sym])}
-    else if(it.asis){const after=widthOf(items.slice(items.indexOf(it)+1));const n=cols-out.length-after;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[cols-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
-    else if(it.span){for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
-    else for(let k=0;k<it.n;k++)out.push([0,it.sym])}
+/* a word Stitchy does not know becomes a ? stitch when at least half of the row was understood */
+function markUnknown(items){const flat=L=>L.flatMap(it=>it.rep?flat(it.rep):[it]);const all=flat(items),bad=all.filter(it=>it.err);if(!bad.length||bad.length*2>all.length)return [];return bad.map(it=>{const e=it.err;delete it.err;it.sym='unk';it.n=1;return e})}
+/* have = stitches on the needle before this row: worked back from the count stated at the end of the row, else what the row before left */
+function expand(items,chartCols,prevRow,lastWidth){const net=I=>sumOf(I,makes)-sumOf(I,eats),want=items.stated||(lastWidth?0:chartCols);let have=want?want-net(items):lastWidth;
+  const open=items.find(it=>it.rep&&!it.times);if(want&&open){const e=sumOf(open.rep,eats),g=net(open.rep),k=items.indexOf(open);if(e&&g&&e+g>0){const rest=sumOf(items.slice(0,k),eats)+(open.toLast||sumOf(items.slice(k+1),eats));have+=-g*Math.round((have-rest)/(e+g))}}
+  const out=[];let used=0;
+  items.forEach((it,i)=>{if(it.err)throw it.err;const left=()=>have-used-(it.toLast||sumOf(items.slice(i+1),eats));
+    if(it.rep){const e=sumOf(it.rep,eats),times=it.times||(e?Math.max(0,Math.floor(left()/e)):0);used+=e*times;const one=()=>out.push(...expand(it.rep,0,prevRow,e||1));if(COMPACT&&times>4){one();one();out.push([0,'etc']);one()}else for(let k=0;k<times;k++)one()}
+    else if(it.fill){const n=Math.max(0,left());used+=n;if(COMPACT&&n>7){for(let k=0;k<3;k++)out.push([0,it.sym]);out.push([0,'etc']);for(let k=0;k<3;k++)out.push([0,it.sym])}else for(let k=0;k<n;k++)out.push([0,it.sym])}
+    else if(it.asis){const n=Math.max(0,left());used+=n;for(let k=0;k<n;k++){const x=out.length;const pv=prevRow?prevRow[(want||lastWidth)-1-x]:null;out.push([0,pv&&pv[1]==='p'?'':(pv?'p':'')])}}
+    else if(it.span){used+=it.span;for(let k=0;k<it.span-1;k++)out.push([0,'cx']);out.push([0,it.sym])}
+    else{used+=eats(it.sym)*it.n;for(let k=0;k<it.n;k++)out.push([0,it.sym])}});
   return out}
 /* text -> rows (chart coordinates, row 1 first). Row text is in knitting order; RS rows are reversed into chart order (right to left). */
-function writtenToChart(text,cols,key,realWidths){text=normalizeNotation(text);const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;const pending=[];
+function writtenToChart(text,cols,key,realWidths,round){text=normalizeNotation(text);const subs=(key||[]).slice().sort((a,b)=>b.term.length-a.term.length);const applyKey=b=>subs.reduce((t,k)=>t.replace(new RegExp(k.term.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'gi'),' '+k.sym+' '),b);const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const rowsMap={};const errors=[];let maxRow=0;/* the first row labelled RS or WS settles which side row 1 is */const side=lines.map(l=>l.match(/^(?:rows?|r)\s*(\d+)[^:(]*\((RS|WS)\b/i)).find(Boolean),wsFirst=!!side&&(+side[1]%2===1)===/ws/i.test(side[2]);const pending=[];
   for(const line of lines){const m=line.match(/^(?:rows?|rounds?|rnds?|r)\s*([\d,\s&and\-–]+?)\s*(?:\(([^)]*)\))?\s*(?:and\s+all\s+(ws|rs|even|odd)\s+rows?)?\s*[:.]\s*(.+)$/i)||line.match(/^(all)\s+(?:(ws|rs|even|odd)\s+)?rows?\s*[:.]\s*(.+)$/i);
     if(!m){errors.push('Skipped: '+line);continue}
     let nums=[],cls=null,body;
     if(m[1]&&m[1].toLowerCase()==='all'){cls=(m[2]||'').toLowerCase();body=m[3]}else{body=m[4];cls=(m[3]||'').toLowerCase();for(const part of m[1].split(/[,&]|and/)){const p=part.trim();if(!p)continue;const r=p.match(/^(\d+)\s*[\-–]\s*(\d+)$/);if(r){for(let k=+r[1];k<=+r[2];k++)nums.push(k)}else if(/^\d+$/.test(p))nums.push(+p)}}
-    let items;try{items=tokenize(applyKey(body));const st=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];if(st)items.stated=+st;const yn=(body.match(/^\s*(?:with|using|in)\s+(MC|CC\d*)\b/i)||[])[1];if(yn)items.yarn=yn.toUpperCase()}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
+    let items;try{items=tokenize(applyKey(body));const st=(body.match(/[;,]?\s*\(?(\d+)\s*sts?\.?\)?\s*(?:\(as row \d+\))?\s*$/i)||[])[1];if(st)items.stated=+st;const yn=(body.match(/^\s*(?:with|using|in)\s+(MC|CC\d*)\b/i)||[])[1];if(yn)items.yarn=yn.toUpperCase();markUnknown(items).forEach(e=>errors.push('Row '+nums.join(',')+': '+e+' is shown as ?'))}catch(e){errors.push('Row '+nums.join(',')+': '+e);continue}
     nums.forEach(n=>{rowsMap[n]=items;maxRow=Math.max(maxRow,n)});if(cls)pending.push({cls,items})}
   for(const p of pending)for(let n=1;n<=maxRow;n++){const isWs=n%2===0,isEven=n%2===0;if(rowsMap[n])continue;if((p.cls==='ws'&&isWs)||(p.cls==='even'&&isEven)||(p.cls==='rs'&&!isWs)||(p.cls==='odd'&&!isEven)||p.cls==='')rowsMap[n]=p.items}
-  const rows=[];const yarns=[];const widths=[];let lastWidth=0,lastYarn=null;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
+  const rows=[];const yarns=[];const widths=[];const counts=[];const made=[];let lastWidth=0,lastYarn=null;for(let n=1;n<=maxRow;n++){const items=rowsMap[n];if(!items){rows.push(Array.from({length:cols},()=>[0,'ns']));errors.push('Row '+n+' missing');continue}
     let cells;try{cells=expand(items,cols,rows[n-2],realWidths?realWidths[n-2]:lastWidth)}catch(e){errors.push('Row '+n+': '+e);rows.push(Array.from({length:cols},()=>[0,'ns']));continue}
-    lastWidth=cells.length;widths[n-1]=cells.length;if(items.yarn)lastYarn=items.yarn;yarns[n-1]=lastYarn;
+    widths[n-1]=cells.length;counts[n-1]=cells.filter(x=>x[1]!=='turn').length;lastWidth=made[n-1]=cells.reduce((a,x)=>a+makes(x[1]),0);if(items.yarn)lastYarn=items.yarn;yarns[n-1]=lastYarn;
     if(cells.length>cols)errors.push(`Row ${n}: ${cells.length} sts, expected ${cols}`);
     const padL=Math.floor((cols-cells.length)/2);cells=Array.from({length:Math.max(0,padL)},()=>[0,'ns']).concat(cells);while(cells.length<cols)cells.push([0,'ns']);cells=cells.slice(0,cols);
     /* knitting order -> chart x: RS (odd) rows are read right to left, so reverse; WS rows keep order. Cable spans: head must end up at the highest x. */
-    const rs=n%2===1;let row=rs?[...cells].reverse():cells;
+    const rs=round||(n%2===1)!==wsFirst;let row=rs?[...cells].reverse():cells;
     if(!rs){/* in LTR order a cable was pushed as cx..head; after no reversal head is rightmost already */}
     else{/* reversed: head is now leftmost; move it to the right end of its span */for(let x=0;x<cols;x++){const S=SYMBOLS[row[x][1]];if(S&&S.span){const sp=S.span;const head=row[x];for(let k=0;k<sp-1;k++)row[x+k]=[head[0],'cx'];row[x+sp-1]=head;x+=sp-1}}}
     rows.push(row)}
-  return {rows,errors,yarns,widths}}
+  return {rows,errors,yarns,widths,counts,made,wsFirst}}
 /* ---------- repeat detection ---------- */
 function cellKey(x){return x[1]==='ns'?'#':x[0]+x[1]+(x[2]||'')}
 function detectRepeat(c){const rows=c.cells.map(r=>r.map(cellKey));const W=c.cols,H=c.rows;let best=null;
@@ -1423,7 +1492,7 @@ function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.siz
   if(p.time&&p.time.steps){const m={};p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x&&p.time.steps[x.id])m[s.id]=p.time.steps[x.id]});p.time.steps=m}
   p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x&&x.sizes&&s.sizes===undefined)s.sizes=x.sizes});
   if(o.spec)p.spec={...(p.spec||{}),...o.spec};
-  p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x)['done','rowIdx','planIdx','rowReps','note'].forEach(k=>{if(x[k]!==undefined)s[k]=x[k]})});
+  p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x)['done','rowIdx','planIdx','rowReps','note','sync'].forEach(k=>{if(x[k]!==undefined)s[k]=x[k]})});
   p.charts.forEach(c=>{const x=by(o.charts,'name',c.name);if(x){c.prog=normalizeProg(c,clamp(x.prog.row,1,c.rows+1),clamp(x.prog.st,0,c.cols));c.repeat=clamp(x.repeat||1,1,c.repeats||1)}});
   p.counters.forEach(c=>{const x=by(o.counters,'name',c.name);if(x){c.count=x.count;if(x.min)c.min=true}});
   const cn=new Map((o.counters||[]).map(c=>[c.id,c.name]));(o.counters||[]).filter(c=>!by(p.counters,'name',c.name)).forEach(c=>p.counters.push({...c,linkTo:(by(p.counters,'name',cn.get(c.linkTo))||{}).id||''}));
@@ -1552,7 +1621,7 @@ function tryStash(p){const L=db.stash||[];if(!L.length){openSheet(`<h2>Your stas
     return `<div class="try">${many?`<h3><i class="dot" style="background:${y.hex}"></i>${esc(y.role)}</h3>`:''}${own?`<div class="pick on"><i style="background:${own.hex}"></i><span>Using <b>${esc(own.name)}</b></span><button class="btn" data-act="su-unstash" data-i="${i}">Change</button></div>`:good.length?good.map((x,k)=>`<div class="pick"><i style="background:${x.s.hex}"></i><span><b>${esc(x.s.name)}</b><div class="mu">${cap(x.why.join(', and '))}.${x.near?' Its color is close to this one.':' It would change the color.'}</div></span><button class="btn ${k?'':'pri'}" data-act="su-stash" data-i="${i}" data-id="${x.s.id}">Use it</button></div>`).join(''):`<div class="vd near"><b>Nothing in your stash fits</b></div>`}
       ${!own&&bad.length?`<details class="fix"><summary>${bad.length} that ${bad.length===1?'does':'do'} not fit, and why</summary>${bad.map(x=>`<p class="hint" style="margin:6px 0"><b>${esc(x.s.name)}</b>: ${x.why.join(', and ')}.</p>`).join('')}</details>`:''}</div>`};
   openSheet(`<h2>From your stash</h2>${p.yarns.map(part).join('')}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="close-sheet">Done</button></div>`);$('.modal-bg').dataset.k='try'}
-function contrastHtml(p){const c=setupChart(p);if(!c)return '';const L=[...new Set(c.cells.flat().filter(x=>x[1]!=='ns'&&x[1]!=='cut').map(x=>x[0]))].map(k=>c.palette[k]).filter(Boolean);const lt=h=>{const y=lum(h);return Math.cbrt(Math.pow(y,2.2))*116};const bad=[];
+function contrastHtml(p){const c=setupChart(p);if(!c)return '';const L=[...new Set(c.cells.flat().filter(x=>!isNs(x)&&x[1]!=='cut').map(x=>x[0]))].map(k=>c.palette[k]).filter(Boolean);const lt=h=>{const y=lum(h);return Math.cbrt(Math.pow(y,2.2))*116};const bad=[];
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(hexDist(L[i].hex,L[j].hex)<90&&Math.abs(lt(L[i].hex)-lt(L[j].hex))<12)bad.push([L[i].name,L[j].name]);
   return bad.length?verdict('near','Some colors are close',bad.slice(0,3).map(b=>esc(yarnLabel(p,b[0]))+' and '+esc(yarnLabel(p,b[1]))).join('; ')+(bad.length>3?`; and ${bad.length-3} more`:'')+' may blend together when knitted.'):''}
 
@@ -1612,7 +1681,7 @@ function drawFabric(cv){const p=P();if(!p)return;const c=setupChart(p),g=cv.getC
   if(c){cells=c.cells;top=c.topDown}else{const n=Math.max(1,p.yarns.length);cells=Array.from({length:n*6},(_,r)=>Array.from({length:32},()=>[Math.floor(r/6),'']))}
   const pal=c?c.palette:p.yarns,cols=c?c.cols:32;/* small motifs repeat across and up, so they read as fabric */const tx=c&&cols<40?Math.ceil(48/cols):1,R=cells.length,ty=c&&R<24?Math.ceil(30/R):c?1:Math.ceil(24/R);
   const w=W/(cols*tx),h=w*asp,H=Math.round(h*R*ty);cv.width=W;cv.height=Math.max(1,H);cv.style.width='100%';g.clearRect(0,0,W,H);const sh=(hex,k)=>{const f=i=>clamp(Math.round((parseInt((hex||'#cccccc').slice(i,i+2),16)||0)*k),0,255);return `rgb(${f(1)},${f(3)},${f(5)})`};const D={};
-  for(let r=0;r<R*ty;r++){const row=cells[r%R];const y=top?r*h:H-(r+1)*h;for(let k=0;k<cols*tx;k++){const x=row[k%cols];if(!x||x[1]==='ns')continue;const hex=x[1]==='cut'?'#E06666':(pal[x[1]==='dup'?x[2]:x[0]]||{hex:'#cccccc'}).hex;const X=k*w;
+  for(let r=0;r<R*ty;r++){const row=cells[r%R];const y=top?r*h:H-(r+1)*h;for(let k=0;k<cols*tx;k++){const x=row[k%cols];if(!x||isNs(x))continue;const hex=x[1]==='cut'?'#E06666':(pal[x[1]==='dup'?x[2]:x[0]]||{hex:'#cccccc'}).hex;const X=k*w;
       if(w<5){g.fillStyle=hex;g.fillRect(X,y,w+.6,h+.6);continue}
       const d=D[hex]=D[hex]||[sh(hex,.68),sh(hex,.93)];g.fillStyle=d[0];g.fillRect(X,y,w+.6,h+.6);
       if(x[1]==='p'){g.fillStyle=hex;g.beginPath();g.ellipse(X+w/2,y+h/2,w*.48,h*.3,0,0,7);g.fill();continue}
@@ -1704,8 +1773,8 @@ function answerHtml(p){const Y=(p.yarns||[]).map(y=>({y,m:effM100(baseYarn(p,y))
 let OFF=null;
 /* stitches on the needle after each chart row, from its symbols. bad = the chart's own numbers do not add up on that row */
 const DEC2={k3tog:1,sssk:1,cdd:1};
-function chartCounts(c){const out=[null];let prev=null;for(let r=1;r<=c.rows;r++){let n=0,inc=0,dec=0,bo=0,kfb=0,yo=0;c.cells[r-1].forEach(x=>{const s=x[1];if(s==='ns'||s==='cut')return;n++;const S=SYMBOLS[s]||{};if(s==='bo')bo++;else if(S.cls==='inc'||s==='co'){inc++;if(s==='kfb')kfb++;if(s==='yo')yo++}else if(S.cls==='dec')dec+=DEC2[s]?2:1});
-    let v=n-bo;const want=prev===null?null:prev+inc-dec-bo;/* kfb is drawn as one square but leaves two stitches */if(kfb&&(want===null||v+kfb===want))v+=kfb;const real=c.rowCounts&&c.rowCounts[r-1];if(real)v=real;out.push({n:v,inc,dec,yo,bad:!real&&want!==null&&v!==want});prev=v}
+function chartCounts(c){const out=[null];let prev=null;for(let r=1;r<=c.rows;r++){let n=0,inc=0,dec=0,bo=0,kfb=0,yo=0,turn=false;c.cells[r-1].forEach(x=>{const s=x[1];if(s==='turn')turn=true;if(isNs(x)||s==='cut')return;n++;const S=SYMBOLS[s]||{};if(s==='bo')bo++;else if(S.cls==='inc'||s==='co'){inc++;if(s==='kfb')kfb++;if(s==='yo')yo++}else if(S.cls==='dec')dec+=DEC2[s]?2:1});
+    let v=n-bo;const want=prev===null?null:prev+inc-dec-bo;/* kfb is drawn as one square but leaves two stitches */if(kfb&&(want===null||v+kfb===want))v+=kfb;/* a short row leaves the stitches past the turn on the needle */const short=turn&&want!==null;const real=!short&&c.rowCounts&&c.rowCounts[r-1];if(real)v=real;else if(short)v=want;out.push({n:v,inc,dec,yo,bad:!real&&want!==null&&v!==want});prev=v}
   return out}
 function offModel(kind){const p=P();if(!p)return null;
   if(kind==='c'){const c=C();if(!c)return null;const a=c.across||1,b=c.extraSts||0,T=chartCounts(c),rep=c.repeat||1,f=c.repeatFrom||1;let R=Math.min(c.prog.row-1,c.rows),from=rep>1?f:1,back=false;if(rep>1&&R<f){R=c.rows;from=rep>2?f:1;back=true}
@@ -1841,7 +1910,7 @@ function clockFlush(){const q=PEND;PEND=null;if(!q)return;const p=db.projects.fi
 function clock(kind,n,rows){const p=P();if(!p)return;const now=Date.now(),gap=CLK.pid===p.id?now-CLK.t:Infinity,ok=gap<=GAP(),bulk=CLK.bulk;CLK={pid:p.id,t:now,hid:false,bulk};
   if(bulk||n===null||!ok){clockFlush();return}
   const id=ui.stepId||(C()&&(stepOfChart(p,C())||{}).id);if(PEND&&(PEND.pid!==p.id||PEND.id!==id||PEND.kind!==kind))clockFlush();const q=PEND=PEND||{pid:p.id,id,kind,s:0,n:0,rows:0,t0:now-gap};q.s+=gap/1000;q.n+=n;q.rows+=rows||0;q.t1=now;if(q.s>=60||q.rows)clockFlush()}
-const chartRowSts=(c,r)=>c.cells[r-1].reduce((a,x)=>a+(x[1]==='ns'||x[1]==='cut'?0:1),0);
+const chartRowSts=(c,r)=>c.cells[r-1].reduce((a,x)=>a+(isNs(x)||x[1]==='cut'?0:1),0);
 function chartWork(c,full){const f=c.repeatFrom||1,R=c.repeats||1,rep=full?1:c.repeat||1;let sts=0,rows=0,per=0;for(let r=1;r<=c.rows;r++){const n=chartRowSts(c,r);if(r>=f)per+=n;if(full||r>c.prog.row){sts+=n;rows++}else if(r===c.prog.row){const q=rowStats(c,r);sts+=q.total-q.done;rows+=q.total?(q.total-q.done)/q.total:0}}return {sts:sts+(R-rep)*per,rows:rows+(R-rep)*(c.rows-f+1)}}
 /* what one step still needs: chart stitches, or written rows, or unknown when the step has neither */
 function stepWork(p,s,full,seen){if(otherSize(p,s))return {};const plan=rowPlan(p,s),ch=stepCharts(p,s).filter(c=>!(plan&&c.followPlan));
