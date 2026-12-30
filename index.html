@@ -42,10 +42,10 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .topbar .tabs a.on{background:var(--ink);color:#fff}
 .topbar .st{margin-left:auto;color:var(--mu);white-space:nowrap;flex:none}
 .topbar .st b{color:var(--ink);font-weight:600}
-.topbar .util{display:flex;gap:2px;flex:none}
+.topbar .util{display:flex;gap:2px;flex:none;margin-left:auto}.topbar .st+.util{margin-left:0}.topbar .proj svg.i{width:14px;height:14px;margin:0 -3px 0 -4px}
 .topbar .util a{padding:6px 8px;color:var(--mu);cursor:pointer;display:flex;align-items:center;gap:4px;text-transform:uppercase}
 .topbar .util a.on{color:var(--ink)}
-@media (max-width:980px){.topbar .st{display:none}.topbar .tabs a{padding:6px 7px}.topbar .proj{max-width:150px}}
+@media (max-width:980px){.topbar .st{display:none}.topbar .st+.util{margin-left:auto}.topbar .tabs a{padding:6px 7px}.topbar .proj{max-width:150px}}
 /* ---------- phone ---------- */
 @media (max-width:620px){
   .topbar{gap:6px;padding-left:10px;padding-right:10px;font-size:10px}.topbar .brand{display:none}.topbar .proj{max-width:120px;padding:4px 7px}.topbar .proj small{display:none}.topbar .tabs a{padding:6px 6px}.topbar .util a{padding:6px 5px}
@@ -258,6 +258,29 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 .ring b{width:44px;height:44px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums}
 .ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mu);border:1px solid transparent}
 .ib:hover,.ib.on{background:var(--sf2);color:var(--ink);border-color:var(--line)}
+/* ---------- setup and stash ---------- */
+.su{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-bottom:20px}.su>*{min-width:0}.su-lead{margin:0;color:var(--mu)}
+.su section h2{margin:0 0 12px;font-size:18px;font-weight:700}.su-sub{margin:-6px 0 12px}.su .hint{margin:8px 0 0}
+.su-h{margin:20px 0 8px}.su-sum{font-weight:700;font-size:15px;cursor:pointer}.su details .su3{margin-top:12px}
+.su3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;align-items:end}.su4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;align-items:end}
+.su .f label,.modal .su3 .f label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
+.su-y{padding:12px 0;border-top:1px solid var(--line)}.su-y:first-of-type{padding-top:4px;border-top:0}
+.su-yh{display:flex;gap:10px;align-items:flex-end}.su-yh .f{flex:1;min-width:0}.su-yh .su-need{flex:0 0 150px}.su-yh input[type=color]{width:44px;height:44px;flex:none;border:1px solid var(--line2);border-radius:var(--r);padding:2px;background:none;margin-bottom:14px}
+.vd{border-left:4px solid var(--line2);background:var(--sf2);padding:9px 12px;border-radius:0 var(--r) var(--r) 0;font-size:14px}.vd>b{font-size:15px}.vd.ok{border-color:var(--ok)}.vd.near{border-color:var(--warn)}.vd.no{border-color:var(--bad)}.vd.ok>b{color:var(--ok)}.vd.no>b{color:var(--bad)}
+.pick{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:var(--r)}.pick.on{border-style:solid;border-color:var(--ok)}.pick>i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}.pick>span{flex:1;min-width:0}
+.dot{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none}.shop .big{font-size:20px}.shop td:nth-child(n+2){white-space:nowrap}
+.su-pv{border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:420px;background:var(--sf2)}.su-pv canvas{display:block}
+.szt{margin-top:12px}.szt tr.cur td{background:var(--hi)}
+.su-bar{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px calc(env(safe-area-inset-bottom) + 10px);background:var(--sf);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3}
+.su-chk{display:flex;gap:12px;font-size:13px;color:var(--mu)}.su-chk span{display:inline-flex;gap:3px;align-items:center}.su-chk .on{color:var(--ok);font-weight:600}.su-chk svg.i{width:15px;height:15px}
+.stc{cursor:pointer;display:flex;flex-direction:column;gap:3px}.stp{height:130px;border-radius:var(--r);margin-bottom:8px;position:relative;overflow:hidden}.stp img{width:100%;height:100%;object-fit:cover;display:block}.stp i{position:absolute;right:8px;bottom:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff}.stp.sm{width:84px;height:84px;margin:0;flex:none}
+.stn{display:flex;gap:8px;align-items:baseline}.stn b{font-size:18px}.stnote{white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fin{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fin>i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}.fin .fb{flex:1;min-width:0}.fin input,.fin select{border:1px solid var(--line2);background:var(--sf2);border-radius:var(--r);padding:9px 11px;font-size:15px;min-width:0;flex:1}
+@media (max-width:620px){.su3,.su4{grid-template-columns:repeat(2,minmax(0,1fr))}.su-yh{flex-wrap:wrap}.su-yh .su-need{flex:1 0 100%}.su-bar{bottom:-12px;margin:0 -12px -12px;padding-left:12px;padding-right:12px}.su-chk{gap:8px;font-size:12px}.shop th,.shop td,.szt th,.szt td{display:table-cell!important;padding:9px 5px!important}.shop .big{font-size:17px}.shop{font-size:13px}.pick{flex-wrap:wrap}}
+#su-size>.vd:first-child{margin-top:12px}.topbar .proj .sw{min-width:0;height:10px;box-shadow:none;border:0;padding:0}.topbar .proj small{white-space:nowrap}
+@media (max-width:620px){.topbar .proj{max-width:74px}}
+.tstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}.tstat span{display:block;font-size:12px;color:var(--mu)}.tstat b{font-size:17px}.tstat small{display:block;font-size:12px;color:var(--mu)}
+a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu)}.stime:empty{display:none}
 </style>
 </head>
 <body>
@@ -265,7 +288,7 @@ canvas.chart{position:sticky;top:0;left:0;display:block}
 <script>
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','levitate-wrap.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
-const BUILD='2026-12-29.1348';
+const BUILD='2026-12-29.1956';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -484,19 +507,23 @@ const LEGEND_TXT=`<div class="legend-txt"><span><b style="background:var(--hi);c
 function render(){
   const app=$('#app');
   if(ui.pid&&!P()){ui.pid=null;ui.view='projects'}
-  if(!ui.pid)ui.view='projects';
-  if(ui.view==='chart'&&!C())ui.view='charts';
-  const V={projects:projectsView,over:overView,pat:patView,work:workView,charts:chartsView,chart:chartView,counters:countersView,settings:settingsView};
+  if(!ui.pid&&ui.view!=='stash')ui.view='projects';
+  if(ui.view==='charts'||ui.view==='counters'||(ui.view==='chart'&&!C()))ui.view='settings';
+  if(ui.pid&&P().setupDone===false&&ui.view!=='pat'&&ui.view!=='projects'&&ui.view!=='stash')ui.view='setup';
+  const V={projects:projectsView,stash:stashView,setup:setupView,over:overView,pat:patView,work:workView,chart:chartView,settings:settingsView};
   const [title,body,flush]=(V[ui.view]||projectsView)();
   const bk=backBtn();
   const undoBtn=(UNDO.length&&UNDO[UNDO.length-1].pid===ui.pid&&ui.view!=='chart')?`<button class="btn ghost" data-act="undo-last" title="Undo last step or counter change">${I.undo}Undo ${esc(UNDO[UNDO.length-1].label)}</button>`:'';
-  const keepK=ui.view+'|'+ui.pid+'|'+ui.stepId+'|'+ui.workMode;const keep=render.k===keepK&&ui.view==='work'?['.work .sp','.wm>.content'].map(q=>($(q)||{}).scrollTop||0):null;render.k=keepK;
+  const keepK=ui.view+'|'+ui.pid+'|'+ui.stepId+'|'+ui.workMode;const keepC=render.k===keepK&&(ui.view==='setup'||ui.view==='settings')?($('.main>.content')||{}).scrollTop||0:0;const keep=render.k===keepK&&ui.view==='work'?['.work .sp','.wm>.content'].map(q=>($(q)||{}).scrollTop||0):null;render.k=keepK;
   app.innerHTML=navHtml()+`<section class="main"><header class="top ${bk?'hasback':''}">${bk}${bk?title.replace(/<button class="btn" data-act="work-rows"[\s\S]*?<\/button>/,''):title}${undoBtn}</header><div class="content ${flush?'flush':''}">${body}</div></section>`;
   /* full screen only while a chart is showing: written rows and steps without a chart have no button to leave it, so they keep the step panel */
   document.body.classList.toggle('zen',!!ui.zen&&(ui.view==='chart'||ui.view==='work')&&!!$('#scroll'));
   if(ui.view==='chart'||(ui.view==='work'&&C()&&$('#scroll')))chartMount();
+  if(ui.view==='work'||ui.view==='chart')clockStart();
   if($('#pdfPages'))pdfMount($('#pdfPages'));
   $$('canvas.thumb').forEach(drawThumb);
+  if($('#suPv'))drawFabric($('#suPv'));
+  if(keepC)$('.main>.content').scrollTop=keepC;
   if(keep)['.work .sp','.wm>.content'].forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=keep[i]});
 }
 function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>x.prog.row>1||x.prog.st>0))||null;if(!c)return `<span class="st">${p.steps.filter(x=>x.done).length}/${p.steps.length} steps</span>`;
@@ -504,9 +531,9 @@ function topStatus(){const p=P();if(!p)return '';const c=C()||(p.charts.find(x=>
 function navHtml(){const p=P();
   const it=(k,l)=>`<a class="${ui.view===k||(k==='settings'&&ui.view==='settings')?'on':''}" data-act="nav" data-v="${k}">${l}</a>`;
   return `<header class="topbar"><span class="brand">Stitchy</span>
-  ${p?`<a class="proj" data-act="nav" data-v="projects"><span class="sw" style="background:${p.color}"></span><b>${esc(p.name)}</b><small>${p.sizes?esc(sizeName(p)):''}</small></a>
-  <nav class="tabs">${it('over','Overview')}${it('pat','Pattern')}${it('work','Work')}${it('charts','Charts')}${it('counters','Counters')}${it('settings','Project')}</nav>`:''}
-  ${topStatus()}<nav class="util">${p?'':'<span class="st"></span>'}<a class="${ui.view==='projects'?'on':''}" data-act="nav" data-v="projects">Projects</a><a data-act="app-settings">Settings</a></nav></header>`}
+  ${p?`<a class="proj" data-act="nav" data-v="projects" title="All projects" aria-label="Back to all projects">${I.back}<span class="sw" style="background:${p.color}"></span><b>${esc(p.name)}</b><small>${p.sizes?esc(sizeName(p)):''}</small></a>
+  <nav class="tabs">${p.setupDone===false?it('setup','Get ready')+it('pat','Pattern'):it('over','Overview')+it('pat','Pattern')+it('work','Work')+it('settings','Project')}</nav>${p.setupDone===false?'':topStatus()}`:`<nav class="tabs">${it('projects','Projects')}${it('stash','Stash')}</nav>`}
+  <nav class="util"><a data-act="app-settings">Settings</a></nav></header>`}
 function sizeName(p){const s=(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);return s[clamp(p.sizeIdx||0,0,s.length-1)]||''}
 function pct(p){const t=p.steps.length,d=p.steps.filter(s=>s.done).length;return t?Math.round(d/t*100):0}
 
@@ -516,7 +543,7 @@ function projectsView(){
   return ['<h1>Projects</h1><button class="btn pri" data-act="new-project">'+I.plus+'New project</button>',
   `<table class="tbl">
 <thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Position</th><th>Steps</th><th>Charts</th><th></th></tr></thead><tbody>${db.projects.map(p=>{const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const next=p.steps.find(s=>!s.done);const c=p.charts.find(x=>x.prog.row>1||x.prog.st>0);
-    return `<tr data-act="open-project" data-id="${p.id}"><td><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="width:10px;height:10px;border-radius:2px;background:${p.color};flex:none"></span><b>${esc(p.name)}</b></span></td><td><span class="tag ${p.status}">${p.status}</span></td><td class="m">${p.sizes?esc(sizeName(p)):'—'}</td><td class="m">${c?esc(c.name.split(' (')[0])+' r'+Math.min(c.prog.row,c.rows):(next?esc(next.title):'—')}</td><td class="m">${String(d).padStart(2,'0')}/${String(t).padStart(2,'0')}</td><td class="m">${p.charts.length}</td><td><div class="bar" style="width:80px;margin:0"><i style="width:${pct(p)}%"></i></div></td></tr>`}).join('')}</tbody></table>
+    return `<tr data-act="open-project" data-id="${p.id}"><td><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="width:10px;height:10px;border-radius:2px;background:${p.color};flex:none"></span><b>${esc(p.name)}</b></span></td><td><span class="tag ${p.setupDone===false?'':p.status}">${p.setupDone===false?'get ready':p.status}</span></td><td class="m">${p.setupDone===false&&!(p.fit||{}).set?'—':p.sizes?esc(sizeName(p)):'—'}</td><td class="m">${c?esc(c.name.split(' (')[0])+' r'+Math.min(c.prog.row,c.rows):(next?esc(next.title):'—')}</td><td class="m">${String(d).padStart(2,'0')}/${String(t).padStart(2,'0')}</td><td class="m">${p.charts.length}</td><td><div class="bar" style="width:80px;margin:0"><i style="width:${pct(p)}%"></i></div></td></tr>`}).join('')}</tbody></table>
   <div class="row" style="margin-top:16px"><button class="btn pri" data-act="new-project">${I.plus}New project</button><button class="btn" data-act="new-project">Import a pattern</button></div>
   ${backupDue()?`<div class="card" style="margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--warn)"><div style="flex:1;min-width:200px"><b>Back up your projects</b><div class="mu">${db.settings.lastBackup?'Last backup '+new Date(db.settings.lastBackup).toLocaleDateString():'Never backed up'}. Everything lives on this device only; the file goes to Files, then AirDrop it to the Mac.</div></div><button class="btn pri" data-act="export-all">Export backup</button><button class="btn ghost" data-act="backup-later">Later</button></div>`:''}`]}
 
@@ -578,18 +605,11 @@ function writtenStitches(p){const out=new Map();let count=0,flap=0;const roles=(
   return out}
 function yarnTotalsHtml(p){const t=yarnTotals(p);if(t.length<1)return '';
   return `<div class="card"><div class="eyebrow" style="margin-bottom:8px">Yarn use, stitches</div><table class="tbl" style="font-size:12px"><thead><tr><th>Yarn</th><th>Total</th><th>Done</th><th>Left</th></tr></thead><tbody>${t.map(y=>`<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><i style="width:10px;height:10px;border-radius:2px;background:${y.hex};border:1px solid rgba(0,0,0,.2)"></i>${esc(y.name)}</span></td><td class="m">${y.total.toLocaleString()}</td><td class="m">${y.done.toLocaleString()}</td><td class="m">${(y.total-y.done).toLocaleString()} · ${y.total?Math.round((y.total-y.done)/y.total*100):0}%</td></tr>`).join('')}</tbody></table><div class="hint" style="margin-top:6px">Counted from the charts in your yarn colors; written sections are not included.</div></div>`}
-/* pace: rows per hour over stretches of knitting (gaps under 15 minutes count as time at the needles) */
-function pace(p){const L=(p.log||[]).slice().sort((a,b)=>a-b);if(L.length<6)return null;let active=0,rows=0;for(let i=1;i<L.length;i++){const g=L[i]-L[i-1];if(g<15*60e3){active+=g;rows++}}
-  if(active<10*60e3)return null;const perHour=rows/(active/36e5);
-  let left=0;p.charts.forEach(c=>{const R=c.repeats||1,r=c.repeat||1;left+=Math.max(0,c.rows-(c.prog.row-1))+(R-r)*c.rows});p.steps.forEach(st=>{if(st.done||stepCharts(p,st).length)return;const Rr=stepRows(st);if(Rr)left+=Math.max(0,Rr.rows.length-(st.rowIdx||0))});
-  const today=L.filter(t=>t>Date.now()-864e5).length;return {perHour:Math.round(perHour),left,hours:perHour?left/perHour:null,today,sessionMin:Math.round(active/6e4)}}
-function paceHtml(p){const x=pace(p);if(!x)return `<div class="mu mono" style="font-size:11px;margin-top:8px">Pace shows after a few rows are logged.</div>`;const h=x.hours;const est=h==null?'':h<1?`about ${Math.round(h*60)} min left`:h<48?`about ${Math.round(h)} h left`:`about ${Math.round(h/24)} days of knitting left`;
-  return `<div class="row mono" style="font-size:11px;margin-top:8px;gap:14px;color:var(--mu)"><span><b style="color:var(--ink)">${x.perHour}</b> rows/h</span><span><b style="color:var(--ink)">${x.today}</b> rows today</span><span><b style="color:var(--ink)">${x.left}</b> rows left</span>${est?`<span style="color:var(--acc);font-weight:600">${est}</span>`:''}</div>`}
 function yarnChip(y){const buy=y.needYd||y.estYd;const short=y.haveYd&&y.haveYd<buy;
   return `<div class="ychip"><i style="background:${y.hex}"></i><div><b>${esc(y.label)}</b><div style="font-size:13px">${y.needYd?`Pattern: <b>${y.needYd} yd</b>`:`<span class="mu">Rough estimate ~${y.estYd} yd</span>`}</div><div class="mu mono" style="font-size:11px">${y.pct}% knit${y.haveYd?` · have ${y.haveYd} yd${short?' <span style="color:var(--bad)">short</span>':''}`:''}</div><div class="bar" style="margin-top:4px;width:140px"><i style="width:${y.pct}%"></i></div></div></div>`}
 function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.steps.length,d=p.steps.filter(s=>s.done).length;const yd=yardage(p);
   const nextCharts=next?stepCharts(p,next):[];
-  return [`<h1>${esc(p.name)}<small>Overview</small></h1>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">${I.work}Continue</button>`:''}`,
+  return [`<h1>${esc(p.name)}<small>Overview</small></h1>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">${I.work}Continue</button>`:''}${!p.leftovers&&((t&&!next)||/finished|frogged/.test(p.status))?`<button class="btn pri" data-act="fin-open">${next||p.status!=='knitting'?'Leftover yarn':'Finish project'}</button>`:''}`,
   `<div class="card details"><div class="dgrid">
     <label><span class="eyebrow">Status</span><select data-field="status">${['planned','knitting','finished','frogged'].map(x=>`<option ${p.status===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label><span class="eyebrow">Size</span><input data-field="sizeName" value="${esc(sizeName(p))}" placeholder="M" ${p.sizes?'readonly':''}></label>
@@ -599,12 +619,13 @@ function overView(){const p=P();const next=p.steps.find(s=>!s.done);const t=p.st
     <label><span class="eyebrow">Source</span><input data-field="source" value="${esc(p.source)}"></label>
     <label><span class="eyebrow">Started</span><input type="date" data-field="created" value="${esc(p.created)}"></label></div>
     <div class="credit" style="margin-top:12px"><div class="row" style="gap:10px;align-items:center"><span class="eyebrow">Pattern credit</span><input data-field="credit" value="${esc(p.credit||'')}" placeholder="Pattern name by Designer, Publisher (free for personal use)" style="flex:1;min-width:220px"><input data-field="link" value="${esc(p.link||'')}" placeholder="https://" style="flex:1;min-width:160px"></div>${p.credit?`<div class="mu" style="margin-top:6px">${esc(p.credit)}${p.link?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}. The pattern itself stays the designer's; this project only tracks your work on it.</div>`:''}</div>
-    <div class="row" style="margin-top:12px;gap:14px;align-items:flex-start"><span class="eyebrow" style="padding-top:8px">Yarns</span>${yd.length?yd.map(yarnChip).join(''):(p.yarns||[]).map(y=>`<div class="ychip"><i style="background:${y.hex}"></i><b>${esc(y.name||y.role)}</b></div>`).join('')}<button class="btn" data-act="edit-yarns" style="margin-left:auto">Edit yarns</button></div>
+    <div class="row" style="margin-top:12px;gap:14px;align-items:flex-start"><span class="eyebrow" style="padding-top:8px">Yarns</span>${yd.length?yd.map(yarnChip).join(''):(p.yarns||[]).map(y=>`<div class="ychip"><i style="background:${y.hex}"></i><b>${esc(y.name||y.role)}</b></div>`).join('')}<button class="btn" data-act="edit-yarns" style="margin-left:auto">Edit yarns</button><button class="btn" data-act="su-open">Yarn, swatch and size check</button></div>
     <div class="hint" style="margin-top:6px">${yd.some(y=>!y.needYd)?'Buy yarn from the pattern\'s own amounts. A rough estimate here can run well low; add the pattern\'s yardage under Edit yarns to show it instead.':'Pattern amounts are the designer\'s, for your size. The percentage is worked out from the charts and written rows.'}</div></div>
-  <div class="card" style="margin-top:14px"><div class="row" style="gap:14px"><div class="ring" style="--p:${pct(p)}"><b>${pct(p)}%</b></div><div style="flex:1;min-width:200px"><div class="eyebrow">Current step · ${d} of ${t} done</div><div style="font-weight:700;font-size:18px">${next?esc(next.title):(t?'All steps done':'No steps yet')}</div></div>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">Work on it</button>`:''}</div>${paceHtml(p)}
+  <div class="card" style="margin-top:14px"><div class="row" style="gap:14px"><div class="ring" style="--p:${pct(p)}"><b>${pct(p)}%</b></div><div style="flex:1;min-width:200px"><div class="eyebrow">Current step · ${d} of ${t} done</div><div style="font-weight:700;font-size:18px">${next?esc(next.title):(t?'All steps done':'No steps yet')}</div></div>${next?`<button class="btn pri" data-act="work-step" data-id="${next.id}">Work on it</button>`:''}</div>${timeHtml(p)}
     ${next?`<div class="ptext" style="font-size:15px;margin-top:10px;max-width:80ch">${renderPattern(next.text,p)}</div>${next.note?`<div class="mu" style="font-style:italic;margin-top:6px">${esc(next.note)}</div>`:''}
     ${nextCharts.length?`<div class="row" style="margin-top:10px">${nextCharts.map(c=>`<span class="tag">${esc(c.name.split(' (')[0])} · row ${Math.min(c.prog.row,c.rows)}/${c.rows}</span>`).join('')}</div>`:''}`:''}</div>
-  ${p.charts.length?`<div class="eyebrow" style="margin:22px 0 10px">Charts</div><div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" data-act="preview" width="${c.cols}" height="${c.rows}" style="height:140px;cursor:zoom-in"></canvas><div class="row spread"><div><b>${esc(c.name)}</b><div class="mu">${c.prog.row>c.rows?'complete':`row ${c.prog.row} of ${c.rows} · ${chartPct(c)}%`}</div></div><span class="row"><button class="btn" data-act="preview" data-chart="${c.id}">Preview</button><button class="btn" data-act="open-chart" data-id="${c.id}">Open</button></span></div></div>`).join('')}</div>`:''}
+  ${p.charts.length?`<div class="eyebrow" style="margin:22px 0 10px">Charts</div><div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" data-act="preview" width="${c.cols}" height="${c.rows}" style="height:140px;cursor:zoom-in"></canvas><div class="row spread"><div><b>${esc(c.name)}</b><div class="mu">${c.prog.row>c.rows?'complete':`row ${c.prog.row} of ${c.rows} · ${chartPct(c)}%`}</div></div><span class="row"><button class="btn" data-act="preview" data-chart="${c.id}">Preview</button><button class="btn" data-act="open-chart" data-id="${c.id}">Knit</button></span></div></div>`).join('')}</div>`:''}
+  ${ravHtml(p)}
   ${(()=>{const ts=techsIn(p);return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px;align-items:center"><span class="eyebrow" style="margin-right:6px">Techniques</span>${ts.length?ts.map(n=>`<button class="btn" data-act="tech" data-name="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="mu">None named in this pattern yet</span>'}<button class="btn" data-act="tech-lib" style="margin-left:auto">Library</button></div></div>`})()}
   ${p.intro?`<details class="card" style="margin-top:14px"><summary class="eyebrow" style="cursor:pointer">Intro, sizes, materials and techniques (from the pattern)</summary><div class="ptext" style="font-size:14px;margin-top:8px;max-width:80ch">${renderPattern(p.intro,p)}</div></details>`:''}
   ${p.notes?`<div class="card" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">Notes</div><div class="ptext" style="font-size:15px">${esc(p.notes)}</div></div>`:''}
@@ -678,7 +699,7 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
   if(!s)return [`<h1>${esc(p.name)}<small>Work</small></h1>`,`<div class="empty">No steps yet. Add the pattern text, then Split into steps.<br><br><button class="btn pri" data-act="nav" data-v="pat">Go to Pattern</button></div>`];
   const chs=stepCharts(p,s);const ch=chs.find(c=>c.id===ui.chartId)||chs[0]||null;ui.chartId=ch?ch.id:null;const cn=p.counters.find(c=>c.id===s.counterId);const hasRows=!!stepRows(s);const mode=ui.workMode||(ch?'chart':'rows');
   const panel=`<aside class="sp"><div class="row spread"><span class="eyebrow">Step ${i+1} of ${p.steps.length}${s.done?' · done':''}</span><button class="ib" data-act="edit-step" data-id="${s.id}">${I.edit}</button></div>
-    <h2>${esc(s.title)}</h2><div class="ptext">${renderPattern(s.text,p)}</div>
+    <h2>${esc(s.title)}</h2><div class="stime" id="stime">${esc(stepTimeHtml(p,s))}</div><div class="ptext">${renderPattern(s.text,p)}</div>
     ${chs.length>1?`<div class="eyebrow" style="margin-top:6px">Other charts in this step</div><div class="row" style="gap:8px">${chs.filter(c=>c!==ch).map(c=>`<button class="card" style="padding:8px;width:150px;text-align:left" data-act="work-chart" data-id="${c.id}"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:60px;margin-bottom:4px"></canvas><b style="font-size:12px">${esc(c.name.split(' (')[0])}</b><div class="mu mono" style="font-size:10px">row ${Math.min(c.prog.row,c.rows)}/${c.rows}${(c.repeats||1)>1?` · rep ${c.repeat||1}/${c.repeats}`:''}</div></button>`).join('')}</div>`:''}
     <details class="f notes" style="margin:4px 0 0" ${s.note||window.innerWidth>620?'open':''}><summary class="eyebrow" style="cursor:pointer;list-style:none">My notes${s.note?'':' +'}</summary><textarea data-note="${s.id}" style="min-height:44px;font-size:13px;margin-top:6px" placeholder="e.g. did 7 repeats, not 6">${esc(s.note||'')}</textarea></details>
     ${cn&&ch&&!(hasRows&&mode==='rows')?counterBar(cn):''}
@@ -688,15 +709,15 @@ function workView(){const p=P();let i=p.steps.findIndex(s=>s.id===ui.stepId);if(
   const main=(ch&&!(hasRows&&mode==='rows'))?tabs+chartBox(ch):(hasRows?tabs+rowListHtml(p,s):`<div class="content" style="display:flex;flex-direction:column;gap:14px"><div class="clist">${[...(cn?[cn]:[]),...p.counters.filter(c=>c!==cn)].map(c=>counterBar(c)).join('')}</div><p class="hint">Link a chart to this step (pencil icon) to track it here, or write the rows as "Row 1: ..." lines and they become a checklist.</p></div>`);
   return [`<h1>${esc(p.name)}<small>Work</small></h1><button class="btn ghost" data-act="nav" data-v="settings">All steps</button>`,`<div class="work ${db.settings.split?'split':''}" style="--sph:${Math.round((db.settings.split||.4)*1000)/10}%;--spw:${Math.round((db.settings.splitW||.34)*1000)/10}%">${panel}<div class="grip" data-grip title="Drag to resize"><i></i></div><div class="wm">${main}</div></div>`,true]}
 
-function chartsView(){const p=P();
-  return [`<h1>${esc(p.name)}<small>Charts</small></h1><button class="btn" data-act="written-chart">Written rows</button><button class="btn" data-act="import-chart">Text grid</button><button class="btn pri" data-act="new-chart">${I.plus}New chart</button>`,
-  p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${c.topDown?' · top down':''}${(c.repeats||1)>1?` · repeat ${c.repeat||1} of ${c.repeats}`:''} · ${c.prog.row>c.rows?'complete':`row ${c.prog.row}, ${chartPct(c)}%`}</div>
-    <div class="bar" style="margin:10px 0 12px"><i style="width:${chartPct(c)}%"></i></div><div class="row"><button class="btn pri" data-act="open-chart" data-id="${c.id}">Knit</button><button class="btn" data-act="open-chart-edit" data-id="${c.id}">Edit</button></div></div>`).join('')}</div>`:
-  `<div class="empty">No charts yet. Draw one, paste a letter grid, or convert a spreadsheet with xlsx2stitchy.py and import it from Settings.</div>`]}
+/* charts are knitted from their step; the Project page is where they are added and edited */
+function chartsHtml(p){return `<div class="eyebrow" style="margin:22px 0 10px">Charts</div>${p.charts.length?`<div class="grid2">${p.charts.map(c=>`<div class="card"><canvas class="thumb" data-chart="${c.id}" width="${c.cols}" height="${c.rows}" style="height:80px"></canvas><b>${esc(c.name)}</b><div class="mu">${c.cols} sts × ${c.rows} rows · ${c.inRound?'in the round':'flat'}${stepOfChart(p,c)?'':' · not in a step yet'}</div><div class="row" style="margin-top:8px"><button class="btn" data-act="open-chart" data-id="${c.id}">Open</button><button class="btn" data-act="open-chart-edit" data-id="${c.id}">Edit</button></div></div>`).join('')}</div>`:'<div class="mu">No charts.</div>'}
+  <div class="row" style="margin:12px 0"><button class="btn" data-act="new-chart">${I.plus}Draw a chart</button><button class="btn" data-act="written-chart">From written rows</button><button class="btn" data-act="import-chart">From a text grid</button></div>`}
+/* the step to knit this chart in: the open one, else the first unfinished one, else any */
+function stepOfChart(p,c){const L=p.steps.filter(s=>stepCharts(p,s).includes(c));return L.find(s=>s.id===ui.stepId)||L.find(s=>!s.done)||L[0]||null}
 
-function chartView(){const c=C();const p=P();const st=p.steps.find(x=>stepCharts(p,x).includes(c));return [`<button class="ib" data-act="nav" data-v="charts">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>${st?`<button class="btn" data-act="work-rows" data-id="${st.id}">${I.back}Back to step rows</button>`:''}`,chartBox(c),true]}
+function chartView(){const c=C();const p=P();const st=p.steps.find(x=>stepCharts(p,x).includes(c));return [`<button class="ib" data-act="nav" data-v="settings" aria-label="Back to the project">${I.back}</button><h1>${esc(c.name)}<small>${c.cols} × ${c.rows}</small></h1>${st?`<button class="btn" data-act="work-rows" data-id="${st.id}">${I.back}Back to step rows</button>`:''}`,chartBox(c),true]}
 
-function countersView(){const p=P();return [`<h1>${esc(p.name)}<small>Counters</small></h1><button class="btn pri" data-act="new-counter">${I.plus}Add counter</button>`,`<div class="clist">${p.counters.map(c=>counterBar(c,true)).join('')}</div>`]}
+function countersHtml(p){return `<div class="eyebrow" style="margin:22px 0 10px">Counters</div><div class="clist">${p.counters.map(c=>counterBar(c,true)).join('')}</div><div class="row" style="margin:12px 0 24px"><button class="btn" data-act="new-counter">${I.plus}Add counter</button></div>`}
 /* one-line counter; the arrow folds it to a thin strip. It takes its "of" from the pattern's repeats when it follows one step */
 function counterBar(c,edit){const p=P();const x=counterVal(p,c);const link=p.counters.find(y=>y.id===c.linkTo);
   const num=`<span class="n">${x.n}${x.of?`<small> / ${x.of}</small>`:''}</span>`;const fold=`<button class="fold" data-act="cnt-fold" data-id="${c.id}" aria-label="${c.min?'Expand':'Minimize'} ${esc(c.name)}">${c.min?'▶':'▼'}</button>`;
@@ -716,11 +737,13 @@ function settingsView(){const p=P();const sizes=(p.sizes||'').split(',').map(s=>
   <div class="f"><label>My size</label><select data-field="sizeIdx">${sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}</select></div></div>
   <label class="switch"><span>Show all sizes, mine highlighted</span><input type="checkbox" data-field="showAllSizes" ${p.showAllSizes?'checked':''}></label>
   <div class="card ptext" style="font-size:14px;margin-bottom:14px">${renderPattern(PREVIEW,p)}</div>
-  <div class="two"><div class="f"><label>Yarns</label><button class="btn" data-act="edit-yarns" style="justify-content:flex-start">${esc((p.yarns||[]).map(y=>y.name||y.role).join(', ')||'Set up yarns')}</button></div><div class="f"><label>Needles</label><input data-field="needles" value="${esc(p.needles)}"></div></div>
+  <div class="two"><div class="f"><label>Yarns</label><button class="btn" data-act="edit-yarns" style="justify-content:flex-start;overflow:hidden">${esc((p.yarns||[]).map(y=>y.name||y.role).join(', ')||'Set up yarns')}</button></div><div class="f"><label>Needles</label><input data-field="needles" value="${esc(p.needles)}"></div></div>
   <div class="two"><div class="f"><label>Gauge</label><input data-field="gauge" value="${esc(p.gauge)}"></div><div class="f"><label>Source</label><input data-field="source" value="${esc(p.source)}"></div></div>
+  <div class="row" style="margin-bottom:14px"><button class="btn" data-act="su-open">Yarn, swatch and size check</button></div>
   <div class="f"><label>Notes</label><textarea data-field="notes">${esc(p.notes)}</textarea></div>
   <div class="eyebrow" style="margin:6px 0 10px">Steps</div>${p.steps.length?stepsListHtml(p):'<div class="mu">No steps. Add them from the Pattern page.</div>'}
   <div class="row" style="margin:12px 0 24px"><button class="btn" data-act="new-step">${I.plus}Add step</button></div>
+  ${chartsHtml(p)}${countersHtml(p)}
   <div class="row"><button class="btn" data-act="export-project">Export project</button><button class="btn bad" data-act="delete-project">Delete project</button></div></div>`]}
 
 /* ---------- chart box ---------- */
@@ -1016,7 +1039,7 @@ function scrollToCurrent(smooth){const c=C();syncRepLayout();const L=CH.lay;cons
   left=ui.edit?cx-CH.vw/2+L.cs/2:viewLeft(L,rtl,cx);
   sc.scrollTo({top:y-CH.vh/2+L.cs/2,left:Math.max(0,left),behavior:smooth?'smooth':'auto'});requestDraw()}
 function logRow(n=1){const p=P();if(!p)return;p.log=p.log||[];const t=Date.now();for(let i=0;i<n;i++)p.log.push(t);if(p.log.length>3000)p.log=p.log.slice(-3000)}
-function setProg(row,st){const c=C();let n=normalizeProg(c,row,st);if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;chartToPlan(c);save();updateReadout();scrollToCurrent(true);requestDraw()}
+function setProg(row,st){const c=C();const r0=c.prog.row,b0=rowStats(c,r0);let n=normalizeProg(c,row,st);const dr=n.row-r0;if(n.row>c.prog.row&&n.row-c.prog.row<=2)logRow(n.row-c.prog.row);if(n.row>c.rows&&(c.repeats||1)>(c.repeat||1)){c.repeat=(c.repeat||1)+1;n={row:c.repeatFrom||1,st:0};toast(`Repeat ${c.repeat-1} done, starting repeat ${c.repeat} of ${c.repeats}`)}const far=Math.abs((n.row-c.prog.row)*c.cols+(n.st-c.prog.st))>1;if(far)c.lastProg={row:c.prog.row,st:c.prog.st};c.prog=n;{let k=null;const now=rowStats(c,n.row);if(dr===0)k=now.done-b0.done;else if(dr>0&&dr<=2)k=b0.total-b0.done+(dr===2&&r0+1<=c.rows?chartRowSts(c,r0+1):0)+(n.row===r0+dr?now.done:0);else if(dr===-1)k=-(b0.done+now.total-now.done);clock('c',k,dr>0&&dr<=2?dr:dr===-1?-1:0)}chartToPlan(c);if(dr)refreshStepTime();save();updateReadout();scrollToCurrent(true);requestDraw()}
 
 /* ---------- edit painting ---------- */
 let learnKey=null;
@@ -1057,7 +1080,7 @@ function v(id){const el=document.getElementById(id);return el?(el.type==='checkb
 
 /* ---------- actions ---------- */
 const act={
-  nav(el){const vv=el.dataset.v;ui.edit=false;if(!(el.closest('.top')&&vv==='charts'))ui.trail=[];if(vv==='projects')ui.pid=null;go({view:vv})},
+  nav(el){const vv=el.dataset.v;ui.edit=false;ui.trail=[];if(vv==='projects'||vv==='stash')ui.pid=null;go({view:vv})},
   'app-settings'(){const S=db.settings;const used=dehydrateDb().length;openSheet(`<h2>Settings</h2>
     <label class="switch"><span>Auto focus the chart on the current stitch</span><input type="checkbox" id="sfocus" ${S.focus?'checked':''}></label>
     <label class="switch"><span>Show run counts on the chart (4+ same color)</span><input type="checkbox" id="sruns" ${S.runs?'checked':''}></label>
@@ -1098,13 +1121,13 @@ const act={
     ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
-  'export-all'(){download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',dehydrateDb());db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
+  async 'export-all'(){let txt=dehydrateDb();try{const ph={};for(const s of db.stash||[]){const u=photoUrl(s);if(u){const b=await (await fetch(u)).blob();ph[s.id]=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}}if(Object.keys(ph).length)txt=JSON.stringify({...JSON.parse(txt),photos:ph})}catch(e){toast('Backed up without the stash photos')}download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',txt);db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
   'backup-later'(){db.settings.sessions=0;db.settings.lastBackup=db.settings.lastBackup||Date.now()-5*864e5;save();render()},
   'copy-all'(){navigator.clipboard.writeText(dehydrateDb()).then(()=>toast('Copied'),()=>toast('Clipboard blocked'))},
   'new-project'(){openSheet(`<h2>New project</h2>
     <div class="eyebrow" style="margin-bottom:8px">Patterns already converted for you</div><div class="row" style="margin-bottom:16px">${HOSTED.map(f=>`<button class="btn" data-act="import-url" data-f="${f}">${f.replace('.enc','').replace(/-/g,' ')}</button>`).join('')}<label class="btn">From a file<input type="file" accept=".json,.enc,application/json,text/plain" id="importFile" style="display:none"></label></div>
     <div class="eyebrow" style="margin-bottom:8px">Or start blank</div><div class="f"><label>Name</label><input id="pn" placeholder="Ski sweater"></div><div class="f"><label>Sizes in the pattern (optional)</label><input id="ps" placeholder="XS, S, M, L"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="create-project">Create blank project</button></div>`);$('#importFile').addEventListener('change',importFile)},
-  'create-project'(){const p=newProject(v('pn').trim());p.sizes=v('ps').trim();db.projects.unshift(p);save();closeSheet();go({view:'pat',pid:p.id,patEdit:true})},
+  'create-project'(){const p=newProject(v('pn').trim());p.sizes=v('ps').trim();p.setupDone=false;db.projects.unshift(p);save();closeSheet();go({view:'pat',pid:p.id,patEdit:true})},
   'open-project'(el){go({view:'over',pid:el.dataset.id,stepId:null})},
   pcolor(el){P().color=el.dataset.c;save();render()},
   'export-project'(){const p=P();download(p.name.replace(/[^\w]+/g,'-')+'.stitchy.json',JSON.stringify({projects:[{...p,charts:p.charts.map(c=>{const {cells,...rest}=c;return {...rest,packed:packChart(c)}})}]}))},
@@ -1124,18 +1147,18 @@ const act={
   'work-mode'(el){go({workMode:el.dataset.m})},
   'work-rows'(el){ui.edit=false;go({view:'work',stepId:el.dataset.id,workMode:'rows'})},
   'step-nav'(el){const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const j=clamp(i+(+el.dataset.d),0,p.steps.length-1);go({stepId:p.steps[j].id})},
-  'step-done'(){pushUndo('step done');const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render()},
+  'step-done'(){pushUndo('step done');const p=P();const i=p.steps.findIndex(s=>s.id===ui.stepId);const s=p.steps[i];s.done=!s.done;save();if(s.done&&i<p.steps.length-1){go({stepId:p.steps[i+1].id})}else render();if(s.done&&!p.leftovers&&p.steps.every(x=>x.done||otherSize(p,x.title)))finishSheet(p)},
   wrow(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;pushUndo('written row');const d=+el.dataset.d;const cn=p.counters.find(c=>c.id===s.counterId);const plan=rowPlan(p,s);
     const follows=cn&&goalStep(p,cn);if(cn&&!follows)cn.count=Math.max(0,cn.count+d);
-    if(plan){const pos=planPos(s,plan);if(d>0&&pos>=plan.seq.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}setPlan(s,plan,pos+d);if(d>0){logRow();if(s.planIdx>=plan.seq.length)toast('All rows done');else if(cn&&byPass(plan,cn)){const n=planCount(plan,s.planIdx,cn);if(n>planCount(plan,pos,cn))toast(n+' of '+plan.passes+' done, back to the first row of the repeat')}}save();render();return}
+    if(plan){const pos=planPos(s,plan);if(d>0&&pos>=plan.seq.length){if(cn&&!follows)cn.count--;toast('All rows are done. Tap Done, next');return}setPlan(s,plan,pos+d);clock('r',d,d);if(d>0){logRow();if(s.planIdx>=plan.seq.length)toast('All rows done');else if(cn&&byPass(plan,cn)){const n=planCount(plan,s.planIdx,cn);if(n>planCount(plan,pos,cn))toast(n+' of '+plan.passes+' done, back to the first row of the repeat')}}save();render();return}
     let i=clamp(s.rowIdx||0,0,R.rows.length);
-    if(d>0){i++;logRow();if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else i=Math.max(0,i-1);
+    clock('r',d,d);if(d>0){i++;logRow();if(i>=R.rows.length){i=0;s.rowReps=(s.rowReps||0)+1;toast('All rows done, back to row 1 (pass '+(s.rowReps+1)+')')}}else i=Math.max(0,i-1);
     s.rowIdx=i;save();render()},
   /* tap a row: the current one is checked off, a later one is checked off together with the rows before it, a checked one is opened again */
   'wrow-jump'(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;const i=+el.dataset.i;const plan=rowPlan(p,s);let d,n;
     if(plan){const pos=planPos(s,plan);const cur=pos<plan.seq.length?plan.seq[pos]:R.rows.length;if(i>=cur){d=1;n=plan.seq.indexOf(i,pos)-pos+1}else{d=-1;n=pos-plan.seq.lastIndexOf(i,pos-1)}}
     else{const cur=clamp(s.rowIdx||0,0,R.rows.length);if(i>=cur){d=1;n=i-cur+1}else{d=-1;n=cur-i}}
-    const u=Math.min(UNDO.length,29);for(let k=0;k<n;k++)act.wrow({dataset:{d}});UNDO.splice(u+1)},
+    const u=Math.min(UNDO.length,29);CLK.bulk=n>3;for(let k=0;k<n;k++)act.wrow({dataset:{d}});CLK.bulk=false;UNDO.splice(u+1)},
   'cnt-fold'(el){const c=P().counters.find(x=>x.id===el.dataset.id);c.min=!c.min;save();render()},
   /* return to the step or chart that a pattern link was opened from */
   'go-back'(){const b=(ui.trail||[]).pop();if(b){ui.edit=false;go(b)}},
@@ -1178,7 +1201,7 @@ const act={
     <div class="f"><label>Name</label><input id="cn" placeholder="Yoke motif"></div><div class="f"><textarea id="ct" style="font-family:ui-monospace,monospace;min-height:220px" placeholder="AABBAABB\nABBAABBA\nBBAABBAA"></textarea></div>
     <label class="switch"><span>Knit in the round</span><input type="checkbox" id="cir" checked></label><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="do-import-chart">Import</button></div>`)},
   'do-import-chart'(){const c=newChart(v('cn').trim()||'Imported chart',1,1);if(!chartFromText(c,v('ct'))){toast('Nothing to import');return}c.inRound=v('cir');P().charts.push(c);save();closeSheet();go({view:'chart',chartId:c.id})},
-  'open-chart'(el){if(el.closest('.modal'))leaveTrail();closeSheet();ui.edit=false;go({view:'chart',chartId:el.dataset.id})},
+  'open-chart'(el){if(el.closest('.modal'))leaveTrail();closeSheet();ui.edit=false;const p=P(),c=p.charts.find(x=>x.id===el.dataset.id),st=c&&stepOfChart(p,c);go(st?{view:'work',stepId:st.id,chartId:c.id,workMode:'chart'}:{view:'chart',chartId:el.dataset.id})},
   'open-chart-edit'(el){ui.edit=true;go({view:'chart',chartId:el.dataset.id})},
   'edit-toggle'(){ui.edit=!ui.edit;{const c=C();if(c&&c.cells)REPC.delete(c.cells)}undoStack=[];render()},
   legend(){ui.legend=!ui.legend;$('.legend').classList.toggle('show',ui.legend);$('[data-act=legend]').classList.toggle('on',ui.legend)},
@@ -1204,7 +1227,7 @@ const act={
     if(d.h){$('#crep').value=d.h.p;$('#croff').value=c.cols-d.h.x1}if(d.v)$('#crrep').value=d.v;toast((d.h?`${d.h.p} st repeat`:'no stitch repeat')+(d.v?` · ${d.v} row repeat`:''))},
   'add-marker'(){const d=document.createElement('div');d.className='mkrow';d.innerHTML=`<input class="n" type="number" placeholder="row"><input class="t" placeholder="label, e.g. Back starts">`;$('#mks').appendChild(d);$('.n',d).focus()},
   'reset-chart'(){if(!confirm('Reset progress to row 1?'))return;const c=C();c.prog={row:1,st:0};c.repeat=1;save();closeSheet();render()},
-  'delete-chart'(){if(!confirm('Delete this chart?'))return;const p=P();p.charts=p.charts.filter(c=>c.id!==ui.chartId);p.steps.forEach(s=>{if(s.chartId===ui.chartId)s.chartId=''});save();closeSheet();go({view:'charts'})},
+  'delete-chart'(){if(!confirm('Delete this chart?'))return;const p=P();p.charts=p.charts.filter(c=>c.id!==ui.chartId);p.steps.forEach(s=>{if(s.chartId===ui.chartId)s.chartId=''});save();closeSheet();go({view:'settings'})},
   'brush-color'(el){const i=+el.dataset.i;if(ui.brush.sym==='dup'){ui.brush.dup=i;toast('× color: '+C().palette[i].name)}else ui.brush.color=i;$$('.sw').forEach(s=>s.classList.toggle('on',+s.dataset.i===(ui.brush.sym==='dup'?ui.brush.dup:ui.brush.color)))},
   'brush-sym'(el){ui.brush.sym=el.dataset.s;$$('.syms button').forEach(s=>s.classList.toggle('on',s.dataset.s===el.dataset.s));if(ui.brush.sym==='dup')toast('Pick the × color from the swatches; base color stays '+C().palette[ui.brush.color].name)},
   tool(el){ui.tool=el.dataset.t;$$('.tools button[data-t]').forEach(s=>s.classList.toggle('on',s.dataset.t===ui.tool));$('#scroll').classList.toggle('paint',ui.tool!=='pan')},
@@ -1219,7 +1242,7 @@ const act={
   'remove-color'(){const rows=$$('.pal-row');if(rows.length>1)rows[rows.length-1].remove()},
   'save-palette'(){const c=C();c.palette=$$('.pal-row').map(r=>({hex:$('input[type=color]',r).value,name:$('input[type=text]',r).value.trim()||'?'}));
     c.cells.forEach(r=>r.forEach(x=>{if(x[0]>=c.palette.length)x[0]=0;if(x[2]>=c.palette.length)x[2]=0}));ui.brush.color=Math.min(ui.brush.color,c.palette.length-1);ui.brush.dup=Math.min(ui.brush.dup,c.palette.length-1);save();closeSheet();render()},
-  cnt(el){pushUndo('counter');const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);const g=goalStep(p,c);if(g){const {s,plan}=g;const n=clamp(planCount(plan,planPos(s,plan),c)+(+el.dataset.d),0,planTotal(plan,c));setPlan(s,plan,planAt(plan,n,c));if(n===planTotal(plan,c)&&+el.dataset.d>0)toast('That is all '+n);save();render();return}
+  cnt(el){clock('t',0,0);pushUndo('counter');const p=P();const c=p.counters.find(x=>x.id===el.dataset.id);const g=goalStep(p,c);if(g){const {s,plan}=g;const n=clamp(planCount(plan,planPos(s,plan),c)+(+el.dataset.d),0,planTotal(plan,c));setPlan(s,plan,planAt(plan,n,c));if(n===planTotal(plan,c)&&+el.dataset.d>0)toast('That is all '+n);save();render();return}
     c.count=Math.max(0,c.count+(+el.dataset.d));
     if(c.target&&c.count>=c.target){c.count=0;const l=p.counters.find(x=>x.id===c.linkTo);if(l){l.count++;toast(`${l.name} +1`)}else toast(`${c.name} reset`)}
     save();render()},
@@ -1227,7 +1250,7 @@ const act={
     <div id="yarns">${p.yarns.map((y,i)=>`<div class="pal-row" data-yi="${i}"><input type="color" value="${y.hex}"><input type="text" class="yrole" value="${esc(y.role)}" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" value="${esc(y.name)}" placeholder="your yarn, e.g. Spindrift Yellow Ochre"><input type="number" class="yyd" value="${y.yards||''}" placeholder="have yd" title="Yards you have" style="width:90px;flex:none"><input type="number" class="yneed" value="${needYd(p,y)||''}" placeholder="needs yd" title="Yards the pattern asks for, in your size" style="width:90px;flex:none"></div>`).join('')}</div>
     <div class="row"><button class="btn" data-act="add-yarn">Add yarn</button><span style="flex:1"></span><button class="btn pri" data-act="save-yarns">Save</button></div>`)},
   'add-yarn'(){const d=document.createElement('div');d.className='pal-row';d.innerHTML=`<input type="color" value="#B9A7FF"><input type="text" class="yrole" placeholder="role (MC, CC1)" style="width:110px;flex:none"><input type="text" class="yname" placeholder="your yarn"><input type="number" class="yyd" placeholder="have yd" title="Yards you have" style="width:90px;flex:none"><input type="number" class="yneed" placeholder="needs yd" title="Yards the pattern asks for, in your size" style="width:90px;flex:none">`;$('#yarns').appendChild(d)},
-  'save-yarns'(){const p=P();const old=p.yarns||[];const rows=$$('#yarns .pal-row');p.yarns=rows.map((r,i)=>({role:$('.yrole',r).value.trim()||('Y'+(i+1)),name:$('.yname',r).value.trim(),hex:$('input[type=color]',r).value,yards:+$('.yyd',r).value||0,need:(()=>{const nv=+$('.yneed',r).value||0,o=old[i]&&old[i].need;if(!(p.sizes||'').includes(','))return nv;const a=Array.isArray(o)?[...o]:[];a[p.sizeIdx||0]=nv;return Array.from(a,x=>x||0)})()}));
+  'save-yarns'(){const p=P();const old=p.yarns||[];const rows=$$('#yarns .pal-row');p.yarns=rows.map((r,i)=>({...(old[i]||{}),role:$('.yrole',r).value.trim()||('Y'+(i+1)),name:$('.yname',r).value.trim(),hex:$('input[type=color]',r).value,yards:+$('.yyd',r).value||0,need:(()=>{const nv=+$('.yneed',r).value||0,o=old[i]&&old[i].need;if(!(p.sizes||'').includes(','))return nv;const a=Array.isArray(o)?[...o]:[];a[p.sizeIdx||0]=nv;return Array.from(a,x=>x||0)})()}));
     /* a renamed role renames the matching palette entries too */rows.forEach((r,i)=>{const o=old[i];const n=p.yarns[i];if(o&&o.role!==n.role)p.charts.forEach(c=>c.palette.forEach(pl=>{if(pl.name===o.role)pl.name=n.role}))});
     syncYarns(p);p.yarn=p.yarns.map(y=>y.name?`${y.role}: ${y.name}`:y.role).join(', ');save();closeSheet();render()},
   'new-counter'(){counterEditor(null)},
@@ -1346,15 +1369,17 @@ async function unlock(b64){const pass=prompt('This pattern file is locked. Passp
 async function parseImport(text){const t=text.trim();if(t[0]==='{')return JSON.parse(t);return JSON.parse(await unlock(t))}
 /* carry the knitter's own things from the old copy to a newer import: place, size, yarns, notes, counters, and charts she added (not blank auto-made ones) */
 function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.sizes||'')===(p.sizes||'')){p.sizeIdx=o.sizeIdx||0;applySize(p)}
-  ['status','created','log','color','showAllSizes'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k]});
+  ['status','created','log','color','showAllSizes','setupDone','swatch','fit','sameYarn','leftovers','time','rav'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k]});
+  if(p.time&&p.time.steps){const m={};p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x&&p.time.steps[x.id])m[s.id]=p.time.steps[x.id]});p.time.steps=m}
+  if(o.spec)p.spec={...(p.spec||{}),...o.spec};
   p.steps.forEach(s=>{const x=by(o.steps,'title',s.title);if(x)['done','rowIdx','planIdx','rowReps','note'].forEach(k=>{if(x[k]!==undefined)s[k]=x[k]})});
   p.charts.forEach(c=>{const x=by(o.charts,'name',c.name);if(x){c.prog=normalizeProg(c,clamp(x.prog.row,1,c.rows+1),clamp(x.prog.st,0,c.cols));c.repeat=clamp(x.repeat||1,1,c.repeats||1)}});
   p.counters.forEach(c=>{const x=by(o.counters,'name',c.name);if(x){c.count=x.count;if(x.min)c.min=true}});
   const cn=new Map((o.counters||[]).map(c=>[c.id,c.name]));(o.counters||[]).filter(c=>!by(p.counters,'name',c.name)).forEach(c=>p.counters.push({...c,linkTo:(by(p.counters,'name',cn.get(c.linkTo))||{}).id||''}));
   (o.charts||[]).filter(c=>!by(p.charts,'name',c.name)&&!(c.fromSection&&c.cells.flat().filter(x=>!isNs(x)&&x[1]!=='etc').length<c.rows*2)&&!(c.fromSection&&/^gusset/i.test(c.fromSection)&&p.charts.some(x=>x.followPlan))).forEach(c=>{p.charts.push(c);(o.steps||[]).filter(s=>(s.chartIds||[]).includes(c.id)).forEach(s=>{const n=by(p.steps,'title',s.title);if(n)n.chartIds=[...(n.chartIds||[]),c.id]})});
-  (o.yarns||[]).forEach(y=>{const n=by(p.yarns,'role',y.role);if(n){n.name=y.name;n.hex=y.hex;n.yards=y.yards;if(y.need&&!n.need)n.need=y.need}else p.yarns.push(y)});syncYarns(p);
+  (o.yarns||[]).forEach(y=>{const n=by(p.yarns,'role',y.role);if(n)Object.assign(n,y,{need:n.need||y.need});else p.yarns.push(y)});syncYarns(p);
   /* a chart that mirrors the step's rows starts where the rows are */const cur=ui.pid;ui.pid=p.id;p.steps.forEach(s=>{const plan=rowPlan(p,s);if(plan)stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length).forEach(c=>{c.prog={row:planPos(s,plan)+1,st:0}})});ui.pid=cur}
-function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{db.projects.unshift(p);n++}});save();return n}
+function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{if(needsSetup(p))p.setupDone=false;db.projects.unshift(p);n++}});if(Array.isArray(j.stash)&&j.stash.length){const S=db.stash=db.stash||[];j.stash.forEach(x=>{if(!S.some(y=>y.id===x.id))S.push(x)});Object.entries(j.photos||{}).forEach(([k,u])=>{if(!PDFS['stash:'+k])fetch(u).then(r=>r.blob()).then(b=>pdfPut('stash:'+k,b)).then(()=>{if(ui.view==='stash')render()}).catch(()=>{})})}save();return n}
 function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const n=importProjects(await parseImport(r.result));closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'projects'})}catch(err){toast(typeof err==='string'?err:'That file is not a Stitchy file')}};r.readAsText(f)}
 function applyTheme(){}
 
@@ -1371,15 +1396,314 @@ async function pdfMount(box){const pid=box.dataset.pid;const url=PDFS[pid];if(!u
       await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
   catch(e){box.innerHTML=`<div class="mu" style="padding:14px">Could not draw the PDF here (${esc(e.message||e)}). Use Open PDF instead.</div>`}}
 async function pdfPut(pid,blob){delete PDFDOCS[pid];const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(blob,pid);t.oncomplete=res;t.onerror=()=>rej(t.error)});PDFS[pid]=URL.createObjectURL(blob)}
-async function pdfLoadAll(){try{const d=await idb();const t=d.transaction('pdf');const st=t.objectStore('pdf');const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result)});for(const k of keys){const b=await new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result)});if(b)PDFS[k]=URL.createObjectURL(b)}if(ui.view==='pat')render()}catch(e){}}
+async function pdfLoadAll(){try{const d=await idb();const t=d.transaction('pdf');const st=t.objectStore('pdf');const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result)});for(const k of keys){const b=await new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result)});if(b)PDFS[k]=URL.createObjectURL(b)}if(ui.view==='pat'||ui.view==='stash')render()}catch(e){}}
 document.addEventListener('change',e=>{if(e.target.id==='pdfFile'){const f=e.target.files[0];if(!f)return;pdfPut(P().id,f).then(()=>{toast('PDF attached');render()}).catch(()=>toast('Could not store the PDF'))}});
+/* ---------- setup page (before a project starts): yarn, swatch, size ----------
+   Lengths are stored in metres, sizes in cm, weights in grams; db.settings.units ('in' or 'cm') only changes what is shown.
+   p.spec holds the pattern's own numbers {m100, finished:[cm], body:[[lo,hi]], ease, measure, len:{role:[m]}}. Converted files carry it;
+   autoSpec reads whatever is missing from the pattern's intro, and the knitter can correct it on the page. */
+const sizesOf=p=>(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);
+const imp=()=>db.settings.units!=='cm';
+const YD=.9144,IN=2.54;
+const r1=n=>Math.round(n*10)/10;
+const lenU=()=>imp()?'yd':'m',sizU=()=>imp()?'in':'cm';
+const showLen=m=>Math.round(imp()?m/YD:m)+' '+lenU();
+const showSiz=c=>r1(imp()?c/IN:c)+' '+sizU();
+const inLen=v=>{const n=pnum(v);return n?(imp()?n*YD:n):0},outLen=m=>m?r1(imp()?m/YD:m):'';
+const inSiz=v=>{const n=pnum(v);return n?(imp()?n*IN:n):0},outSiz=c=>c?r1(imp()?c/IN:c):'';
+const FRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function pnum(s){s=String(s??'').trim().replace(/(\d),(\d)/,'$1.$2');const f=s.match(/[½¼¾⅓⅔]/);const n=parseFloat(s);return (isNaN(n)?0:n)+(f?FRAC[f[0]]:0)}
+const NT='\\d+(?:[.,]\\d+)?\\s?[½¼¾⅓⅔]?|[½¼¾⅓⅔]',LU='m|metres?|meters?|yds?|yards?';
+const toM=(n,u)=>/^y/i.test(u)?n*YD:n;
+/* one value or lo-hi range per size, up to the first unit: "81-86 (91-97) cm", "17.5 (20, 22.5) cm / 7 (8, 9)\"" */
+function sizeList(txt,n,kind){const u=txt.match(/(\d|[½¼¾⅓⅔]|\))\s*(cm|mm|"|”|″|''|in\b|inch)/i);const head=u?txt.slice(0,u.index+1):txt.split('\n')[0];
+  const tok=[...head.matchAll(new RegExp('('+NT+')(?:\\s*(?:-|–|—|to)\\s*('+NT+'))?','g'))].map(m=>[pnum(m[1]),m[2]?pnum(m[2]):pnum(m[1])]);if(!tok.length||tok.length!==Math.max(1,n))return null;
+  const big=Math.max(...tok.flat());const cm=u?/^cm/i.test(u[2]):/^mm/i.test((u||[])[2])?false:big>({foot:14,head:30}[kind]||65);const k=u&&/^mm/i.test(u[2])?.1:cm?1:IN;
+  return tok.map(t=>t.map(x=>r1(x*k)))}
+const MEAS={chest:{re:'bust|chest',l:'chest',how:'Around the fullest part, tape level and not tight.'},head:{re:'head|hat|brim',l:'head',how:'Around the forehead, just above the ears.'},foot:{re:'foot|ball',l:'foot',how:'Around the ball of the foot, the widest part.'}};
+const SPECS=new Map();
+function autoSpec(p){const n=sizesOf(p).length,key=[p.id,p.sizes,(p.intro||'').length,(p.pattern||'').length,(p.yarn||'').length].join('|');if(SPECS.has(key))return SPECS.get(key);
+  const T=((p.intro||'').length>200?p.intro+'\n'+(p.yarn||''):(p.intro||'')+'\n'+(p.yarn||'')+'\n'+(p.pattern||'').slice(0,5000)).replace(/[ \t]+/g,' ');const o={};
+  /* what is measured, and the finished and body numbers */
+  for(const k of ['foot','head','chest']){const w=MEAS[k].re;
+    for(const m of T.matchAll(new RegExp('[^\\n.;]{0,60}\\b(?:'+w+')\\b(?:\\s*(?:/\\s*(?:bust|chest))?\\s*(?:circumference|width|measurement|size))?[^\\d\\n]{0,45}\\n?\\s*(?=\\d)','gi'))){
+      const v=sizeList(T.slice(m.index+m[0].length,m.index+m[0].length+220),n,k);if(!v)continue;const lim={foot:[10,40],head:[25,75],chest:[35,220]}[k];if(v.flat().some(x=>x<lim[0]||x>lim[1]))continue;
+      const isBody=/\b(?:to fit|fits?|your|body|recommended|correspond|suitable|wearer)/i.test(m[0])&&!/finished|garment|actual/i.test(m[0]);
+      if(isBody){if(!o.body)o.body=v}else if(!o.finished&&v.every(x=>x[0]===x[1]))o.finished=v.map(x=>x[0]);else if(!o.body&&v.some(x=>x[0]!==x[1]))o.body=v;o.measure=o.measure||k}
+    if(o.finished||o.body)break}
+  const em=T.match(new RegExp('\\bease\\b[^\\d\\n.]{0,30}(-|−|minus )?('+NT+')(?:\\s*(?:-|–|to)\\s*('+NT+'))?\\s*(cm|"|”|in\\b|inch)','i'))||T.match(new RegExp('(-|−)?('+NT+')(?:\\s*(?:-|–|to)\\s*('+NT+'))?\\s*(cm|"|”|in\\b|inch)[^\\n.]{0,25}\\bease\\b','i'));
+  if(em){const a=pnum(em[2]),b=em[3]?pnum(em[3]):a;const neg=em[1]||/negative/i.test(T.slice(Math.max(0,em.index-20),em.index+em[0].length+10));o.ease=r1((a+b)/2*(/^cm/i.test(em[4])?1:IN)*(neg?-1:1))}
+  /* thickness: "50 g = 91 m", "365 m / 100 g", "220 yds [201 m] per 100 g" */
+  let Y=T;const balls=[];const take=(re,f)=>{Y=Y.replace(re,(...a)=>{const b=f(a);if(b&&b.g>=10&&b.g<=500&&b.m>=15){balls.push(b);return ' # '}return a[0]})};
+  const sep='\\s*(?:[=/:≈~-]\\s*)?(?:per|approx\\.?|ca\\.?|at)?\\s*[\\[(]?\\s*';
+  take(new RegExp('(\\d+)\\s*(?:g|gr|grams?)\\b\\.?'+sep+'(?:[\\d.,/]+\\s*oz\\.?\\s*[\\])]?'+sep+')?(\\d+(?:[.,]\\d+)?)\\s*('+LU+')\\b','gi'),a=>({g:+a[1],m:toM(pnum(a[2]),a[3])}));
+  take(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*('+LU+')\\b\\s*(?:[\\[(/]\\s*\\d+(?:[.,]\\d+)?\\s*(?:'+LU+')\\s*[\\])]?)?'+sep+'(\\d+)\\s*(?:g|gr|grams?)\\b','gi'),a=>({g:+a[3],m:toM(pnum(a[1]),a[2])}));
+  if(balls.length){const d=balls.map(b=>b.m/b.g*100);const near=Y.split('#').slice(0,3).map((x,i)=>i?x.slice(0,140)+x.slice(-140):x.slice(-140)).join(' # ');const held=/\b(?:held|hold(?:ing)?)\b[^.\n]{0,40}\b(?:together|double|with)\b|\bstrands?\b[^.\n]{0,40}\btogether\b/i.test(near);
+    if(held&&d.length>1){o.m100=Math.round(1/(1/d[0]+1/d[1]));o.held=true}else if(held&&/held double/i.test(near)){o.m100=Math.round(d[0]/2);o.held=true}else o.m100=Math.round(d.reduce((a,b)=>a+b,0)/d.length);
+    /* amounts in grams or length, one per size */
+    const grp=new RegExp('((?:(?:'+NT+')[\\s()\\[\\],/]*){'+Math.max(1,n)+'})\\s*(g|gr|grams?|'+LU+')\\b','i');const amt=s=>{const m=s.match(grp);if(!m)return null;const v=[...m[1].matchAll(new RegExp(NT,'g'))].map(x=>pnum(x[0]));if(v.length!==Math.max(1,n)||v.some(x=>x<5))return null;return v.map(x=>Math.round(/^g/i.test(m[2])?x*d[0]/100:toM(x,m[2])))};
+    const roles=(p.yarns||[]).map(y=>y.role);o.len={};if(roles.length<2){const L=Y.split('\n').map(amt).find(Boolean);if(L)o.len[roles[0]||'Main yarn']=L}
+    else roles.forEach(r=>{const at=Y.search(new RegExp('(?:^|[^\\w])'+r.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\w)','im'));if(at>=0){const L=amt(Y.slice(at+r.length,at+r.length+110));if(L)o.len[r]=L}})}
+  if(SPECS.size>80)SPECS.clear();SPECS.set(key,o);return o}
+const specOf=p=>{const s={...autoSpec(p)};Object.entries(p.spec||{}).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')s[k]=v});s.measure=s.measure||'chest';return s};
+
+/* ---- yarn thickness ---- */
+const WEIGHTS=[['Lace',560,800],['Light fingering',460,500],['Fingering',340,400],['Sport',275,300],['DK',215,240],['Worsted',175,200],['Aran',145,165],['Bulky',95,120],['Super bulky',0,75]];
+const weightName=m=>(WEIGHTS.find(w=>m>=w[1])||WEIGHTS[8])[0];
+function targetM100(p){const s=specOf(p);if(s.m100)return {m:s.m100,src:'pattern'};const w=(p.weight||'').toLowerCase().replace('sock','fingering').replace('double knitting','dk').replace('chunky','bulky');const hit=WEIGHTS.find(x=>x[0].toLowerCase()===w);if(hit)return {m:hit[2],src:'weight'};
+  const g=gaugeOf(p);if(g){const s10=g.sts/g.per*10;return {m:s10>=30?420:s10>=26?380:s10>=23.5?300:s10>=20.5?235:s10>=17.5?200:s10>=15?165:s10>=11.5?110:70,src:'gauge'}}return null}
+/* metres per 100 g of everything on the needle at once */
+function effM100(b){if(!(b.bM>0&&b.bG>0))return 0;let inv=(b.strands||1)/(b.bM/b.bG*100);if(b.hold&&b.hM>0&&b.hG>0)inv+=1/(b.hM/b.hG*100);return 1/inv}
+/* stitch width goes with yarn diameter, and diameter with 1/sqrt(length per weight), so the gauge shift is about sqrt(ratio)-1 */
+function thickness(p,m){const t=targetM100(p);if(!t||!m)return null;const d=Math.sqrt(m/t.m)-1,a=Math.abs(d),ok=t.src==='pattern'?.05:.07;return {d,t,k:a<=ok?'ok':a<=.12?'near':'no',thin:d>0}}
+const baseYarn=(p,y)=>(p.sameYarn!==false&&!y.stashId&&p.yarns[0]&&y!==p.yarns[0])?{...y,...Object.fromEntries(['bM','bG','strands','hold','hName','hM','hG'].map(k=>[k,p.yarns[0][k]]))}:y;
+const verdict=(k,t,sub)=>`<div class="vd ${k}"><b>${t}</b>${sub?`<div>${sub}</div>`:''}</div>`;
+function fitHtml(p,y){const b=baseYarn(p,y),m=effM100(b);if(!m)return '<div class="hint">Enter the length and weight of one ball, from the label.</div>';const f=thickness(p,m);
+  const mine=`${b.strands>1||b.hold?'Together, y':'Y'}ours is ${weightName(m)}, ${Math.round(m)} m per 100 g`;if(!f)return verdict('na',weightName(m)+' weight','The pattern gives no yarn weight or gauge to compare with. Add it under the pattern’s numbers below.');
+  const src=f.t.src==='pattern'?`the pattern’s is ${f.t.m} m per 100 g`:`the pattern calls for about ${f.t.m} m per 100 g (worked out from its ${f.t.src==='weight'?'yarn weight':'gauge'})`;const pc=Math.round(Math.abs(f.d)*100);
+  if(f.k==='ok')return verdict('ok','Great match',`${mine}; ${src}.`);
+  const two=!(b.strands>1)&&!b.hold&&f.thin?thickness(p,m/2):null;
+  if(f.k==='near')return verdict('near',f.thin?'A little thin':'A little thick',`${mine}; ${src}. Expect stitches about ${pc}% ${f.thin?'narrower':'wider'}, so the swatch decides.`);
+  return verdict('no',f.thin?'Too thin':'Too thick',`${mine}; ${src}. Stitches would be about ${pc}% ${f.thin?'narrower':'wider'}. ${two&&two.k!=='no'?'Held double, it would work.':f.thin?'Look for a thicker yarn.':'Look for a thinner yarn.'}`)}
+
+/* ---- how much ---- */
+function needM(p,y){const n=needYd(p,y);if(n)return {m:n*YD,src:'pattern'};const s=specOf(p),L=s.len&&s.len[y.role];if(L){const v=Array.isArray(L)?L[p.sizeIdx||0]:L;if(v)return {m:v,src:'pattern'}}
+  const e=yardage(p).find(x=>x.name===y.role);return e&&e.estYd>0?{m:e.estYd*YD,src:'estimate'}:null}
+const stashOf=id=>(db.stash||[]).find(s=>s.id===id);
+const stashM=s=>(s.balls||0)*(s.bM||0);
+/* yarn already promised to other unfinished projects */
+function stashFree(s,p){let used=0;db.projects.forEach(q=>{if(q===p||q.status==='finished'||q.status==='frogged')return;(q.yarns||[]).forEach(y=>{if(y.stashId===s.id){const n=needM(q,y);if(n)used+=n.m*(y.strands||1)}})});return Math.max(0,stashM(s)-used)}
+function shopping(p){const by=new Map();(p.yarns||[]).forEach(y=>{const b=baseYarn(p,y),n=needM(p,y);const add=(name,bM,m,hex,part,own)=>{const key=name.trim()?name.trim().toLowerCase()+'|'+Math.round(bM||0)+'|'+(own?own.id:''):y.role+part;const e=by.get(key)||{name:name.trim()||y.role+(part?' (second strand)':''),roles:[],hex,bM,m:0,est:false,miss:false,own};if(!e.roles.includes(y.role))e.roles.push(y.role);if(m)e.m+=m;else e.miss=true;if(n&&n.src==='estimate')e.est=true;by.set(key,e)};
+    add(y.name||'',b.bM,n?n.m*(b.strands||1):0,y.hex,'',y.stashId?stashOf(y.stashId):null);if(b.hold)add(b.hName||'',b.hM,n?n.m:0,y.hex,'2',null)});
+  return [...by.values()].map(e=>{const have=e.own?stashFree(e.own,p):0;const f=k=>e.bM&&e.m?Math.max(0,Math.ceil((e.m*k-have)/e.bM-.001)):null;return {...e,have,buy:f(1),safe:f(e.est?1.25:1.1)}})}
+function shopHtml(p){const L=shopping(p);if(!L.length)return '';const any=L.some(e=>e.buy!==null),est=L.some(e=>e.est&&!e.miss),sz=sizeName(p);
+  return `<table class="tbl shop"><thead><tr><th>Yarn</th><th>Needs</th><th>Buy</th><th>To be safe</th></tr></thead><tbody>${L.map(e=>`<tr><td><span class="row" style="gap:8px;flex-wrap:nowrap"><i class="dot" style="background:${e.hex}"></i><span><b>${esc(e.name)}</b>${e.roles.join()!==e.name?`<div class="mu">${esc(e.roles.join(', '))}</div>`:''}${e.own?`<div class="mu">${showLen(e.have)} in your stash</div>`:''}</span></span></td><td class="m">${e.miss?'?':(e.est?'at least ':'')+showLen(e.m)}</td>${e.miss||e.buy===null?`<td class="m">?</td><td class="m">?</td>`:e.own&&!e.safe?`<td colspan="2"><b style="color:var(--ok)">You have enough</b></td>`:`<td><b class="big">${e.buy}</b> ball${e.buy===1?'':'s'}</td><td><b class="big">${e.safe}</b> ball${e.safe===1?'':'s'}</td>`}</tr>`).join('')}</tbody></table>
+  <p class="hint">${sz?`For size ${esc(sz)}. `:''}${any?(est?'“At least” amounts are counted from the charts and written rows and can run well low; enter the pattern’s own amount to replace them. To be safe adds 25% to those and 10% to the rest.':'To be safe adds 10%. Buy it all at once, from one dye lot.'):'Ball counts appear once the ball length and the pattern’s amount are filled in.'}</p>`}
+function hexDist(a,b){const f=h=>[1,3,5].map(i=>parseInt((h||'#888888').slice(i,i+2),16)||0);const [r,g,l]=f(a),[R,G,L]=f(b),m=(r+R)/2;return Math.sqrt((2+m/256)*(r-R)**2+4*(g-G)**2+(2+(255-m)/256)*(l-L)**2)}
+function stashPicks(p,y){const n=needM(p,y);return (db.stash||[]).filter(s=>s.bM&&s.bG&&s.id!==y.stashId).map(s=>{const f=thickness(p,s.bM/s.bG*100),free=stashFree(s,p),near=hexDist(s.hex,y.hex)<130;return {s,f,free,near,enough:n&&n.src==='pattern'?free>=n.m*1.1?2:free>=n.m?1:0:-1}}).filter(x=>x.free>1&&(!x.f||x.f.k!=='no')&&x.enough!==0)
+  .sort((a,b)=>(b.near-a.near)||((b.f&&b.f.k==='ok')-(a.f&&a.f.k==='ok'))||b.enough-a.enough).slice(0,3)}
+function picksHtml(p,y,i){const L=stashPicks(p,y);const own=y.stashId&&stashOf(y.stashId);
+  return (own?`<div class="pick on"><i style="background:${own.hex}"></i><span><b>${esc(own.name)}</b> from your stash</span><button class="btn" data-act="su-unstash" data-i="${i}">Use another yarn</button></div>`:'')+L.map(x=>`<div class="pick"><i style="background:${x.s.hex}"></i><span><b>${esc(x.s.name)}</b><div class="mu">In your stash: ${showLen(x.free)}${x.f?x.f.k==='ok'?', great weight':', close in weight':''}${x.near?', similar color':''}. ${x.enough===2?'Enough, with some spare.':x.enough===1?'Just enough, with little spare.':'Check the pattern’s amount first.'}</div></span><button class="btn" data-act="su-stash" data-i="${i}" data-id="${x.s.id}">Use it</button></div>`).join('')}
+function contrastHtml(p){const c=setupChart(p);if(!c)return '';const L=[...new Set(c.cells.flat().filter(x=>x[1]!=='ns'&&x[1]!=='cut').map(x=>x[0]))].map(k=>c.palette[k]).filter(Boolean);const lt=h=>{const y=lum(h);return Math.cbrt(Math.pow(y,2.2))*116};const bad=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(hexDist(L[i].hex,L[j].hex)<90&&Math.abs(lt(L[i].hex)-lt(L[j].hex))<12)bad.push([L[i].name,L[j].name]);
+  return bad.length?verdict('near','Some colors are close',bad.slice(0,3).map(b=>esc(yarnLabel(p,b[0]))+' and '+esc(yarnLabel(p,b[1]))).join('; ')+(bad.length>3?`; and ${bad.length-3} more`:'')+' may blend together when knitted.'):''}
+
+/* ---- swatch ---- */
+function gaugeOf(p){const t=(p.gauge||'').replace(/,(\d)/g,'.$1');const s=t.match(/(\d+(?:\.\d+)?)\s*(?:sts?\b|stitches)/i);if(!s)return null;const r=t.match(/(\d+(?:\.\d+)?)\s*(?:rows?|rnds?|rounds?)\b/i);const q=t.match(/(?:=|\bper\b|\bin\b|\bover\b|\/)\s*(\d+(?:\.\d+)?)\s*(cm|"|”|in\b|inch)/i);const per=q?(+q[1])*(/^cm/i.test(q[2])?1:IN):10;return {sts:+s[1],rows:r?+r[1]:0,per,label:q?q[1]+(/^cm/i.test(q[2])?' cm':' in'):'10 cm'}}
+const NEEDLES=[[2,0],[2.25,1],[2.5,1.5],[2.75,2],[3,2.5],[3.25,3],[3.5,4],[3.75,5],[4,6],[4.5,7],[5,8],[5.5,9],[6,10],[6.5,10.5],[7,10.75],[8,11],[9,13],[10,15],[12,17],[15,19]];
+const ndl=m=>{const n=NEEDLES.find(x=>x[0]===m);return m+' mm'+(n&&m!==7?` (US ${n[1]})`:'')};
+function mainNeedle(p){const mm=t=>[...(t||'').matchAll(/(\d+(?:[.,]\d+)?)\s*mm\b/g)].map(m=>pnum(m[1])).filter(x=>x>=1.5&&x<=25);const g=mm(p.gauge);if(g.length)return g[0];const a=mm(p.needles);if(a.length)return Math.max(...a);const u=(p.needles||'').match(/US\s*#?\s*(\d+(?:\.5)?)/i);const n=u&&NEEDLES.find(x=>x[1]===+u[1]);return n?n[0]:0}
+/* width change after washing, as a share. Rules of thumb, not measurements: the page says so and lets the knitter change them */
+const FIBERS={'':['Not sure',0],wool:['Wool, not superwash',.01],sw:['Superwash wool',.03],alpaca:['Alpaca or alpaca blend',.03],mohair:['Wool with silk mohair',.01],cotton:['Cotton',.02],linen:['Linen or linen blend',.03],acrylic:['Acrylic',.01]};
+function swatch(p){const w=p.swatch||{},g=gaugeOf(p);if(!g||!(w.sts>0&&w.w>0))return null;const sts=w.sts/w.w*g.per,rows=w.rows>0&&w.h>0?w.rows/w.h*g.per:0;const grow=w.washed?0:growOf(p);return {g,sts,rows,off:sts/g.sts-1,roff:rows&&g.rows?rows/g.rows-1:null,err:.5/w.sts,small:w.w<9.5,washed:!!w.washed,grow,scale:g.sts/sts*(1+grow)}}
+const growOf=p=>{const w=p.swatch||{};return w.grow!==undefined&&w.grow!==''?(+w.grow||0)/100:(FIBERS[w.fiber||'']||FIBERS[''])[1]};
+function swatchHtml(p){const g=gaugeOf(p),x=swatch(p);if(!g)return verdict('na','The pattern’s gauge is missing','Add it under the pattern’s numbers below.');if(!x)return `<div class="hint">Count the stitches across a flat part of the swatch, away from the edges, and measure how wide they are.</div>`;
+  const n0=+(p.swatch.needle||mainNeedle(p))||0;const at=NEEDLES.findIndex(z=>z[0]>=n0),a=Math.abs(x.off),tight=x.off>0,steps=a<=.075?1:2;const to=n0&&at>=0?NEEDLES[clamp(at+(tight?steps:-steps),0,NEEDLES.length-1)][0]:0;
+  const got=`You get <b>${r1(x.sts)}</b> stitches over ${x.g.label}; the pattern wants <b>${x.g.sts}</b>.`;const why=tight?'Your stitches are too small':'Your stitches are too big';let h;
+  if(a<=.025)h=verdict('ok','Gauge is right',got);
+  else if(a<=.125)h=verdict('near',(tight?'Go up':'Go down')+(steps>1?' two needle sizes':' a needle size'),`${got} ${why}.${to&&to!==n0?` Try ${ndl(to)}${n0?' instead of '+ndl(n0):''}`:' Try the next needle'} and swatch again.`);
+  else h=verdict('no',tight?'Try a thicker yarn':'Try a thinner yarn',`${got} That is ${Math.round(a*100)}% off, more than a needle change usually fixes without the fabric turning ${tight?'loose':'stiff'}.`);
+  const notes=[];if(x.roff!==null&&Math.abs(x.roff)>.05)notes.push(`Rows: ${r1(x.rows)} over ${x.g.label}, the pattern has ${x.g.rows}. Where the pattern says “until it measures”, you are fine. Where it counts rows or follows a chart, your piece will be about ${Math.round(Math.abs(1/(1+x.roff)-1)*100)}% ${x.roff>0?'shorter':'longer'}.`);
+  if(x.small)notes.push(`Half a stitch miscounted over this width is a ${r1(x.err*100)}% error. Measuring over ${imp()?'4 in':'10 cm'} or more is more reliable.`);
+  if(!x.washed)notes.push('Wash and dry the swatch the way you will wash the finished piece, then measure again.');
+  return h+notes.map(t=>`<p class="hint">${t}</p>`).join('')}
+
+/* ---- size ---- */
+const EASES={chest:[['design','As the pattern intends'],['-2.5','Tight, 1 in smaller than me'],['4','Close, 1 to 2 in bigger'],['7.5','Standard, 2 to 4 in bigger'],['12.5','Loose, 4 to 6 in bigger'],['18','Oversized, 6 in or more bigger'],['custom','My own number']],other:[['design','As the pattern intends'],['0','Same as me'],['-2','A little snug'],['custom','My own number']]};
+const cmText=t=>imp()?t:t.replace('1 in smaller','2.5 cm smaller').replace('1 to 2 in','2.5 to 5 cm').replace('2 to 4 in','5 to 10 cm').replace('4 to 6 in','10 to 15 cm').replace('6 in or more','15 cm or more');
+function designEase(p){const s=specOf(p);if(s.ease!==undefined)return {e:+s.ease,src:'pattern'};if(s.finished&&s.body&&s.finished.length===s.body.length){const d=s.finished.map((f,i)=>f-(s.body[i][0]+s.body[i][1])/2);return {e:r1(d.reduce((a,b)=>a+b,0)/d.length),src:'sizes'}}return {e:{chest:7.5,head:-3,foot:-2}[s.measure],src:'usual'}}
+function sizeAdvice(p){const s=specOf(p),f=p.fit||{},N=sizesOf(p);if(!(f.body>0)||!N.length)return null;const x=swatch(p),k=x?x.scale:1,D=designEase(p),mode=f.mode||'design';const ease=mode==='design'?D.e:mode==='custom'?(+f.ease||0):+mode;
+  const F=s.finished&&s.finished.length===N.length?s.finished:null;
+  if(!F){if(!s.body||s.body.length!==N.length)return {none:true};const d=s.body.map(b=>f.body<b[0]?b[0]-f.body:f.body>b[1]?f.body-b[1]:0);const best=d.indexOf(Math.min(...d));return {best,bodyOnly:true,rows:N.map((n,i)=>({n,i,body:s.body[i]})),D,ease,out:d[best]>5}}
+  const want=f.body+ease,rows=N.map((n,i)=>({n,i,fin:F[i],mine:F[i]*k,body:s.body&&s.body[i],gap:F[i]*k-want}));const ord=rows.slice().sort((a,b)=>Math.abs(a.gap)-Math.abs(b.gap)||a.i-b.i),fits=x=>x&&x.body&&f.body>=x.body[0]&&f.body<=x.body[1];let b=ord[0],c=ord[1];const near0=c&&Math.abs(c.gap)-Math.abs(b.gap)<Math.abs(c.mine-b.mine)*.25;/* a near tie goes to the size the designer lists for this body */if(near0&&fits(c)&&!fits(b))[b,c]=[c,b];const step=c?Math.abs(c.mine-b.mine):0;
+  return {best:b.i,rows,D,ease,want,k,x,mode,between:c&&Math.abs(Math.abs(c.gap)-Math.abs(b.gap))<step*.25&&Math.sign(c.gap)!==Math.sign(b.gap)?c:null,out:Math.abs(b.gap)>Math.max(step*.75,2)?Math.sign(b.gap):0}}
+const easeText=c=>Math.abs(c)<.3?'same as you':showSiz(Math.abs(c))+(c>0?' bigger than you':' smaller than you');
+function sizeHtml(p){const N=sizesOf(p),s=specOf(p),M=MEAS[s.measure]||MEAS.chest,A=sizeAdvice(p),cur=p.sizeIdx||0,f=p.fit||{};if(N.length<2)return `<div class="hint">This pattern comes in one size.${s.finished?` It finishes at ${showSiz(s.finished[0]*(swatch(p)||{scale:1}).scale)} around at ${swatch(p)?'your':'the pattern’s'} gauge.`:''}</div>`;
+  const pick=(i,l,x)=>`<button class="btn ${f.set&&cur===i?'ok':x?'':'pri'}" data-act="su-size" data-i="${i}">${f.set&&cur===i?I.check+'Making '+esc(N[i]):l+' '+esc(N[i])}</button>`;let h='';
+  if(!A)h=`<div class="hint">Enter your ${M.l} measurement to get a size.</div>`;
+  else if(A.none)h=verdict('na','The size table is missing',`Add the finished ${M.l} for each size under the pattern’s numbers below, or tap a size here.`);
+  else{const b=A.rows[A.best];const t=`Make size ${esc(b.n)}`;let w;
+    if(A.bodyOnly)w=`The pattern lists size ${esc(b.n)} for a ${b.body.map(showSiz).join(' to ')} ${M.l}. It gives no finished size, so ease and your gauge are not in this.`;
+    else{w=`It should finish at about <b>${showSiz(b.mine)}</b>, ${easeText(b.mine-f.body)}. You are aiming for ${showSiz(A.want)}.`;
+      if(A.mode==='design'&&A.D.src==='usual')w+=` The pattern does not say how much ease it intends, so this uses a usual amount for ${s.measure==='chest'?'a sweater':s.measure==='head'?'a hat':'socks'}.`;}
+    h=verdict(A.out?'near':'ok',t,w)+`<div class="row" style="margin:10px 0">${pick(A.best,'Use size')}${A.between?pick(A.between.i,'Use size',1):''}</div>`;
+    if(A.between)h+=`<p class="hint">You are between two sizes. Size ${esc(A.between.n)} would finish at ${showSiz(A.between.mine)}, ${easeText(A.between.mine-f.body)}.</p>`;
+    if(A.out&&!A.bodyOnly)h+=`<p class="hint">Even the closest size is ${showSiz(Math.abs(b.gap))} ${b.gap>0?'bigger':'smaller'} than you are aiming for.</p>`;
+    if(!A.bodyOnly){const x=A.x,why=[];if(x)why.push(Math.abs(x.off)<.005?'your gauge matches':`your gauge makes everything about ${Math.round(Math.abs(1/(1+x.off)-1)*100)}% ${x.off>0?'smaller':'bigger'}`);if(x&&x.grow)why.push(`${r1(x.grow*100)}% is added for stretch when it is washed, which is a rough guess`);
+      h+=`<p class="hint">${x?why.join(', and ').replace(/^./,c=>c.toUpperCase())+'. '+(x.washed?'Your swatch is washed, so its stretch is already measured and nothing is added.':'A washed swatch replaces that guess with a measurement.'):`This assumes you match the pattern’s gauge.${growOf(p)?` If the yarn also stretches ${r1(growOf(p)*100)}% in the wash, it would finish nearer ${showSiz(b.mine*(1+growOf(p)))}.`:''} Add a swatch above for your real numbers.`}${x&&Math.abs(x.off)>.05?' Lengths and yarn needs shift too, so matching the gauge is safer than changing size.':''}</p>`}}
+  const R=A&&A.rows?A.rows:N.map((n,i)=>({n,i,fin:s.finished&&s.finished.length===N.length?s.finished[i]:0,body:s.body&&s.body.length===N.length?s.body[i]:null}));const hb=R.some(r=>r.body),hf=R.some(r=>r.fin),hm=R.some(r=>r.mine);
+  return h+`<table class="tbl szt"><thead><tr><th>Size</th>${hb?'<th>Fits</th>':''}${hf?'<th>Pattern</th>':''}${hm?'<th>Yours</th><th>On you</th>':''}</tr></thead><tbody>${R.map(r=>`<tr data-act="su-size" data-i="${r.i}" class="${f.set&&cur===r.i?'cur':''}"><td><b>${esc(r.n)}</b>${A&&A.best===r.i?' <span class="tag">best</span>':''}</td>${hb?`<td class="m">${r.body?[...new Set(r.body)].map(c=>outSiz(c)).join('–')+' '+sizU():''}</td>`:''}${hf?`<td class="m">${r.fin?showSiz(r.fin):''}</td>`:''}${hm?`<td class="m">${showSiz(r.mine)}</td><td class="m">${r.mine-f.body>=0?'+':'−'}${showSiz(Math.abs(r.mine-f.body))}</td>`:''}</tr>`).join('')}</tbody></table>`}
+
+/* ---- what it will look like ---- */
+function setupChart(p){const u=c=>chartColorsUsed(c);const L=p.charts.filter(c=>u(c)>1);const pick=p.charts.find(c=>c.id===ui.suChart);const gaps=c=>c.cells.some(r=>r.some(isNs))?1:0;return pick||L.sort((a,b)=>gaps(a)-gaps(b)||u(b)-u(a)||b.cols*b.rows-a.cols*a.rows)[0]||null}
+function drawFabric(cv){const p=P();if(!p)return;const c=setupChart(p),g=cv.getContext('2d'),G=gaugeOf(p);const asp=G&&G.rows?clamp(G.sts/G.rows,.6,1.05):.78;
+  const box=(cv.parentElement||{}).clientWidth||340,W=Math.min(1400,Math.round(box*Math.min(devicePixelRatio||1,2)));let cells,top=false;
+  if(c){cells=c.cells;top=c.topDown}else{const n=Math.max(1,p.yarns.length);cells=Array.from({length:n*6},(_,r)=>Array.from({length:32},()=>[Math.floor(r/6),'']))}
+  const pal=c?c.palette:p.yarns,cols=c?c.cols:32;/* small motifs repeat across and up, so they read as fabric */const tx=c&&cols<40?Math.ceil(48/cols):1,R=cells.length,ty=c&&R<24?Math.ceil(30/R):c?1:Math.ceil(24/R);
+  const w=W/(cols*tx),h=w*asp,H=Math.round(h*R*ty);cv.width=W;cv.height=Math.max(1,H);cv.style.width='100%';g.clearRect(0,0,W,H);const sh=(hex,k)=>{const f=i=>clamp(Math.round((parseInt((hex||'#cccccc').slice(i,i+2),16)||0)*k),0,255);return `rgb(${f(1)},${f(3)},${f(5)})`};const D={};
+  for(let r=0;r<R*ty;r++){const row=cells[r%R];const y=top?r*h:H-(r+1)*h;for(let k=0;k<cols*tx;k++){const x=row[k%cols];if(!x||x[1]==='ns')continue;const hex=x[1]==='cut'?'#E06666':(pal[x[1]==='dup'?x[2]:x[0]]||{hex:'#cccccc'}).hex;const X=k*w;
+      if(w<5){g.fillStyle=hex;g.fillRect(X,y,w+.6,h+.6);continue}
+      const d=D[hex]=D[hex]||[sh(hex,.68),sh(hex,.93)];g.fillStyle=d[0];g.fillRect(X,y,w+.6,h+.6);
+      if(x[1]==='p'){g.fillStyle=hex;g.beginPath();g.ellipse(X+w/2,y+h/2,w*.48,h*.3,0,0,7);g.fill();continue}
+      [[0,1],[1,-1]].forEach(([o,s],q)=>{const a=X+o*w;g.fillStyle=q?d[1]:hex;g.beginPath();g.moveTo(a+s*w*.03,y-h*.22);g.quadraticCurveTo(a+s*w*.36,y-h*.1,a+s*w*.48,y+h*.62);g.lineTo(a+s*w*.48,y+h*1.02);g.quadraticCurveTo(a+s*w*.1,y+h*.8,a+s*w*.03,y+h*.42);g.closePath();g.fill()})}}}
+
+/* ---- the page ---- */
+function setupState(p){const y=(p.yarns||[]).map(x=>baseYarn(p,x));return {yarn:y.length>0&&y.every(b=>effM100(b)>0),sw:!!swatch(p),size:sizesOf(p).length<2||!!(p.fit&&p.fit.set)}}
+function setupOuts(p){const S=setupState(p),o={};(p.yarns||[]).forEach((y,i)=>{o['su-fit-'+i]=(p.sameYarn!==false&&i>0&&!y.stashId)?'':fitHtml(p,y);o['su-pick-'+i]=picksHtml(p,y,i)});
+  o['su-shop']=shopHtml(p);o['su-con']=contrastHtml(p);o['su-sw']=swatchHtml(p);o['su-size']=sizeHtml(p);
+  const miss=[!S.yarn&&'yarn',!S.sw&&'swatch',!S.size&&'size'].filter(Boolean);
+  o['su-bar']=p.setupDone===false?`<span class="su-chk">${[['Yarn',S.yarn],['Swatch',S.sw],['Size',S.size]].map(([l,k])=>`<span class="${k?'on':''}">${k?I.check:''}${l}</span>`).join('')}</span>${miss.length?`<button class="btn" data-act="su-start" data-miss="${miss.join(', ')}">Start without ${miss.length>1?'finishing':miss[0]==='size'?'a size':miss[0]==='swatch'?'a swatch':'yarn details'}</button>`:`<button class="btn pri big" data-act="su-start">Start project</button>`}`:`<span></span><button class="btn pri" data-act="nav" data-v="over">Done</button>`;
+  return o}
+function setupRefresh(){const p=P();if(!p||ui.view!=='setup')return;const o=setupOuts(p);Object.entries(o).forEach(([k,h])=>{const e=document.getElementById(k);if(e&&e.dataset.h!==String(h.length)+h.slice(-60)+h.slice(0,200)){e.innerHTML=h;e.dataset.h=String(h.length)+h.slice(-60)+h.slice(0,200)}});const cv=$('#suPv');if(cv)drawFabric(cv)}
+const suIn=(k,val,ph,x='')=>`<input data-su="${k}" value="${esc(val??'')}" placeholder="${esc(ph||'')}" ${x}>`;
+const NUMI='inputmode="decimal" autocomplete="off"';
+function setupView(){const p=P();if(!p.yarns.length){p.yarns.push({role:'Main yarn',name:'',hex:'#B9A7FF',yards:0})}const o=setupOuts(p),s=specOf(p),M=MEAS[s.measure]||MEAS.chest,w=p.swatch||{},f=p.fit||{},same=p.sameYarn!==false,many=p.yarns.length>1,out=(k,c='')=>`<div id="${k}" class="${c}">${o[k]||''}</div>`;const g=gaugeOf(p),N=sizesOf(p);
+  const colored=p.charts.filter(c=>chartColorsUsed(c)>1),pc=setupChart(p);const mode=f.mode||'design';const D=designEase(p);
+  const ball=(y,i)=>`<div class="su3"><div class="f"><label>Length of one ball, ${lenU()}</label>${suIn('y|'+i+'|bM',outLen(y.bM),imp()?'219':'200',NUMI)}</div><div class="f"><label>Weight of one ball, g</label>${suIn('y|'+i+'|bG',y.bG||'','50',NUMI)}</div><div class="f"><label>Strands held together</label><select data-su="y|${i}|strands">${[1,2,3].map(n=>`<option value="${n}" ${(y.strands||1)===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+    <label class="switch"><span>Knit it together with a second yarn, such as mohair</span><input type="checkbox" data-su="y|${i}|hold" ${y.hold?'checked':''}></label>
+    ${y.hold?`<div class="su3"><div class="f"><label>Second yarn</label>${suIn('y|'+i+'|hName',y.hName||'','Silk mohair')}</div><div class="f"><label>Length of one ball, ${lenU()}</label>${suIn('y|'+i+'|hM',outLen(y.hM),imp()?'230':'210',NUMI)}</div><div class="f"><label>Weight of one ball, g</label>${suIn('y|'+i+'|hG',y.hG||'','25',NUMI)}</div></div>`:''}`;
+  const yarn=(y,i)=>{const own=!!y.stashId,n=needM(p,y);return `<div class="su-y"><div class="su-yh"><input type="color" data-su="y|${i}|hex" value="${esc(y.hex||'#cccccc')}" aria-label="Color for ${esc(y.role)}"><div class="f"><label>${many?esc(y.role)+': yarn':'Yarn'} and color</label>${suIn('y|'+i+'|name',y.name,'Your yarn')}</div><div class="f su-need"><label>Pattern needs, ${lenU()}</label>${suIn('y|'+i+'|need',n&&n.src==='pattern'?Math.round(imp()?n.m/YD:n.m):'',n?'at least '+Math.round(imp()?n.m/YD:n.m):'?',NUMI)}</div></div>
+    ${own||(same&&i>0)?'':ball(y,i)}${out('su-fit-'+i)}${out('su-pick-'+i)}</div>`};
+  return [`<h1>${esc(p.name)}<small>${p.setupDone===false?'Get ready':'Yarn, swatch, size'}</small></h1><button class="btn" data-act="su-units">${imp()?'in, yd':'cm, m'}</button>`,
+  `<div class="su"><p class="su-lead">${p.setupDone===false?'Check your yarn, gauge and size before you cast on. Anything you leave blank can wait.':'Changes here update the project’s yarns, colors and size.'}</p>
+  <section class="card"><h2>1. Yarn</h2>${many?`<label class="switch"><span>All colors are the same kind of yarn</span><input type="checkbox" data-su="p|sameYarn" ${same?'checked':''}></label>`:''}${p.yarns.map(yarn).join('')}
+    <div class="eyebrow su-h">How much to buy</div>${out('su-shop')}
+    <div class="eyebrow su-h">Roughly how it will look</div>${colored.length>1?`<div class="row" style="gap:6px;margin-bottom:8px">${colored.slice(0,8).map(c=>`<button class="btn ${c===pc?'on':''}" data-act="su-chart" data-id="${c.id}" style="padding:6px 10px;font-size:12px">${esc(c.name.split(' (')[0])}</button>`).join('')}</div>`:''}<div class="su-pv"><canvas id="suPv"></canvas></div>${out('su-con')}<div class="row" style="margin-top:8px">${ext(ravPattern(p)||ravFind(p),ravPattern(p)?'Yarns others used, on Ravelry':'Find it on Ravelry')}</div><p class="hint">${pc?'Drawn from the pattern’s chart in your colors. Change a color above to try another.':'This pattern has no color chart, so this only shows your colors as plain knitting.'}</p></section>
+  <section class="card"><h2>2. Gauge swatch</h2>${g?`<p class="su-sub">The pattern’s gauge: <b>${esc(p.gauge)}</b>${mainNeedle(p)&&!/mm/.test(p.gauge)?`, on about ${ndl(mainNeedle(p))}`:''}</p>`:''}
+    <div class="su4"><div class="f"><label>Stitches counted</label>${suIn('w|sts',w.sts||'',g?String(Math.round(g.sts)):'',NUMI)}</div><div class="f"><label>Across, ${sizU()}</label>${suIn('w|w',outSiz(w.w),imp()?'4':'10',NUMI)}</div><div class="f"><label>Rows counted</label>${suIn('w|rows',w.rows||'',g&&g.rows?String(Math.round(g.rows)):'',NUMI)}</div><div class="f"><label>Up, ${sizU()}</label>${suIn('w|h',outSiz(w.h),imp()?'4':'10',NUMI)}</div></div>
+    <div class="su3"><div class="f"><label>Needle you used</label><select data-su="w|needle"><option value="">${mainNeedle(p)?ndl(mainNeedle(p)):'Choose'}</option>${NEEDLES.filter(n=>n[0]!==mainNeedle(p)).map(n=>`<option value="${n[0]}" ${+w.needle===n[0]?'selected':''}>${ndl(n[0])}</option>`).join('')}</select></div><div class="f"><label>Fiber</label><select data-su="w|fiber">${Object.entries(FIBERS).map(([k,x])=>`<option value="${k}" ${(w.fiber||'')===k?'selected':''}>${x[0]}</option>`).join('')}</select></div><div class="f"><label>Stretch in the wash, %</label>${suIn('w|grow',w.grow??'',String(r1(growOf({swatch:{fiber:w.fiber}})*100)),NUMI+(w.washed?' disabled':''))}</div></div>
+    <label class="switch"><span>I washed and dried the swatch before measuring</span><input type="checkbox" data-su="w|washed" ${w.washed?'checked':''}></label>${out('su-sw')}</section>
+  <section class="card"><h2>3. Size</h2>${N.length>1?`<div class="su3"><div class="f"><label>${M.l==='chest'?'Chest':M.l==='head'?'Head':'Foot'}, all the way around, ${sizU()}</label>${suIn('f|body',outSiz(f.body),imp()?{chest:'36',head:'22',foot:'9'}[s.measure]:{chest:'92',head:'56',foot:'23'}[s.measure],NUMI)}</div><div class="f"><label>How it should fit</label><select data-su="f|mode">${(s.measure==='chest'?EASES.chest:EASES.other).map(([k,l])=>`<option value="${k}" ${mode===k?'selected':''}>${cmText(l)}${k==='design'&&D.src!=='usual'?` (${easeText(D.e)})`:''}</option>`).join('')}</select></div>${mode==='custom'?`<div class="f"><label>Bigger than me by, ${sizU()} (minus for smaller)</label>${suIn('f|ease',f.ease?outSizS(f.ease):'','3','autocomplete="off"')}</div>`:''}</div><p class="hint" style="margin-top:-6px">${M.how} Measure whoever will wear it.</p>`:''}${out('su-size')}</section>
+  <details class="card" ${!g||(N.length>1&&!s.finished)||!targetM100(p)||targetM100(p).src!=='pattern'?'open':''}><summary class="su-sum">The pattern’s numbers</summary><p class="hint">Read from the pattern’s text. Check them against your copy, since everything above depends on them.</p>
+    <div class="su3"><div class="f"><label>Pattern’s yarn, m per 100 g</label>${suIn('s|m100',s.m100||'','e.g. 50 g = 91 m is 182',NUMI)}</div><div class="f"><label>Yarn weight</label><select data-su="p|weight"><option value="">Not given</option>${WEIGHTS.map(x=>`<option ${(p.weight||'').toLowerCase()===x[0].toLowerCase()?'selected':''}>${x[0]}</option>`).join('')}${p.weight&&!WEIGHTS.some(x=>x[0].toLowerCase()===p.weight.toLowerCase())?`<option selected>${esc(p.weight)}</option>`:''}</select></div><div class="f"><label>Gauge</label>${suIn('p|gauge',p.gauge,'20 sts x 28 rows = 10 cm')}</div></div>
+    <div class="su3"><div class="f"><label>Sizes, in order</label>${suIn('p|sizes',p.sizes,'S, M, L')}</div><div class="f"><label>Size is based on</label><select data-su="s|measure">${Object.entries(MEAS).map(([k,x])=>`<option value="${k}" ${s.measure===k?'selected':''}>${x.l}</option>`).join('')}</select></div><div class="f"><label>Intended ease, ${sizU()}</label>${suIn('s|ease',s.ease!==undefined?outSizS(s.ease):'','not given','autocomplete="off"')}</div></div>
+    <div class="f"><label>Finished ${M.l} for each size, ${sizU()}</label>${suIn('s|finished',s.finished?s.finished.map(c=>outSiz(c)).join(', '):'',N.length?`${N.length} numbers, e.g. 36, 40, 44`:'36, 40, 44')}</div><div class="hint" id="su-finmsg"></div></details>
+  </div><div class="su-bar" id="su-bar">${o['su-bar']}</div>`]}
+const outSizS=c=>String(r1(imp()?c/IN:c)),inSizS=v=>{const t=String(v).replace('−','-').trim();const n=pnum(t.replace(/^-/,''));return (imp()?n*IN:n)*(t[0]==='-'?-1:1)};
+/* one listener for every field on the page. Selects and switches redraw the page; typing only refreshes the answers, so the keyboard stays up */
+function setupInput(el){const p=P(),[t,a,b]=el.dataset.su.split('|');const val=el.type==='checkbox'?el.checked:el.value;let full=el.tagName==='SELECT'||el.type==='checkbox';
+  if(t==='y'){const y=p.yarns[+a];if(b==='need'){const m=inLen(val),i=p.sizeIdx||0;if(sizesOf(p).length>1){const o=Array.isArray(y.need)?[...y.need]:[];o[i]=Math.round(m/YD);y.need=Array.from(o,x=>x||0)}else y.need=Math.round(m/YD)}
+    else if(b==='bM'||b==='hM')y[b]=inLen(val);else if(b==='bG'||b==='hG')y[b]=pnum(val);else if(b==='strands')y.strands=+val;else y[b]=val;if(b==='hex')syncYarns(p)}
+  else if(t==='w'){const w=p.swatch=p.swatch||{};if(a==='w'||a==='h')w[a]=inSiz(val);else if(a==='sts'||a==='rows')w[a]=pnum(val);else if(a==='grow')w.grow=val.trim()===''?'':pnum(val);else w[a]=val;if(a==='fiber')w.grow=''}
+  else if(t==='f'){const f=p.fit=p.fit||{};if(a==='body'){f.body=inSiz(val)}else if(a==='ease')f.ease=inSizS(val);else f[a]=val}
+  else if(t==='s'){const s=p.spec=p.spec||{};if(a==='m100')s.m100=pnum(val)||undefined;else if(a==='ease')s.ease=val.trim()===''?undefined:inSizS(val);else if(a==='finished'){const v=val.split(/[;\s]+|,(?!\d)|,(?=\s)/).join(' ').split(/\s+/).flatMap(x=>/^\d+(,\d+){2,}$/.test(x)?x.split(','):[x]).map(inSiz).filter(Boolean),n=sizesOf(p).length;const m=$('#su-finmsg');if(!v.length||v.length===Math.max(1,n)){s.finished=v.length?v:undefined;if(m)m.textContent=''}else if(m)m.textContent=`That is ${v.length} number${v.length===1?'':'s'}, and the pattern has ${n} size${n===1?'':'s'}.`}else s[a]=val}
+  else if(t==='p'){p[a]=val;if(a==='sizes')p.sizeIdx=clamp(p.sizeIdx||0,0,Math.max(0,sizesOf(p).length-1))}
+  save();if(full)render();else setupRefresh()}
+const needsSetup=p=>p.setupDone===undefined&&p.status==='planned'&&!(p.log||[]).length&&!p.steps.some(s=>s.done||s.rowIdx||s.planIdx)&&!p.charts.some(c=>c.prog&&(c.prog.row>1||c.prog.st>0));
+
+/* ---------- stash ---------- */
+const photoUrl=s=>PDFS['stash:'+s.id];
+function stashView(){const L=db.stash||[];return [`<h1>Stash<small>${L.length} yarn${L.length===1?'':'s'}</small></h1><button class="btn" data-act="su-units">${imp()?'in, yd':'cm, m'}</button><button class="btn pri" data-act="stash-edit">${I.plus}Add yarn</button>`,
+  L.length?`<div class="grid2">${L.map(s=>{const m=s.bM&&s.bG?s.bM/s.bG*100:0,free=stashFree(s,null),kept=stashM(s)-free,ph=photoUrl(s);const who=db.projects.filter(q=>q.status!=='finished'&&q.status!=='frogged'&&(q.yarns||[]).some(y=>y.stashId===s.id)).map(q=>q.name);
+    return `<div class="card stc" data-act="stash-edit" data-id="${s.id}"><div class="stp" style="background:${s.hex}">${ph?`<img src="${ph}" alt="">`:''}<i style="background:${s.hex}"></i></div><b>${esc(s.name)}</b><div class="mu">${[m?weightName(m):'',s.fiber&&FIBERS[s.fiber]?FIBERS[s.fiber][0]:''].filter(Boolean).join(', ')}</div><div class="stn"><b>${s.bM?showLen(stashM(s)):r1(s.balls||0)+' balls'}</b><span class="mu">${r1(s.balls||0)} ball${s.balls===1?'':'s'}${s.bG?', '+Math.round(s.balls*s.bG)+' g':''}</span></div>${who.length?`<div class="mu">${kept>1?showLen(Math.min(kept,stashM(s)))+' set aside':'Set aside'} for ${esc(who.join(', '))}</div>`:''}${s.notes?`<div class="mu stnote">${esc(s.notes)}</div>`:''}</div>`}).join('')}</div>`:
+  `<div class="empty">No yarn here yet. Add what you own and Stitchy suggests it when it suits a new project.<br><br><button class="btn pri" data-act="stash-edit">${I.plus}Add yarn</button></div>`]}
+let stashPhoto=null;
+/* shrink a photo and guess the yarn's color from its middle */
+async function readPhoto(file){const url=URL.createObjectURL(file);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);
+    const a=Math.floor(cv.width*.35),b=Math.floor(cv.height*.35),d=g.getImageData(a,b,Math.max(1,Math.floor(cv.width*.3)),Math.max(1,Math.floor(cv.height*.3))).data;const s=[0,0,0];for(let i=0;i<d.length;i+=4)for(let q=0;q<3;q++)s[q]+=d[i+q];const hex='#'+s.map(x=>Math.round(x/(d.length/4)).toString(16).padStart(2,'0')).join('');
+    return {blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',.8)),hex}}finally{URL.revokeObjectURL(url)}}
+async function pdfDel(key){try{const d=await idb();d.transaction('pdf','readwrite').objectStore('pdf').delete(key)}catch(e){}delete PDFS[key]}
+function stashSheet(id){const s=stashOf(id)||{id:'',name:'',hex:'#B9A7FF',balls:1};stashPhoto=null;const ph=s.id&&photoUrl(s);openSheet(`<h2>${s.id?'Edit yarn':'Add yarn'}</h2><input type="hidden" id="ysid" value="${s.id}">
+  <div class="row" style="margin-bottom:14px;flex-wrap:nowrap;align-items:center"><div class="stp sm" id="ysph" style="background:${s.hex}">${ph?`<img src="${ph}" alt="">`:''}</div><label class="btn">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" id="ysfile" style="display:none"></label></div>
+  <div class="su-yh"><input type="color" id="yshex" value="${esc(s.hex)}" aria-label="Color"><div class="f"><label>Yarn and color</label><input id="ysname" value="${esc(s.name)}" placeholder="Sunday, Regatta Blue"></div></div>
+  <div class="su3"><div class="f"><label>Length of one ball, ${lenU()}</label><input id="ysm" ${NUMI} value="${outLen(s.bM)}"></div><div class="f"><label>Weight of one ball, g</label><input id="ysg" ${NUMI} value="${s.bG||''}" placeholder="50"></div><div class="f"><label>Balls you have</label><input id="ysn" ${NUMI} value="${s.balls!==undefined?Math.round(s.balls*100)/100:''}" placeholder="2.5"></div></div>
+  <div class="f"><label>Fiber</label><select id="ysf">${Object.entries(FIBERS).map(([k,x])=>`<option value="${k}" ${(s.fiber||'')===k?'selected':''}>${x[0]}</option>`).join('')}</select></div>
+  <div class="f"><label>Notes</label><textarea id="ysnote" style="min-height:70px" placeholder="Dye lot, where it came from">${esc(s.notes||'')}</textarea></div>
+  <div class="row spread">${s.id?`<button class="btn bad" data-act="stash-del">Delete</button>`:'<span></span>'}<button class="btn pri" data-act="stash-save">Save</button></div>`);
+  $('#ysfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{stashPhoto=await readPhoto(f);$('#ysph').innerHTML=`<img src="${URL.createObjectURL(stashPhoto.blob)}" alt="">`;$('#yshex').value=stashPhoto.hex}catch(err){toast('Could not read that photo')}})}
+
+/* ---------- finished: what is left goes to the stash ---------- */
+function finishParts(p){const L=[];(p.yarns||[]).forEach((y,i)=>{const b=baseYarn(p,y);L.push({k:i+'a',y,name:y.name||(p.yarns.length>1?y.role:'Yarn')+' from '+p.name,hex:y.hex,bM:b.bM,bG:b.bG,own:y.stashId&&stashOf(y.stashId),used:(needM(p,y)||{m:0}).m*(b.strands||1)});if(b.hold)L.push({k:i+'b',y,name:(b.hName||'Second yarn')+(p.yarns.length>1?', '+(y.name||y.role):''),hex:y.hex,bM:b.hM,bG:b.hG,own:null,used:0})});return L}
+function finishSheet(p){const L=finishParts(p);if(!L.length)return;openSheet(`<h2>${p.status==='frogged'?'Put the yarn back in your stash':'Finished! How much yarn is left?'}</h2><p class="hint" style="margin:-8px 0 14px">Weighing what is left is the most accurate. Leave a yarn blank if there is none worth keeping.</p>
+  ${L.map(x=>`<div class="fin" data-k="${x.k}"><i style="background:${x.hex}"></i><div class="fb"><b>${esc(x.name)}</b>${x.own?'<div class="mu">From your stash. If blank, the pattern’s amount is taken off.</div>':''}<div class="row" style="gap:8px;margin-top:6px;flex-wrap:nowrap"><input class="fa" ${NUMI} placeholder="0" aria-label="Amount left of ${esc(x.name)}"><select class="fu" aria-label="Unit"><option value="g">grams</option><option value="b">balls</option><option value="l">${lenU()}</option></select></div>
+    ${x.bM&&x.bG?'':`<div class="row" style="gap:8px;margin-top:6px;flex-wrap:nowrap"><input class="fm" ${NUMI} value="${outLen(x.bM)}" placeholder="${lenU()} per ball"><input class="fg" ${NUMI} value="${x.bG||''}" placeholder="g per ball"></div>`}</div></div>`).join('')}
+  <div class="row spread" style="margin-top:14px"><button class="btn ghost" data-act="fin-skip">Not now</button><button class="btn pri" data-act="fin-save">Add to stash</button></div>`)}
+Object.assign(act,{
+  'su-units'(){db.settings.units=imp()?'cm':'in';save();render()},
+  'su-chart'(el){ui.suChart=el.dataset.id;render()},
+  'su-size'(el){const p=P();p.sizeIdx=+el.dataset.i;p.fit={...(p.fit||{}),set:true};applySize(p);save();render()},
+  'su-stash'(el){const p=P(),y=p.yarns[+el.dataset.i],s=stashOf(el.dataset.id);if(!s)return;Object.assign(y,{stashId:s.id,name:s.name,hex:s.hex,bM:s.bM,bG:s.bG,strands:1,hold:false});if(s.fiber)p.swatch={...(p.swatch||{}),fiber:s.fiber};syncYarns(p);save();render()},
+  'su-unstash'(el){const y=P().yarns[+el.dataset.i];delete y.stashId;y.name='';save();render()},
+  'su-start'(el){const p=P();if(el.dataset.miss&&!confirm('Still missing: '+el.dataset.miss+'. Start anyway? You can fill it in later from the Project page.'))return;p.setupDone=true;p.status='knitting';p.created=new Date().toISOString().slice(0,10);p.yarns.forEach(y=>{const s=y.stashId&&stashOf(y.stashId);if(s&&!y.yards)y.yards=Math.round(stashFree(s,p)/YD)});save();toast('Project started');go({view:'over'})},
+  'su-open'(){go({view:'setup'})},
+  'stash-edit'(el){stashSheet(el.dataset.id)},
+  async 'stash-save'(){const id=v('ysid');let s=stashOf(id);const name=v('ysname').trim();if(!name){toast('Give it a name');return}const L=db.stash=db.stash||[];if(!s){s={id:uid(),added:Date.now()};L.unshift(s)}Object.assign(s,{name,hex:v('yshex'),bM:inLen(v('ysm')),bG:pnum(v('ysg')),balls:pnum(v('ysn')),fiber:v('ysf'),notes:v('ysnote').trim()});const ph=stashPhoto;stashPhoto=null;save();closeSheet();if(ph)try{await pdfPut('stash:'+s.id,ph.blob)}catch(e){toast('Could not store the photo')}render()},
+  'stash-del'(){const id=v('ysid');if(!confirm('Delete this yarn from your stash?'))return;db.stash=db.stash.filter(s=>s.id!==id);db.projects.forEach(p=>(p.yarns||[]).forEach(y=>{if(y.stashId===id)delete y.stashId}));pdfDel('stash:'+id);save();closeSheet();render()},
+  'fin-open'(){finishSheet(P())},
+  'fin-skip'(){closeSheet()},
+  'fin-save'(){const p=P(),L=finishParts(p);db.stash=db.stash||[];let n=0;$$('.fin').forEach(r=>{const x=L.find(q=>q.k===r.dataset.k);const a=$('.fa',r).value.trim(),u=$('.fu',r).value;const bM=x.bM||inLen(($('.fm',r)||{}).value),bG=x.bG||pnum(($('.fg',r)||{}).value);
+      if(a===''){if(x.own&&p.status!=='frogged'){const o=x.own;o.balls=Math.max(0,Math.round((o.balls-(o.bM?x.used/o.bM:0))*100)/100);if(!o.balls)db.stash=db.stash.filter(q=>q!==o)}return}
+      const q=pnum(a);let balls=u==='b'?q:u==='g'?(bG?q/bG:0):(bM?inLen(a)/bM:0);let g=bG,m=bM;if(!balls&&q&&u==='g'){balls=1;g=q;m=0}if(!balls&&q&&u==='l'){balls=1;m=inLen(a);g=0}balls=Math.round(balls*100)/100;
+      if(x.own){if(balls){x.own.balls=balls;n++}else db.stash=db.stash.filter(z=>z!==x.own)}else if(balls){db.stash.unshift({id:uid(),name:x.name,hex:x.hex,bM:m,bG:g,balls,fiber:(p.swatch||{}).fiber||'',notes:'Left over from '+p.name,added:Date.now()});n++}});
+    p.yarns.forEach(y=>delete y.stashId);p.leftovers=true;if(p.status!=='frogged')p.status='finished';save();closeSheet();toast(n?`${n} yarn${n===1?'':'s'} in your stash`:'Finished');go({view:n?'stash':'over',pid:n?null:p.id})}});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.su&&P())setupInput(e.target)});
+
+/* ---------- time at the needles ----------
+   Time counts between two check-offs in the same project when the gap is short enough to be knitting: up to 30 minutes with Stitchy on screen
+   the whole time, 15 if it was in the background. Longer gaps are breaks. Jumps (holding a cell, ticking many rows at once) count neither time nor rows.
+   p.time = {s seconds, rows, steps:{id:{s,rows}}, log:[one entry per sitting {t,e,s,cs,cst,rs,rr}]} ; c = charts in stitches, r = written rows */
+let CLK={pid:null,t:0,hid:false,bulk:false};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')CLK.hid=true;else if(db&&(ui.view==='work'||ui.view==='chart'))clockStart()});
+const GAP=()=>(CLK.hid?15:30)*60e3;
+function timeOf(p){if(!p.time){/* earlier check-offs were logged as row times only */const L=(p.log||[]).slice().sort((a,b)=>a-b);let s=0,rows=0;for(let i=1;i<L.length;i++){const g=L[i]-L[i-1];if(g>0&&g<15*60e3){s+=g/1000;rows++}}p.time={s:Math.round(s),rows,steps:{},log:[]}}return p.time}
+function clockStart(){const n=Date.now();if(CLK.pid!==ui.pid||n-CLK.t>GAP())CLK={pid:ui.pid,t:n,hid:false,bulk:false}}
+function clock(kind,n,rows){const p=P();if(!p)return;const T=timeOf(p),now=Date.now();const gap=CLK.pid===p.id?now-CLK.t:Infinity;const ok=gap<=GAP();const bulk=CLK.bulk;CLK={pid:p.id,t:now,hid:false,bulk};if(bulk||n===null)return;
+  const s=ok?gap/1000:0;let e=T.log[T.log.length-1];if(!e||!ok&&now-e.e>GAP()){if(!ok&&n<=0)return;e={t:now-s*1000,e:now,s:0,cs:0,cst:0,rs:0,rr:0};T.log.push(e);if(T.log.length>400)T.log.shift()}
+  /* work whose time was not seen (first tap after a break) would make the pace look faster than it is, so it is left out of the pace */
+  e.e=now;e.s+=s;T.s+=s;if(kind==='c'){e.cs+=s;if(ok)e.cst=Math.max(0,e.cst+n)}else if(kind==='r'){e.rs+=s;if(ok)e.rr=Math.max(0,e.rr+n)}
+  if(ok&&rows)T.rows=Math.max(0,T.rows+rows);const id=ui.stepId||(C()&&(stepOfChart(p,C())||{}).id);if(id){const q=T.steps[id]=T.steps[id]||{s:0,rows:0};q.s+=s;if(ok&&rows)q.rows=Math.max(0,q.rows+rows)}}
+const chartRowSts=(c,r)=>c.cells[r-1].reduce((a,x)=>a+(x[1]==='ns'||x[1]==='cut'?0:1),0);
+function chartWork(c,full){const f=c.repeatFrom||1,R=c.repeats||1,rep=full?1:c.repeat||1;let sts=0,rows=0,per=0;for(let r=1;r<=c.rows;r++){const n=chartRowSts(c,r);if(r>=f)per+=n;if(full||r>c.prog.row){sts+=n;rows++}else if(r===c.prog.row){const q=rowStats(c,r);sts+=q.total-q.done;rows+=q.total?(q.total-q.done)/q.total:0}}return {sts:sts+(R-rep)*per,rows:rows+(R-rep)*(c.rows-f+1)}}
+/* what one step still needs: chart stitches, or written rows, or unknown when the step has neither */
+function stepWork(p,s,full,seen){if(otherSize(p,s.title))return {};const plan=rowPlan(p,s),ch=stepCharts(p,s).filter(c=>!(plan&&c.followPlan));
+  if(ch.length){const o={sts:0,rows:0};ch.forEach(c=>{if(seen&&seen.has(c))return;if(seen)seen.add(c);const w=chartWork(c,full);o.sts+=w.sts;o.rows+=w.rows});return o}
+  if(plan)return {wr:plan.seq.length-(full?0:planPos(s,plan))};const R=stepRows(s);if(R)return {wr:Math.max(0,R.rows.length-(full||s.rowReps?0:s.rowIdx||0))};return s.again?{again:true}:{unk:1}}
+function rates(p){const T=timeOf(p),S=k=>T.log.reduce((a,e)=>a+e[k],0),cs=S('cs'),cst=S('cst'),rs=S('rs'),rr=S('rr');const c=cs>=600&&cst>=50?cst/cs:0,r=rs>=600&&rr>=2?rr/rs:0,seen=T.s-(T.fix||0),any=seen>=600&&T.rows>=3?T.rows/seen:0;
+  /* spread between sittings: standard error of a ratio, as a share of the pace; a flat 30% until there are 4 sittings to compare */
+  const main=cs>=rs?['cs','cst',c]:['rs','rr',r],L=T.log.filter(e=>e[main[0]]>=300);let err=.3,early=true;if(main[2]&&L.length>=4){const y=L.reduce((a,e)=>a+e[main[1]],0);err=clamp(1.96*Math.sqrt(L.length/(L.length-1)*L.reduce((a,e)=>a+(e[main[1]]-main[2]*e[main[0]])**2,0))/y,.1,.5);early=false}
+  return {T,c,r,any,err,early,seen}}
+/* seconds left for a list of steps; null when there is no pace yet or nothing countable */
+function timeLeft(p,steps,q){let s=0,known=0,unk=0;const seen=new Set();const cost=w=>{if(w.unk){unk++;return}if(w.sts){const x=q.c?w.sts/q.c:(q.any?w.rows/q.any:0);if(x){s+=x;known++}else unk++}else if(w.wr){const x=q.r||q.any;if(x){s+=w.wr/x;known++}else unk++}};
+  steps.forEach(st=>{const w=stepWork(p,st,false,seen);if(w.again)p.steps.filter(x=>!x.again).forEach(x=>cost(stepWork(p,x,true)));else cost(w)});return {s:known?s:null,unk}}
+const hm=s=>{const m=Math.round(s/60);return m<60?m+' min':m<600?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):Math.round(m/60)+' h'};
+const hRange=(s,e)=>{const a=s*(1-e),b=s*(1+e);if(b<3600)return `${Math.max(1,Math.round(a/60))} to ${Math.max(2,Math.round(b/60))} min`;const f=x=>x<36e3?Math.round(x/1800)/2:Math.round(x/3600);return f(a)===f(b)?`${f(a)} h`:a<1800?`up to ${f(b)} h`:`${f(a)} to ${f(b)} h`};
+const rowTime=s=>s<90?Math.round(s)+' sec':r1(s/60)+' min';
+const dayStart=()=>new Date().setHours(0,0,0,0);
+function projectPct(p){const t=yarnTotals(p),a=t.reduce((x,y)=>x+y.total,0),d=t.reduce((x,y)=>x+y.done,0);return p.steps.length&&p.steps.every(s=>s.done)?100:p.charts.length&&a?Math.min(99,Math.round(d/a*100)):pct(p)}
+function timeHtml(p){const q=rates(p),T=q.T;if(T.s<60)return `<div class="hint" style="margin-top:10px">Knitting time and time left show here once you have checked off a few rows with Stitchy open.</div>`;
+  const today=T.log.filter(e=>e.e>=dayStart()).reduce((a,e)=>a+e.s,0),open=p.steps.filter(s=>!s.done),next=open[0],A=timeLeft(p,open,q),N=next?timeLeft(p,[next],q):{s:null};
+  const cell=(l,v,x)=>v?`<div><span>${l}</span><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`:'';const first=T.log[0],days=first?clamp((Date.now()-Math.max(first.t,Date.now()-28*864e5))/864e5,7,28):0,wk=days?T.log.filter(e=>e.e>Date.now()-28*864e5).reduce((a,e)=>a+e.s,0)/days*7:0,nd=new Set(T.log.map(e=>new Date(e.t).toDateString())).size;
+  const when=A.s&&!A.unk&&wk>=1800&&nd>=3?new Date(Date.now()+A.s/wk*7*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+  return `<div class="tstat">${cell('Time knitting',hm(T.s),today>=60?hm(today)+' today':'')}${cell('Pace',T.rows>=3?rowTime(q.seen/T.rows)+' a row':'',q.c?Math.round(q.c*3600).toLocaleString()+' stitches an hour':'')}${cell('This step',N.s?hRange(N.s,q.err)+' left':'')}${cell('Whole project',A.s?hRange(A.s,q.err)+' left':'',when?`done around ${when} at ${hm(wk)} a week`:'')}</div>
+  <div class="row spread" style="gap:8px"><span class="hint" style="flex:1;min-width:180px">${A.s?(q.early?'An early guess, plus or minus 30%. It tightens after four sittings.':'The range comes from how much your pace varies between sittings.'):open.length?'No time left shown yet, because the open steps have no rows or chart to count.':''}${A.s&&A.unk?` ${A.unk} step${A.unk===1?' has':'s have'} no rows or chart to count, so the project will take longer than this.`:''}</span><button class="btn ghost" data-act="time-fix">Correct the time</button></div>`}
+function stepTimeHtml(p,s){const q=rates(p),t=q.T.steps[s.id],L=s.done?{s:null}:timeLeft(p,[s],q);return [t&&t.s>=60?hm(t.s)+' on this step':'',L.s?`${hRange(L.s,q.err)} left`:'',t&&t.rows>=3?rowTime(t.s/t.rows)+' a row':''].filter(Boolean).join(' · ')}
+function refreshStepTime(){const e=$('#stime'),p=P();if(!e||!p)return;const s=p.steps.find(x=>x.id===ui.stepId);if(s)e.textContent=stepTimeHtml(p,s)}
+
+/* ---------- Ravelry: links and a ready-written update. Posting for the knitter needs a server that holds the app's secret, so nothing is sent from here ---------- */
+const ravUrl=(u,kind)=>{u=(u||'').trim();if(u&&!/^https?:/i.test(u))u='https://'+u;try{const x=new URL(u);return /(^|\.)ravelry\.com$/i.test(x.hostname)&&(!kind||x.pathname.includes('/'+kind+'/'))?x.href.replace(/^http:/,'https:'):''}catch(e){return ''}};
+const ravPattern=p=>ravUrl((p.rav||{}).pattern,'patterns')||ravUrl(p.link,'patterns');
+const ravFind=p=>'https://www.ravelry.com/patterns/search#query='+encodeURIComponent(p.name);
+const ravProject=p=>ravUrl((p.rav||{}).project,'projects')||(db.settings.ravName?'https://www.ravelry.com/projects/'+encodeURIComponent(db.settings.ravName):'');
+const ext=(u,l,c='')=>`<a class="btn ${c}" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`;
+function ravHtml(p){const a=ravPattern(p),b=ravUrl((p.rav||{}).project,'projects');return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px"><span class="eyebrow" style="margin-right:6px">Ravelry</span>${a?ext(a,'Pattern page'):ext(ravFind(p),'Find this pattern')}${b?ext(b,'My project'):''}<button class="btn" data-act="rav-update">Write an update</button><button class="btn ghost" data-act="rav-link" style="margin-left:auto">${a||b?'Edit links':'Link this project'}</button></div>${a?'<p class="hint" style="margin:8px 0 0">Questions for the designer, comments and the yarns other people used are on the pattern page.</p>':''}</div>`}
+function ravText(p){const T=timeOf(p),L=(p.rav||{}).last,q=rates(p),ds=L?T.s-L.s:T.s,dr=L?T.rows-L.rows:T.rows,open=p.steps.filter(s=>!s.done),A=timeLeft(p,open,q),day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});const o=[];
+  const rows=Math.round(dr),rt=rows>0?`${rows} row${rows===1?'':'s'}`:'';if(ds>=60)o.push(`${hm(ds)} of knitting${rt?' and '+rt:''}${L?' since '+day(L.t):' so far'}.`);else if(rt)o.push(`${rt} knitted${L?' since '+day(L.t):' so far'}.`);
+  o.push(open.length?`${projectPct(p)}% done, now on “${open[0].title}”.`:'All done!');if(L&&T.s-ds>=60)o.push(`${hm(T.s)} in total.`);if(open.length&&A.s&&!A.unk)o.push(`About ${hRange(A.s,q.err)} to go.`);return `${day(Date.now())}: ${o.join(' ')}`}
+Object.assign(act,{
+  'time-fix'(){const T=timeOf(P());openSheet(`<h2>Correct the time</h2><p class="hint" style="margin-bottom:12px">Use this if you knitted without Stitchy open, or left it open while away. Your pace is not changed.</p><div class="two"><div class="f"><label>Hours</label><input id="tfh" inputmode="numeric" value="${Math.floor(T.s/3600)}"></div><div class="f"><label>Minutes</label><input id="tfm" inputmode="numeric" value="${Math.round(T.s%3600/60)}"></div></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="time-save">Save</button></div>`)},
+  'time-save'(){const T=timeOf(P()),n=pnum(v('tfh'))*3600+pnum(v('tfm'))*60;T.fix=(T.fix||0)+n-T.s;T.s=Math.max(0,n);save();closeSheet();render()},
+  'rav-link'(){const p=P(),r=p.rav||{};openSheet(`<h2>Link to Ravelry</h2><div class="f"><label>Pattern page</label><input id="rvp" type="url" value="${esc(ravPattern(p))}" placeholder="https://www.ravelry.com/patterns/library/…"></div><div class="f"><label>Your project page</label><input id="rvj" type="url" value="${esc(r.project||'')}" placeholder="https://www.ravelry.com/projects/you/…"></div><div class="f"><label>Your Ravelry username</label><input id="rvu" autocapitalize="off" autocorrect="off" value="${esc(db.settings.ravName||'')}"></div><p class="hint">Copy each address from Ravelry and paste it here. Stitchy only keeps the links; it never asks for your password.</p><div class="row spread" style="margin-top:14px">${ext(ravFind(p),'Search Ravelry')}<button class="btn pri" data-act="rav-save">Save</button></div>`)},
+  'rav-save'(){const p=P(),a=v('rvp').trim(),b=v('rvj').trim();if(a&&!ravUrl(a,'patterns')){toast('That is not a Ravelry pattern page');return}if(b&&!ravUrl(b,'projects')){toast('That is not a Ravelry project page');return}p.rav={...(p.rav||{}),pattern:ravUrl(a,'patterns'),project:ravUrl(b,'projects')};db.settings.ravName=v('rvu').trim();save();closeSheet();render()},
+  'rav-update'(){const p=P(),u=ravProject(p);openSheet(`<h2>Ravelry update</h2><div class="f"><textarea id="rvt" style="min-height:130px">${esc(ravText(p))}</textarea></div><p class="hint">${u?'Copy it, then paste it into your project’s notes on Ravelry.':'Copy it and paste it into your project’s notes on Ravelry. Link your project first to get a button that opens it.'} Set the progress bar there to ${projectPct(p)}%.</p><div class="row spread" style="margin-top:14px">${u?ext(u,'Open Ravelry'):'<button class="btn" data-act="rav-link">Link my project</button>'}<button class="btn pri" data-act="rav-copy">Copy update</button></div>`)},
+  'rav-copy'(){const p=P(),T=timeOf(p),t=v('rvt');navigator.clipboard.writeText(t).then(()=>{p.rav={...(p.rav||{}),last:{t:Date.now(),s:T.s,rows:T.rows}};save();toast('Copied. The next update starts from here')},()=>toast('Could not copy. Select the text and copy it'))}});
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const cp=e.target.closest('[data-chartpick]');if(cp){cp.classList.toggle('pri');return}const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='INPUT'&&el.type==='range')return;const fn=act[el.dataset.act];if(fn){fn(el,e)}});
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.note){const s=P().steps.find(x=>x.id===el.dataset.note);if(s){s.note=el.value;save()}return}
   if(el.dataset.sid){const s=P().steps.find(x=>x.id===el.dataset.sid);if(s){if(el.classList.contains('stitle'))s.title=el.value;else s.text=el.value;save()}return}
-  if(el.dataset.field&&ui.view==='over'){const p=P();const k=el.dataset.field;if(k==='sizeName'){if(!p.sizes){p.sizes=el.value;p.sizeIdx=0}}else p[k]=el.value;save();return}
-  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;if(k==='sizeIdx')applySize(p);save();
+  if(el.dataset.field&&ui.view==='over'){const p=P();const k=el.dataset.field;if(k==='sizeName'){if(!p.sizes){p.sizes=el.value;p.sizeIdx=0}}else p[k]=el.value;save();if(k==='status'&&/finished|frogged/.test(el.value)&&!p.leftovers)finishSheet(p);return}
+  if(el.dataset.field&&ui.view==='settings'){const p=P();const k=el.dataset.field;let val=el.type==='checkbox'?el.checked:el.value;if(k==='sizeIdx')val=+val;p[k]=val;if(k==='sizeIdx')applySize(p);save();if(k==='status'&&/finished|frogged/.test(val)&&!p.leftovers)finishSheet(p);
     if(k==='sizes'||k==='sizeIdx'||k==='showAllSizes'){const sel=$('select[data-field=sizeIdx]');const sizes=(p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
       if(k==='sizes'){sel.innerHTML=sizes.length?sizes.map((s,i)=>`<option value="${i}" ${p.sizeIdx===i?'selected':''}>${esc(s)}</option>`).join(''):'<option value="0">(add sizes first)</option>'}
       $('.card.ptext').innerHTML=renderPattern(PREVIEW,p)}
