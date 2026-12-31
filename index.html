@@ -304,7 +304,7 @@ a.btn{color:var(--ink);text-decoration:none}.stime{font-size:12px;color:var(--mu
 'use strict';
 const HOSTED=['ski-sweater.enc','dagmar.enc','anthe.enc','berroco-block9.enc','vam-jumper.enc','jenny.enc','moby.enc','dagmar-sweater.enc','olga.enc','zipper-light-man.enc','sophie-hood.enc','loon.enc','lillehammer.enc','lasse-hat.enc','thousand-suns-cowl.enc','sirena.enc','porcelain.enc','ester.enc','groovy-tank.enc','home-camisole.enc','chantal.enc','norma-blouse.enc','classic-tee.enc','rhubarb-and-custard-socks.enc'];
 /* converted, but not yet compared with the PDF */const UNCHECKED=['sirena.enc','porcelain.enc'];
-const BUILD='2026-12-30.1503';
+const BUILD='2026-12-31.1030';
 /* ---------- utils ---------- */
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -421,7 +421,13 @@ function dehydrateDb(){return JSON.stringify(db,(k,val)=>{if(k==='charts'&&Array
 /* ---------- data ---------- */
 const KEY='stitchy.v1';
 let db;
-function load(raw){try{const j=JSON.parse(raw!==undefined?raw:localStorage.getItem(KEY));if(j&&j.projects){j.projects.forEach(migrate);j.settings=Object.assign({focus:true,runs:true,theme:'',lastBackup:0,sessions:0},j.settings||{});return j}}catch(e){}/* the samples need the same preparing as saved projects, or they have no yarn list */const S=[sampleProject(),sampleCable()];S.forEach(migrate);return {projects:S,settings:{focus:true,runs:true,theme:'',lastBackup:0,sessions:0}}}
+function parseDb(raw){try{const j=JSON.parse(raw);return j&&Array.isArray(j.projects)?j:null}catch(e){return null}}
+/* a project that cannot be opened is kept as text in db.damaged (saved and backed up with the rest) and tried again next time; it must never take the others with it */
+function load(raw){const settings={focus:true,runs:true,theme:'',lastBackup:0,sessions:0},j=raw?parseDb(raw):null;
+  if(j){const ok=[],bad=[];j.projects.forEach((p,i)=>{try{migrate(p);ok.push(p)}catch(e){bad.push(JSON.stringify(JSON.parse(raw).projects[i]))}});
+    (j.damaged||[]).forEach(t=>{try{const p=cleanImport(JSON.parse(t));migrate(p);ok.push(p)}catch(e){bad.push(t)}});
+    j.projects=ok;if(bad.length)j.damaged=bad;else delete j.damaged;j.settings=Object.assign(settings,j.settings||{});return j}
+  /* the samples need the same preparing as saved projects, or they have no yarn list */const S=[sampleProject(),sampleCable()];S.forEach(migrate);return {projects:S,settings}}
 function stepCharts(p,s){const ids=(s.chartIds&&s.chartIds.length)?s.chartIds:(s.chartId?[s.chartId]:[]);return ids.map(id=>p.charts.find(c=>c.id===id)).filter(Boolean)}
 function autoLinkCharts(p){p.steps.forEach(s=>{if((s.chartIds&&s.chartIds.length)||s.chartId)return;const t=s.text.toLowerCase()+' '+s.title.toLowerCase();const hits=p.charts.filter(c=>{const n=c.name.split(' (')[0].toLowerCase();return n.length>3&&t.includes(n)}).map(c=>c.id);if(hits.length){s.chartIds=hits;s.chartId=hits[0]}})}
 /* project yarns: role = the name the charts use (MC, CC1, 'light blue'); name/hex are the knitter's real yarn; yards = what they have */
@@ -441,13 +447,18 @@ function autoFill(p){const txt=(p.intro||'')+'\n'+(p.pattern||'')+'\n'+(p.yarn||
   if(!p.weight){const m=txt.match(/\b(lace|light fingering|fingering|sock|sport|dk|double knitting|worsted|aran|bulky|chunky|super bulky)\b/i);if(m)p.weight=m[1].replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Dk$/,'DK')}
   if(!p.needles){const ms=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*mm(?:\s*\[?\s*(US\s*#?\d+(?:\.5)?)\s*\]?)?/gi)].map(m=>m[1].replace(',','.')+' mm'+(m[2]?' ['+m[2].replace(/\s+/g,' ')+']':''));const u=[...new Set(ms)];if(u.length)p.needles=u.slice(0,3).join(', ')}
   if(!p.gauge){const m=txt.match(/(\d+)\s*sts?\s*(?:x|×|and)\s*(\d+)\s*(?:rows|rnds|rounds)[^.\n]{0,40}/i);if(m)p.gauge=m[0].trim()}}
-function migrate(p){p.charts.forEach(hydrate);applySize(p);if(p.intro===undefined)p.intro='';syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');delete p.emoji}
-let saveT=null;function save(){const txt=dehydrateDb();dbPut(txt);try{localStorage.setItem(KEY,txt)}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}}
+function migrate(p){p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];p.charts.forEach(hydrate);applySize(p);if(p.intro===undefined)p.intro='';if(p.pattern===undefined)p.pattern=p.steps.map(s=>s.title+'\n'+s.text).join('\n\n');syncYarns(p);autoFill(p);autoLinkCharts(p);p.steps.forEach((st,i)=>{if(/^Step \d+$/.test(st.title)){const first=st.text.split(/[.:;\n]/)[0].trim();if(first&&first.length<=48)st.title=first}});if(!p.color)p.color=PCOLORS[Math.abs([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0))%PCOLORS.length];delete p.emoji}
+let saveT=null;function save(){db.savedAt=Date.now();const txt=dehydrateDb();dbPut(txt);try{localStorage.setItem(KEY,txt)}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}}
 function dbPut(txt){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('db','readwrite');t.objectStore('db').put(txt,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){toast('Could not save to storage')}},150)}
-async function dbGet(){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction('db').objectStore('db').get(KEY);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+/* reading can fail or hang for a moment (Safari does this just after launch), so try again; throws when it really cannot be read, which is not the same as empty */
+async function dbRead(key=KEY){let err;for(let k=0;k<4;k++){try{return await Promise.race([(async()=>{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction('db').objectStore('db').get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('no answer')),4000))])}catch(e){err=e;await new Promise(r=>setTimeout(r,250*(k+1)))}}throw err}
+async function dbKeep(key,txt){const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('db','readwrite');t.objectStore('db').put(txt,key);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+/* the newest readable copy. Copies saved before savedAt existed fall back to the longer one */
+const newestCopy=L=>L.filter(Boolean).map(raw=>({raw,j:parseDb(raw)})).filter(x=>x.j).sort((a,b)=>(b.j.savedAt||0)-(a.j.savedAt||0)||b.raw.length-a.raw.length)[0];
+function cannotOpen(){$('#app').innerHTML='<div class="empty"><h2>Your projects could not be opened</h2><p>Nothing was changed or deleted. Close Stitchy, open it again, and restart the device if this keeps happening.</p><button class="btn pri" onclick="location.reload()">Try again</button></div>';return new Promise(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function newProject(name){return {id:uid(),name:name||'New project',color:PCOLORS[Math.floor(Math.random()*PCOLORS.length)],status:'planned',sizes:'',sizeIdx:0,showAllSizes:false,
-  yarn:'',needles:'',gauge:'',source:'',credit:'',link:'',notes:'',pattern:'',created:new Date().toISOString().slice(0,10),
+  yarn:'',needles:'',gauge:'',source:'',credit:'',link:'',notes:'',pattern:'',created:new Date().toLocaleDateString('sv'),
   steps:[],charts:[],counters:[{id:uid(),name:'Rows',count:0,target:0,linkTo:''}]}}
 function newChart(name,cols,rows){const ch={id:uid(),name:name||'Chart',cols:cols||20,rows:rows||20,inRound:true,rsFirst:true,topDown:false,repeatEvery:0,showPct:true,
   palette:[{name:'MC',hex:'#F6F1EA'},{name:'CC1',hex:'#5B6CFF'},{name:'CC2',hex:'#FF8FAB'}],markers:[],prog:{row:1,st:0},cells:[]};
@@ -1051,7 +1062,7 @@ function glyphImg(src){let im=IMG_CACHE[src];if(!im){im=new Image();im.onload=()
 function drawGlyph(g,im,x,y,w,h){const bw=Math.max(1,Math.round(im.naturalWidth*.06)),bh=Math.max(1,Math.round(im.naturalHeight*.06));g.drawImage(im,bw,bh,im.naturalWidth-2*bw,im.naturalHeight-2*bh,x+1,y+1,w-2,h-2)}
 function drawCable(g,x,y,w,h,S,onLight,label){const ink=onLight?'rgba(0,0,0,.78)':'rgba(255,255,255,.9)',bg=onLight?'rgba(0,0,0,.08)':'rgba(255,255,255,.14)';
   g.fillStyle=bg;g.fillRect(x+1,y+1,w-2,h-2);const m=w*.14,lw=Math.max(2,h*.16);g.lineCap='round';
-  const under=S.dir==='F'?[[x+m,y+h*.2],[x+w-m,y+h*.8]]:[[x+m,y+h*.8],[x+w-m,y+h*.2]];const over=S.dir==='F'?[[x+w-m,y+h*.2],[x+m,y+h*.8]]:[[x+w-m,y+h*.8],[x+m,y+h*.2]];
+  /* the strand on top leans the way it travels: held in front = left, held in back = right */const right=[[x+m,y+h*.8],[x+w-m,y+h*.2]],left=[[x+m,y+h*.2],[x+w-m,y+h*.8]],[under,over]=S.dir==='F'?[right,left]:[left,right];
   g.strokeStyle=ink;g.lineWidth=lw;if(S.twist)g.setLineDash([lw*1.2,lw*.9]);g.beginPath();g.moveTo(...under[0]);g.lineTo(...under[1]);g.stroke();g.setLineDash([]);
   g.strokeStyle=onLight?'#fff':'#000';g.lineWidth=lw*2.2;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.strokeStyle=ink;g.lineWidth=lw;g.beginPath();g.moveTo(...over[0]);g.lineTo(...over[1]);g.stroke();g.lineCap='butt';
   if(h>=20){g.font=`800 ${Math.round(h*.3)}px -apple-system,Inter,system-ui,sans-serif`;g.fillStyle=ink;g.textAlign='right';g.fillText(label||S.short,x+w-3,y+h-h*.2);g.textAlign='center'}}
@@ -1223,7 +1234,7 @@ const act={
     ui.cs=fitCs(true);persistUi();layout();scrollToCurrent(false);requestDraw()},
   't-focus'(){db.settings.focus=!db.settings.focus;save();$('[data-act=t-focus]').classList.toggle('on',db.settings.focus);layout();scrollToCurrent(true)},
   't-runs'(){db.settings.runs=!db.settings.runs;save();$('[data-act=t-runs]').classList.toggle('on',db.settings.runs);requestDraw()},
-  async 'export-all'(){let txt=dehydrateDb();try{const ph={};for(const s of db.stash||[]){const u=photoUrl(s);if(u){const b=await (await fetch(u)).blob();ph[s.id]=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}}if(Object.keys(ph).length)txt=JSON.stringify({...JSON.parse(txt),photos:ph})}catch(e){toast('Backed up without the stash photos')}download('stitchy-backup-'+new Date().toISOString().slice(0,10)+'.json',txt);db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
+  async 'export-all'(){let txt=dehydrateDb();try{const ph={};for(const s of db.stash||[]){const u=photoUrl(s);if(u){const b=await (await fetch(u)).blob();ph[s.id]=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}}if(Object.keys(ph).length)txt=JSON.stringify({...JSON.parse(txt),photos:ph})}catch(e){toast('Backed up without the stash photos')}download('stitchy-backup-'+new Date().toLocaleDateString('sv')+'.json',txt);db.settings.lastBackup=Date.now();db.settings.sessions=0;save();if(ui.view==='projects')render()},
   'backup-later'(){db.settings.sessions=0;db.settings.lastBackup=db.settings.lastBackup||Date.now()-5*864e5;save();render()},
   'copy-all'(){navigator.clipboard.writeText(dehydrateDb()).then(()=>toast('Copied'),()=>toast('Clipboard blocked'))},
   'new-project'(){openSheet(`<h2>New project</h2>
@@ -1261,9 +1272,9 @@ const act={
     s.rowIdx=i;rowsToCharts(p,s);save();render()},
   /* tap a row: the current one is checked off, a later one is checked off together with the rows before it, a checked one is opened again */
   'wrow-jump'(el){const p=P();const s=p.steps.find(x=>x.id===ui.stepId);const R=stepRows(s);if(!R)return;const i=+el.dataset.i;const plan=rowPlan(p,s);let d,n;
-    if(plan){const pos=planPos(s,plan);const cur=pos<plan.seq.length?plan.seq[pos]:R.rows.length;if(i>=cur){d=1;n=plan.seq.indexOf(i,pos)-pos+1}else{d=-1;n=pos-plan.seq.lastIndexOf(i,pos-1)}}
+    if(plan){const pos=planPos(s,plan);const cur=pos<plan.seq.length?plan.seq[pos]:R.rows.length;const at=i>=cur?plan.seq.indexOf(i,pos):pos?plan.seq.lastIndexOf(i,pos-1):-1;if(at<0)return;/* this row does not come up again */if(i>=cur){d=1;n=at-pos+1}else{d=-1;n=pos-at}}
     else{const cur=clamp(s.rowIdx||0,0,R.rows.length);if(i>=cur){d=1;n=i-cur+1}else{d=-1;n=cur-i}}
-    const u=Math.min(UNDO.length,29);CLK.bulk=n>3;for(let k=0;k<n;k++)act.wrow({dataset:{d}});CLK.bulk=false;UNDO.splice(u+1)},
+    const was=UNDO.slice();pushUndo('written row');const one=UNDO[UNDO.length-1];CLK.bulk=n>3;for(let k=0;k<n;k++)act.wrow({dataset:{d}});CLK.bulk=false;UNDO=[...was,one].slice(-30);render()},
   'cnt-fold'(el){const c=P().counters.find(x=>x.id===el.dataset.id);c.min=!c.min;save();render()},
   /* return to the step or chart that a pattern link was opened from */
   'go-back'(){const b=(ui.trail||[]).pop();if(b){ui.edit=false;go(b)}},
@@ -1499,7 +1510,7 @@ function keepProgress(o,p){const by=(a,k,v)=>(a||[]).find(x=>x[k]===v);if((o.siz
   (o.charts||[]).filter(c=>!by(p.charts,'name',c.name)&&!(c.fromSection&&c.cells.flat().filter(x=>!isNs(x)&&x[1]!=='etc').length<c.rows*2)&&!(c.fromSection&&/^gusset/i.test(c.fromSection)&&p.charts.some(x=>x.followPlan))).forEach(c=>{p.charts.push(c);(o.steps||[]).filter(s=>(s.chartIds||[]).includes(c.id)).forEach(s=>{const n=by(p.steps,'title',s.title);if(n)n.chartIds=[...(n.chartIds||[]),c.id]})});
   (o.yarns||[]).forEach(y=>{const n=by(p.yarns,'role',y.role);if(n)Object.assign(n,y,{need:n.need||y.need});else p.yarns.push(y)});syncYarns(p);
   /* a chart that mirrors the step's rows starts where the rows are */const cur=ui.pid;ui.pid=p.id;p.steps.forEach(s=>{const plan=rowPlan(p,s);if(plan)stepCharts(p,s).filter(c=>c.followPlan&&c.rows===plan.seq.length).forEach(c=>{c.prog={row:planPos(s,plan)+1,st:0}})});ui.pid=cur}
-function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{if(needsSetup(p))p.setupDone=false;db.projects.unshift(p);n++}});if(Array.isArray(j.stash)&&j.stash.length){const S=db.stash=db.stash||[];j.stash.forEach(x=>{if(!S.some(y=>y.id===x.id))S.push(x)});Object.entries(j.photos||{}).forEach(([k,u])=>{if(/^data:image\//.test(u)&&!PDFS['stash:'+k])fetch(u).then(r=>r.blob()).then(b=>pdfPut('stash:'+k,b)).then(()=>{if(ui.view==='stash')render()}).catch(()=>{})})}save();return n}
+function importProjects(j){if(!j.projects)throw 0;let n=0;j.projects.forEach(p=>{p.charts=p.charts||[];p.steps=p.steps||[];p.counters=p.counters||[];migrate(p);const i=db.projects.findIndex(x=>x.id===p.id);if(i>=0){if(confirm(`Update "${p.name}" to the imported copy? Your place, size, yarns and notes are kept. Pattern text you edited yourself is replaced.`)){const o=db.projects[i];db.projects[i]=p;keepProgress(o,p);n++}}else{if(needsSetup(p))p.setupDone=false;db.projects.unshift(p);n++}});if(Array.isArray(j.damaged)){const D=[...new Set([...(db.damaged||[]),...j.damaged.filter(x=>typeof x==='string')])];if(D.length)db.damaged=D}if(Array.isArray(j.stash)&&j.stash.length){const S=db.stash=db.stash||[];j.stash.forEach(x=>{if(!S.some(y=>y.id===x.id))S.push(x)});Object.entries(j.photos||{}).forEach(([k,u])=>{if(/^data:image\//.test(u)&&!PDFS['stash:'+k])fetch(u).then(r=>r.blob()).then(b=>pdfPut('stash:'+k,b)).then(()=>{if(ui.view==='stash')render()}).catch(()=>{})})}save();return n}
 function importFresh(j){const had=new Set(db.projects.map(p=>p.id));const n=importProjects(j);j.projects.forEach(p=>{if(!had.has(p.id))p.setupDone=false});save();return n}
 function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const n=importProjects(await parseImport(r.result));closeSheet();toast(`${n} project${n===1?'':'s'} imported`);go({view:'projects'})}catch(err){toast(typeof err==='string'?err:'That file is not a Stitchy file')}};r.readAsText(f)}
 function applyTheme(){}
@@ -1510,7 +1521,7 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('stitchy',2
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfLib=null;const PDFDOCS={};
 function loadPdfjs(){if(pdfLib)return Promise.resolve(pdfLib);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(pdfLib)};sc.onerror=()=>rej(new Error('pdf.js failed to load'));document.head.appendChild(sc)})}
 async function pdfMount(box){const pid=box.dataset.pid;const url=PDFS[pid];if(!url)return;
-  try{const lib=await loadPdfjs();const doc=PDFDOCS[pid]||(PDFDOCS[pid]=await lib.getDocument(url).promise);if(!box.isConnected)return;box.innerHTML='';
+  try{const lib=await loadPdfjs();const doc=PDFDOCS[pid]||(PDFDOCS[pid]=await lib.getDocument({url,isEvalSupported:false}).promise);if(!box.isConnected)return;box.innerHTML='';
     const w=box.clientWidth-16;const dpr=Math.min(window.devicePixelRatio||1,2);
     for(let n=1;n<=doc.numPages;n++){if(!box.isConnected||box.dataset.pid!==pid)return;const page=await doc.getPage(n);const v0=page.getViewport({scale:1});const scale=w/v0.width;const vp=page.getViewport({scale:scale*dpr});
       const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.width=w+'px';box.appendChild(cv);const lab=document.createElement('div');lab.className='pg';lab.textContent=`page ${n} of ${doc.numPages}`;box.appendChild(lab);
@@ -1875,7 +1886,7 @@ Object.assign(act,{
   'su-size'(el){const p=P();p.sizeIdx=+el.dataset.i;p.fit={...(p.fit||{}),set:true};applySize(p);leaveOther(p);save();render()},
   'su-stash'(el){const p=P(),y=p.yarns[+el.dataset.i],s=stashOf(el.dataset.id);if(!s)return;Object.assign(y,{stashId:s.id,name:s.name,hex:s.hex,bM:s.bM,bG:s.bG,strands:1,hold:false});if(s.fiber)p.swatch={...(p.swatch||{}),fiber:s.fiber};syncYarns(p);save();render();if($('.modal-bg[data-k=try]')){if(p.yarns.length>1)tryStash(p);else closeSheet()}},
   'su-unstash'(el){const p=P(),y=p.yarns[+el.dataset.i];delete y.stashId;y.name='';save();render();if($('.modal-bg[data-k=try]'))tryStash(p)},
-  'su-start'(el){const p=P();if(el.dataset.miss&&!confirm('Still missing: '+el.dataset.miss+'. Start anyway? You can fill it in later from the Project page.'))return;p.setupDone=true;p.status='knitting';p.created=new Date().toISOString().slice(0,10);p.yarns.forEach(y=>{const s=y.stashId&&stashOf(y.stashId);if(s&&!y.yards)y.yards=Math.round(stashFree(s,p)/YD)});save();toast('Project started');go({view:'over'})},
+  'su-start'(el){const p=P();if(el.dataset.miss&&!confirm('Still missing: '+el.dataset.miss+'. Start anyway? You can fill it in later from the Project page.'))return;p.setupDone=true;p.status='knitting';p.created=new Date().toLocaleDateString('sv');p.yarns.forEach(y=>{const s=y.stashId&&stashOf(y.stashId);if(s&&!y.yards)y.yards=Math.round(stashFree(s,p)/YD)});save();toast('Project started');go({view:'over'})},
   'su-open'(){go({view:'setup'})},
   'stash-edit'(el){stashSheet(el.dataset.id)},
   async 'stash-save'(){const id=v('ysid');let s=stashOf(id);const name=v('ysname').trim();if(!name){toast('Give it a name');return}const L=db.stash=db.stash||[];if(!s){s={id:uid(),added:Date.now()};L.unshift(s)}Object.assign(s,{name,hex:v('yshex'),bM:inLen(v('ysm')),bG:inWt(v('ysg')),balls:pnum(v('ysn')),fiber:v('ysf'),notes:v('ysnote').trim()});const ph=stashPhoto;stashPhoto=null;save();closeSheet();if(ph)try{await pdfPut('stash:'+s.id,ph.blob)}catch(e){toast('Could not store the photo')}render()},
@@ -2052,11 +2063,13 @@ function pressAct(a){const c=C(),t=Date.now(),one=db.settings.press==='st',L=las
   if((c.repeat||1)===L.rep){c.lastProg=from;save();requestDraw()}}
 /* keep the screen on while a chart is open */
 let wakeL=null,wakeBusy=false;
-async function keepAwake(){if(!navigator.wakeLock||wakeBusy)return;const want=db.settings.awake!==false&&!!$('#scroll')&&document.visibilityState==='visible';
+async function keepAwake(){if(!db||!navigator.wakeLock||wakeBusy)return;const want=db.settings.awake!==false&&!!$('#scroll')&&document.visibilityState==='visible';
   if(!want){if(wakeL){const w=wakeL;wakeL=null;w.release().catch(()=>{})}return}
   if(wakeL&&!wakeL.released)return;wakeBusy=true;try{wakeL=await navigator.wakeLock.request('screen')}catch(e){wakeL=null}wakeBusy=false}
 document.addEventListener('click',()=>setTimeout(keepAwake,0));document.addEventListener('visibilitychange',keepAwake);
-const ready=(async()=>{const ls=localStorage.getItem(KEY);const ix=await dbGet();const raw=(ix&&(!ls||ix.length>=ls.length))?ix:ls;db=load(raw);if(db.settings.ringMap!==2){/* ring buttons were remapped: drop any set for the old layout */const K=db.settings.keys;if(K)Object.keys(K).forEach(k=>{if(/^(Swipe|Tap|DoubleTap)/.test(k))delete K[k]});db.settings.ringMap=2}db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll()})();
+const ready=(async()=>{const ls=localStorage.getItem(KEY);let ix=null;try{ix=await dbRead()}catch(e){if(!ls)return cannotOpen()}
+  const best=newestCopy([ls,ix]);if(!best&&(ls||ix)){/* there is something, but it cannot be read: put it aside before anything is saved over it */try{await dbKeep(KEY+'.unreadable.'+Date.now(),ix||ls)}catch(e){return cannotOpen()}}
+  db=load(best&&best.raw);if(db.settings.ringMap!==2){/* ring buttons were remapped: drop any set for the old layout */const K=db.settings.keys;if(K)Object.keys(K).forEach(k=>{if(/^(Swipe|Tap|DoubleTap)/.test(k))delete K[k]});db.settings.ringMap=2}db.settings.sessions=(db.settings.sessions||0)+1;save();applyTheme();render();keepAwake();pdfLoadAll();if(db.damaged)toast(`${db.damaged.length} project${db.damaged.length===1?'':'s'} could not be opened. Nothing was deleted, and your backup includes ${db.damaged.length===1?'it':'them'}`)})();
 /* ?import=file.enc: fetch it from this site only, once the saved projects are loaded, then clean the URL */
 function fetchText(f){return fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw 'Could not find '+f;return r.text()})}
 (async()=>{const f=new URLSearchParams(location.search).get('import');if(!f)return;await ready;history.replaceState(null,'',location.pathname);
